@@ -26,7 +26,11 @@ const boardSchema = z.looseObject({
   }),
   scenes:z.array(z.looseObject({
     headline:z.string(),
-    staging:z.looseObject({ speaker:z.string().optional(), world:editableBeat.optional(), locked:z.boolean().optional() }).optional(),
+    narration:z.string().optional(),
+    staging:z.looseObject({
+      speaker:z.string().optional(), world:editableBeat.optional(), locked:z.boolean().optional(),
+      additionalLines:z.array(z.looseObject({speaker:z.string(),text:z.string()})).optional(),
+    }).optional(),
   })),
 });
 
@@ -121,6 +125,8 @@ export function WorldEditor({ input, busy, onEdit, episodeId }: {
           <>
           {(!beat.storytime || full || beat.routine) && <fieldset className="min-w-0" disabled={busy}>
             <RoutineEditor key={selected} shot={beat} world={defaults} cast={board.pack.cast}
+              lines={[{speaker:scene.staging?.speaker??beat.routine?.lead,text:scene.narration??""},
+                ...scene.staging?.additionalLines??[]]}
               episodeId={episodeId} change={edit} format={board.format??"16:9"}
               locked={board.scenes.some(s=>!!s.staging?.locked)} music={board.music??"auto"}
               silent={board.voice?.enabled===false} sound={board.sfx!=="off"}/>

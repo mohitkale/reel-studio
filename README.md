@@ -30,8 +30,9 @@ Drag **Routine beat** to inspect steps, holds and cuts, then select
 - [One More Turn](examples/series/storyboards/one-more-turn.json) follows two salsa dancers through a hand change, a copycat’s double take and a supported dip over 64 beats at 160 BPM (24 seconds).
 - [The Last White Kurta](examples/series/storyboards/the-last-white-kurta.json) shows Dev deflecting a balloon with his umbrella, then kneeling for a pinch of pink before the Holi colour shower. It runs for 60 beats at 120 BPM (30 seconds).
 
-Both start silent. Use **Music** for a local score or attach your own track
-to a saved draft. The Holi starter uses a full-height phone view. Switch to
+Choose either **Voiced** starter for local Kokoro dialogue, music and sound
+effects. Use **Dialogue timing** to cue lines on a beat. The original starters
+open silent and can take your own soundtrack after saving. The Holi starter uses a full-height phone view. Switch to
 **Detail and overview** to see the whole stage during close-ups. Turn on
 **Keep stains from previous scene** to carry colour into a second routine. [Direct a routine in Studio or JSON](docs/SERIES.md#dance-and-cinematic-action)
 or [inspect timing through MCP](docs/MCP.md#dance-and-action-over-mcp).

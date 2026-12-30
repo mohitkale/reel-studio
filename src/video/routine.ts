@@ -68,6 +68,8 @@ const routineFields = z.strictObject({
   offset: z.number().min(0).max(30).optional().describe("Scene seconds before beat zero."),
   markers: z.array(z.strictObject({ at: beat, seconds: z.number().positive().max(180) })).max(128).optional()
     .describe("Explicit timing anchors, interpolated between markers. Use offset for beat zero."),
+  dialogueBeats: z.array(beat.nullable()).max(13).optional()
+    .describe("Earliest start beat per spoken line, narration first. Use null for automatic timing. Earlier speech always finishes."),
   moves: z.array(phrase).min(1).max(64).optional(),
   loops: z.number().int().min(1).max(16).optional().describe("Repeat the move list. Cues stay on the continuous grid."),
   formation: z.enum(formations).optional(),
@@ -108,6 +110,13 @@ export const routine = routineFields.superRefine((r,ctx) => {
       seen.add(p.actor);
     }
   }
+  let previous = -1;
+  for (const [i,at] of (r.dialogueBeats ?? []).entries()) {
+    if (at === null) continue;
+    if (at <= previous || at >= grid.total)
+      issue(["dialogueBeats",i], "Place spoken lines on increasing beats before the routine ends.");
+    previous = at;
+  }
   for (const [i,c] of (r.camera ?? []).entries()) {
     if (c.at >= grid.total || (i && c.at <= r.camera![i-1]!.at))
       issue(["camera",i,"at"], "Place cuts in increasing beat order before the routine ends.");
@@ -142,6 +151,13 @@ export function routineGrid(r: Routine) {
     return {...m,hold,at,beats,seconds:time(at)};
   });
   return {bpm,anchors,moves,total,seconds:time(total),time};
+}
+
+// Speech follows the music clock, independent of the camera's speed ramps.
+export function routineLineStarts(r?: Routine) {
+  if (!r?.dialogueBeats?.length) return [];
+  const grid = routineGrid(r);
+  return r.dialogueBeats.map(at => at === null ? undefined : grid.time(at));
 }
 
 export function routineActors(r:Routine, ids:string[]) {

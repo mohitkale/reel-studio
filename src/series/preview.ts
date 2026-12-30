@@ -31,6 +31,7 @@ import {
   seriesRootScript,
 } from "./project";
 import type { SeriesEpisode, SeriesScene, SeriesTimeline } from "./schema";
+import { routineLineStarts } from "@/video/routine";
 import { scenePauses } from "./skit-pause";
 
 type SceneTiming = SeriesTimeline["scenes"][number];
@@ -59,12 +60,14 @@ export function draftSceneTiming(scene: SeriesScene): SceneTiming {
     typeof scene.data.turnGap === "number" ? scene.data.turnGap : 0.3;
   // a freeze that pauses the voice adds its silence after its line (M7.2)
   const pauses = scenePauses(scene);
+  const starts = routineLineStarts(scene.world?.routine);
   const lines = scene.lines.map((line, n) => {
     if (n > 0)
       t +=
         (line.who !== scene.lines[n - 1]!.who
           ? turn + (scene.opening ? 0 : gap * 0.5)
           : gap) + (pauses.get(n - 1) ?? 0);
+    t = Math.max(t, starts[n] ?? 0);
     const words = (line.say ?? line.text)
       .split(scene.cafe || scene.world ? /[\s-]+/ : /\s+/)
       .filter(Boolean).length;
@@ -148,6 +151,7 @@ export function sceneAudioKey(
   const heard = {
     ...(episode.world ? {
       world: episode.world,
+      ...(scene.world?.routine ? { routineAudio: 2 } : {}),
       physicsVersion: 5, // Score actual grip contacts, drops and active recoveries.
       shots: episode.scenes.map(s => [s.id, s.world, s.lead, s.tail, s.hold, s.lines]),
     } : {}),

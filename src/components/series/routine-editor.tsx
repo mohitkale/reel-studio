@@ -33,6 +33,7 @@ type Cast = {id:string;name:string;color?:string}[];
 type Options = {
   episodeId?: string;
   cast: Cast;
+  lines: {speaker?:string;text:string}[];
   shot: WorldBeat;
   world: WorldSettings;
   locked: boolean;
@@ -121,7 +122,7 @@ function BeatStrip({r,at,seek,name,actors}:{r:Routine;at:number;seek:(n:number)=
   </div>;
 }
 
-export function RoutineEditor({episodeId,cast,shot,world,locked,format,music,silent,sound,change}:Options){
+export function RoutineEditor({episodeId,cast,lines,shot,world,locked,format,music,silent,sound,change}:Options){
   const [at,seek]=useState(0);
   const [message,notify]=useState("");
   const taps=useRef<number[]>([]);
@@ -148,8 +149,14 @@ export function RoutineEditor({episodeId,cast,shot,world,locked,format,music,sil
   const issues=routine.safeParse(r).error?.issues;
   const moves=r.moves??preset(r.style);
   const camera=r.camera??[],fx=r.effects??[],markers=r.markers??[];
+  const dialogue=r.dialogueBeats??[];
   const bpm=r.bpm??120;
   const update=(patch:Partial<Routine>)=>change({routine:{...r,...patch}});
+  function cueLine(index:number, beat:number|null){
+    const next=Array.from({length:Math.max(dialogue.length,index+1)},(_,i)=>i===index?beat:dialogue[i]??null);
+    while(next.at(-1)===null)next.pop();
+    update({dialogueBeats:next.length?next:undefined});
+  }
   const move=(i:number,p:Partial<Phrase>)=>update({moves:replaced(moves,i,p)});
   const reorder=(i:number,j:number)=>{
     const next=moves.slice();
@@ -223,6 +230,19 @@ export function RoutineEditor({episodeId,cast,shot,world,locked,format,music,sil
       <p className="text-xs text-muted-foreground">Save a silent draft and reopen Storyboard to estimate beats and attach local audio. Choose a tempo or tap along if the pulse is uncertain.</p>}
     {issues?.map((issue,i)=><p key={i} role="alert">{issue.path.join(" / ")} · {issue.message}</p>)}
     <BeatStrip r={r} at={at} seek={seek} name={name} actors={actors.map(a=>({...a,scale:(world.characters?.find(c=>c.actor===a.actor)?.scale??1)*(cast.length>4?.84:1)}))}/>
+    {(!silent || dialogue.length>0) && <details>
+      <summary className="cursor-pointer">Dialogue timing · {lines.length} {lines.length===1?"line":"lines"}</summary>
+      <p className="text-xs text-muted-foreground">Set the earliest beat for each line. Leave blank for automatic timing. The previous voice always finishes first.</p>
+      <div className="mt-2 grid gap-2">
+        {lines.map((line,i)=><div key={i} className={row}>
+          <NumberField label={"Line "+(i+1)+" beat"} max={grid.total} value={dialogue[i]??undefined}
+            set={beat=>cueLine(i,beat)} clear={()=>cueLine(i,null)}/>
+          <Action run={()=>cueLine(i,cursor)}>Use playhead</Action>
+          <span className="min-w-0 break-words">{line.speaker && name(line.speaker)} · {line.text}</span>
+        </div>)}
+        {dialogue.length>0 && <Action run={()=>update({dialogueBeats:undefined})}>Clear dialogue timing</Action>}
+      </div>
+    </details>}
     <details>
       <summary className="cursor-pointer">Timing markers · {markers.length}</summary>
       <div className="mt-2 grid gap-2">

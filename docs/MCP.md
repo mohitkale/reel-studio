@@ -284,6 +284,14 @@ the scene start, BPM, grid length, move starts and holds, camera cues and
 effect contacts. Cue seconds are relative to the scene. The dry run neither
 saves nor renders. Omit `brief` to inspect the expanded episode.
 
+For the same choreography with local dialogue, score and effects, request
+`one-more-turn-voiced` or `the-last-white-kurta-voiced`. Edit `narration`,
+`staging.speaker` and `staging.additionalLines`. Set `routine.dialogueBeats`
+in line order, starting with narration. A number sets the earliest beat and
+`null` keeps automatic timing. The dry run includes `routines[].dialogue`
+with the line index, speaker, requested beat and estimated scene seconds.
+Voicing can delay a line to let the previous speaker finish.
+
 To try a preset, replace `storyboard.scenes[0].staging.world.routine` with
 `{ style: "bachata", lead: "iza", partner: "teo", bpm: 128 }` on the salsa
 starter. Remove the wide approach marks from `staging.world.actors` so the

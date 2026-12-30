@@ -65,6 +65,10 @@ interface SeriesSynth {
   whoosh(tEnd: number, length: number, gain: number, rise?: boolean): void;
   pluck(t: number, midi: number, gain: number, pan: number, len: number): void;
   tom(t: number, gain: number, f0: number): void;
+  hat(t: number, gain: number, open: boolean, pan: number): void;
+  tick(t: number, gain: number, pan: number, frequency: number): void;
+  clap(t: number, gain: number): void;
+  bell(t: number, midi: number, gain: number, pan: number, length: number): void;
   kick(t: number, gain: number, len: number): void;
   alarm(t0: number, t1: number, gain: number): void;
   errBeep(t: number, gain: number): void;
@@ -338,6 +342,41 @@ export async function scoreEpisode(
           const at=sc.start+grid.time(k);
           const next=sc.start+grid.time(Math.min(k+1,grid.total));
           const [bass,chord]=A.PROG.warm[Math.floor(k/4)%A.PROG.warm.length]!;
+          const half=k+.5<grid.total?sc.start+grid.time(k+.5):undefined;
+          const beat=k%4;
+          if(routine.style==="salsa"){
+            // A two-bar clave, offbeat chords and anticipated bass. Evaluate
+            // every subdivision on the marker grid, even across tempo changes.
+            if(!beat) A.kick(at,.28,.19);
+            if([0,3,5,6].includes(k%8)) A.tick(at,.85,-.24,1560);
+            if(beat===3 || k===0) A.pluck(at,bass+12,.59,0,.33);
+            if(beat===2) A.clap(at,.22);
+            if(half!==undefined){
+              if(k%8===1) A.tick(half,.85,-.24,1560);
+              if(beat===1) A.pluck(half,bass+19,.46,0,.31);
+              if(beat!==2) A.stab(half,chord,Math.min(.18,next-half),beat===1?.18:.11);
+              A.hat(half,beat%2?.25:.42,false,.29);
+            }
+            if(k%8===4 || k%8===7) A.bell(at,chord[beat%3]!+12,.21,.25,.56);
+            continue;
+          }
+          if(routine.style==="action"){
+            const move=grid.moves.findLast(m=>m.at<=k)!;
+            const soft=move.step==="rest" || move.step==="kneel";
+            if(!beat) A.pad(at,sc.start+grid.time(Math.min(k+4,grid.total)),chord,.54,.1,.24,.035);
+            if(soft){
+              if(!(k%2)) A.bell(at,chord[k%3]!+12,.25,.22,.85);
+              continue;
+            }
+            if(!beat || beat===3) A.kick(at,beat?.26:.45,.23);
+            if(beat===2) A.clap(at,.33);
+            A.pluck(at,beat%2?chord[k%3]!:bass+12,beat%2?.25:.51,-.16,.4);
+            if(half!==undefined){
+              A.hat(half,.39,false,.32);
+              if(beat===1 || beat===3) A.tom(half,.19,beat===1?147:96);
+            }
+            continue;
+          }
           if(k%4===0) A.pad(at,sc.start+grid.time(Math.min(k+4,grid.total)),chord,.43,.12,.2,.025);
           A.kick(at,k%4===0?.6:.37,Math.min(.24,next-at));
           A.pluck(at,bass,.43,0,Math.min(.28,next-at));

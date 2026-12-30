@@ -245,9 +245,26 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
         if(!full)marks.set(actor.actor,{x:actor.to,facing:actor.facing});
       }
       if(!settings.reduced){
-        for(const e of routine.effects)
-          sounds.push({at:start+e.seconds,kind:e.kind==="trail"?"throw":e.kind==="powder"?"pop":"splash",gain:.46});
+        const {time}=routineGrid(beat.routine!);
+        for(const e of routine.effects){
+          const at=start+e.seconds;
+          if(e.kind==="jet" && e.launch<e.at)
+            sounds.push({at:start+time(e.launch),kind:"spray",gain:.32});
+          const kind=e.hit==="umbrella"?"canopy":e.kind==="trail"?"throw":
+            e.kind==="powder"?"dust":e.hit==="miss"?"miss":"splash";
+          sounds.push({at,kind,gain:.39});
+        }
         for(const move of routine.moves){
+          if(move.hold==="change")
+            sounds.push({at:start+time(move.at+move.beats*.5),kind:"rustle",gain:.42});
+          const lead=move.parts[0]!;
+          if(["spin","double-turn","underarm"].includes(lead.step))
+            sounds.push({at:start+time(move.at+move.beats*.35),kind:"throw",gain:.32});
+          else if(["basic","side","cross-body","approach"].includes(lead.step))
+            lead.feet.forEach((foot,i)=>{
+              if(foot.swing) sounds.push({at:start+time(move.at+(i+.91)*move.beats/lead.feet.length),
+                kind:"step",gain:i%2?.26:.35});
+            });
           if(move.parts.some(p=>p.step==="impact"))
             sounds.push({at:start+move.seconds,kind:"impact",gain:.48});
         }

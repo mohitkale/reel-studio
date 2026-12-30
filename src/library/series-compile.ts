@@ -234,7 +234,12 @@ export async function runSeriesCompile(
     const timed=(cue:{at:number})=>({...cue,seconds:time(cue.at)});
     return [{scene:scene.slug,start:timeline.scenes[i]!.start,bpm,beats:total,seconds,
       moves:moves.map(({at,seconds,beats,step,hold})=>({at,seconds,beats,step,hold})),
-      camera:r.camera?.map(timed),effects:r.effects?.map(timed)}];
+      camera:r.camera?.map(timed),effects:r.effects?.map(timed),
+      ...(scene.lines.length?{dialogue:timeline.scenes[i]!.lines.map(line=>({
+        line:line.n,speaker:line.who,beat:r.dialogueBeats?.[line.n]??null,
+        seconds:+(line.start-timeline.scenes[i]!.start).toFixed(3),
+      }))}:{}),
+    }];
   });
   const report = {
     ...(routines.length?{routines}:{}),

@@ -3,6 +3,7 @@ import { z } from "zod";
 import { authoringOptions } from "../../mcp/src/authoring";
 import { compileSeries } from "@/series/compile";
 import { worldPlan } from "@/engines/hyperframes/world/performance";
+import { voiceEpisode, SERIES_VOICE_RATE } from "@/series/voice";
 import { draftTimeline } from "@/series/draft";
 import { runSeriesCompile } from "./series-compile";
 import salsa from "../../examples/series/storyboards/one-more-turn.json";
@@ -24,4 +25,23 @@ it.each([
   const timeline=draftTimeline(episode);
   expect(worldPlan(report.episode,timeline)).toEqual(worldPlan(episode,timeline));
   expect(compileSeries(JSON.parse(JSON.stringify(episode))).episode).toEqual(episode);
+});
+
+it.each([
+  {example:"one-more-turn-voiced",duration:24,line:6,speaker:"gus",beat:48,seconds:18,sound:"rustle"},
+  {example:"the-last-white-kurta-voiced",duration:30,line:9,speaker:"tuli",beat:45,seconds:22.5,sound:"canopy"},
+])("keeps $example dialogue on the music grid with local takes",async ({example,duration,line,speaker,beat,seconds,sound})=>{
+  const options=await authoringOptions({workflow:"series",format:"stickman-skit",example},false);
+  const {storyboard}=z.object({storyboard:z.record(z.string(),z.unknown())}).parse(options);
+  const report=await runSeriesCompile({storyboard,dryRun:true});
+  expect(report).toMatchObject({duration,routines:[{dialogue:expect.arrayContaining([{line,speaker,beat,seconds}])}]});
+  const {episode}=report;
+  expect(episode.score.musicVolume).toBeGreaterThan(0);
+  expect(episode.score.sfxVolume).toBeGreaterThan(0);
+  // Use a single test voice to exercise separate cues for the same speaker.
+  const take=async ()=>new Float32Array(SERIES_VOICE_RATE/2);
+  const {timeline}=await voiceEpisode(episode,take);
+  expect(timeline.total).toBe(duration);
+  expect(timeline.scenes[0]!.lines[line]).toMatchObject({who:speaker,start:seconds});
+  expect(worldPlan(episode,timeline).sounds.some(s=>s.kind===sound)).toBe(true);
 });

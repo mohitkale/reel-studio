@@ -56,6 +56,15 @@ it.each([salsa,holi])("round trips $title through a camera edit and a beat marke
     expect(plan(JSON.parse(input))).toEqual(plan(copy));
     expect(JSON.parse(input).pack.cast).toEqual(board.pack.cast);
     expect(JSON.parse(input).scenes[0].staging.world.routine.effects).toEqual(r.effects);
+
+    const voice=Array.from(box.querySelectorAll("label")).find(node=>node.textContent?.includes("No narration"))!;
+    act(()=>voice.querySelector("input")!.click());
+    show();
+    click("Use playhead");
+    expect(JSON.parse(input).scenes[0].staging.world.routine.dialogueBeats).toEqual([3.5]);
+    show();
+    click("Clear dialogue timing");
+    expect(JSON.parse(input).scenes[0].staging.world.routine.dialogueBeats).toBeUndefined();
   }finally{
     act(()=>root.unmount());
     vi.unstubAllGlobals();

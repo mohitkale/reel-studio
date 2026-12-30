@@ -484,6 +484,8 @@ export function compileSeries(input: unknown): CompiledSeries {
         text: l.text,
       })),
     ];
+    if ((staging?.world?.routine?.dialogueBeats?.length ?? 0) > lines.length)
+      fail(at + "/staging/world/routine/dialogueBeats", "Use at most one beat per spoken line, starting with narration.");
     let lesson: LessonBoard | undefined;
     let holdLine = 0;
     if (

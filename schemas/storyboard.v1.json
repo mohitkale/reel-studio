@@ -3363,6 +3363,24 @@
                               "additionalProperties": false
                             }
                           },
+                          "dialogueBeats": {
+                            "description": "Earliest start beat per spoken line, narration first. Use null for automatic timing. Earlier speech always finishes.",
+                            "maxItems": 13,
+                            "type": "array",
+                            "items": {
+                              "anyOf": [
+                                {
+                                  "type": "number",
+                                  "minimum": 0,
+                                  "maximum": 512,
+                                  "description": "Beat from the first downbeat, starting at zero."
+                                },
+                                {
+                                  "type": "null"
+                                }
+                              ]
+                            }
+                          },
                           "moves": {
                             "minItems": 1,
                             "maxItems": 64,

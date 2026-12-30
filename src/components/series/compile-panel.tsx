@@ -6,7 +6,7 @@ import { Remix } from "./remix";
 import { CharacterImport } from "./character-import";
 import { ArtBrowser } from "./art-browser";
 import { DirectionPanel } from "./direction-panel";
-import { stickExamples } from "@/series/stick-examples";
+import { isRoutineExample, stickExamples } from "@/series/stick-examples";
 import { StickEditor } from "./stick-editor";
 import { PhysicsEditor } from "./physics-editor";
 import { WorldEditor } from "./world-editor";
@@ -178,7 +178,7 @@ export function CompilePanel({
           <optgroup label="Stickman and illustrated stories">
             {stickExamples.map((t) => (
               <option key={t.id} value={t.id}>
-                {t.id==="one-more-turn" || t.id==="the-last-white-kurta" ? "Dance & action" :
+                {isRoutineExample(t.id) ? "Dance & action" :
                   t.id==="extra-foam" || t.id==="special-delivery" || t.id==="they-need-the-box" ? "Storytime" :
                   "world" in t.board.pack ? "Illustrated world" : "cafe" in t.board.pack ? "Illustrated café" : "Stickman · " + t.board.pack.stickLook} · {t.board.title}
               </option>
