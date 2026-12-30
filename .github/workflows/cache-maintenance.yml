@@ -1,0 +1,105 @@
+name: Cache maintenance
+
+on:
+  pull_request:
+    branches: [main]
+    types: [closed]
+  # Also catch earlier closures and late cache saves after main and nightly CI.
+  workflow_run:
+    workflows: [Quality]
+    types: [completed]
+    branches: [main]
+
+permissions: {}
+
+jobs:
+  cleanup:
+    # A merged PR also emits "closed". Fork tokens are read-only, so let
+    # the next trusted sweep handle their caches and skipped close events.
+    if: >-
+      (github.event_name == 'pull_request' &&
+        github.event.pull_request.head.repo.full_name == github.repository &&
+        github.event.pull_request.user.login != 'dependabot[bot]') ||
+      (github.event_name == 'workflow_run' && github.ref == 'refs/heads/main' &&
+        github.event.workflow_run.conclusion == 'success' &&
+        github.event.workflow_run.head_repository.full_name == github.repository &&
+        (github.event.workflow_run.event == 'push' || github.event.workflow_run.event == 'schedule'))
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    concurrency:
+      group: cache-maintenance-${{ github.event.pull_request.number || 'main' }}
+      cancel-in-progress: false
+    permissions:
+      actions: write
+      pull-requests: read
+      contents: read
+    steps:
+      # The close handler never checks out code. Only the main sweep needs the
+      # retention policy, from the trusted default branch at the event SHA.
+      - if: github.event_name == 'workflow_run'
+        uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          ref: ${{ github.sha }}
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /scripts/ci-cache-plan.jq
+            /scripts/ci-cache-plan.test.jq
+      - name: Check retention policy on synthetic cache records
+        if: github.event_name == 'workflow_run'
+        run: jq -L scripts -enf scripts/ci-cache-plan.test.jq
+      - name: Remove closed PR caches and superseded main compiler inputs
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PR_NUMBER: ${{ github.event.pull_request.number }}
+        run: |
+          set -euo pipefail
+          repo="repos/$GITHUB_REPOSITORY"
+          plan="$RUNNER_TEMP/cache-plan.tsv"
+
+          # Snapshot every page before deleting anything. Only emit fixed scope
+          # names and numeric IDs into the plan, never user-controlled cache keys.
+          case "$GITHUB_EVENT_NAME" in
+            pull_request)
+              [[ "$PR_NUMBER" =~ ^[1-9][0-9]*$ ]] || exit 1
+              ref="refs/pull/$PR_NUMBER/merge"
+              gh api --paginate "$repo/actions/caches?per_page=100&ref=$ref" |
+                jq -r --arg ref "$ref" --arg pr "$PR_NUMBER" '
+                  .actions_caches[] | select(.ref == $ref) | [$pr, .id] | @tsv
+                ' > "$plan"
+              ;;
+            workflow_run)
+              gh api --paginate "$repo/actions/caches?per_page=100" |
+                jq -L scripts -sr 'include "ci-cache-plan"; [.[].actions_caches[]] | candidates[] | @tsv' > "$plan"
+              ;;
+            *) exit 1 ;;
+          esac
+
+          # Query live state once per PR, including for delayed close events.
+          previous=""
+          deleted=0
+          while IFS=$'\t' read -r scope id; do
+            [[ "$id" =~ ^[1-9][0-9]*$ ]] || exit 1
+            if [[ "$scope" == main ]]; then
+              [[ "$GITHUB_EVENT_NAME" == workflow_run ]] || exit 1
+            else
+              [[ "$scope" =~ ^[1-9][0-9]*$ ]] || exit 1
+              if [[ "$scope" != "$previous" ]]; then
+                state=$(gh api "$repo/pulls/$scope" --jq '.state')
+                previous="$scope"
+              fi
+              [[ "$state" == closed ]] || continue
+            fi
+
+            # A concurrent close handler or normal eviction can remove an ID first.
+            status=$(curl --silent --show-error --output /dev/null --write-out '%{http_code}' \
+              --request DELETE --header "Authorization: Bearer $GH_TOKEN" \
+              "$GITHUB_API_URL/$repo/actions/caches/$id")
+            case "$status" in
+              204) deleted=$((deleted + 1)) ;;
+              404) echo "Cache $id already gone" ;;
+              *) echo "::error::Deleting cache $id returned HTTP $status"; exit 1 ;;
+            esac
+          done < "$plan"
+          echo "Removed $deleted cache entries." >> "$GITHUB_STEP_SUMMARY"
