@@ -22,9 +22,17 @@ export async function useFakeWriter(page: Page): Promise<void> {
 
 /** Waits for a finished video on a result page and checks it can play. */
 export async function expectPlayableVideo(page: Page): Promise<void> {
-  await expect(page.getByText("Ready to download")).toBeVisible({
+  // Surface terminal worker failures immediately, with the failing page in the trace.
+  const ready = page.getByText("Ready to download");
+  const failed = page.getByText(
+    /^(The video could not be made|Stopped\. Your draft is saved)$/,
+  );
+  await expect(ready.or(failed)).toBeVisible({
     timeout: 8 * 60_000,
   });
+  expect(await ready.isVisible(), "The export must finish successfully").toBe(
+    true,
+  );
   const video = page.getByLabel("Finished video");
   await expect(video).toBeVisible();
   await expect

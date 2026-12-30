@@ -91,6 +91,10 @@ See [Getting started](docs/GETTING_STARTED.md) for setup options or
 Export videos in vertical, square or widescreen formats. Bring your own
 footage and music, or use the 20 bundled CC0 tracks.
 
+If SQLite is busy while saving an export step, the worker can retry the
+[checkpoint write](docs/ARCHITECTURE.md#runtime-jobs-and-recovery) once
+without repeating the render.
+
 Try [physics and reactions](docs/SERIES.md#physics-and-reactions) in Series.
 Drop a ball, tip dominoes, knock down towers or swing a pendulum. In Stickman,
 time a jump, duck or fall to the first collision.
@@ -300,6 +304,7 @@ or see [what changed](CHANGELOG.md).
 
 - [Report a bug or suggest an idea](https://github.com/mohitkale/reel-studio/issues/new/choose). For security issues, follow the [security policy](SECURITY.md).
 - Read the [contributing guide](CONTRIBUTING.md) to add a [scene type or theme](docs/CONTRIBUTING_SCENES.md) or [presenter](docs/CONTRIBUTING_PRESENTERS.md).
+- See [CI and verification](CONTRIBUTING.md#verify-in-proportion-to-the-change) for the PR `gate`, the three browser jobs and their combined Playwright report.
 
 ## License
 

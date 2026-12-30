@@ -1,0 +1,340 @@
+name: Platform checks
+on:
+  workflow_call:
+    outputs:
+      verified:
+        description: Commit verified by this workflow
+        value: ${{ jobs.verified.result == 'success' && jobs.browser-report.result == 'success' && github.sha || '' }}
+permissions:
+  contents: read
+
+jobs:
+  process-cancellation:
+    outputs:
+      linux: ${{ steps.done.outputs.Linux }}
+      windows: ${{ steps.done.outputs.Windows }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .nvmrc
+      - run: node scripts/verify-process-tree.mjs
+      - id: done
+        shell: bash
+        run: echo "${RUNNER_OS}=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+
+  checks:
+    outputs:
+      linux: ${{ steps.done.outputs.Linux_checks }}
+      windows: ${{ steps.done.outputs.Windows_checks }}
+      linux_unit: ${{ steps.done.outputs.Linux_unit }}
+      windows_unit: ${{ steps.done.outputs.Windows_unit }}
+      linux_integration: ${{ steps.done.outputs.Linux_integration }}
+      windows_integration_1: ${{ steps.done.outputs.Windows_integration1 }}
+      windows_integration_2: ${{ steps.done.outputs.Windows_integration2 }}
+    name: ${{ matrix.lane }}${{ matrix.shard && format(' {0}/2', matrix.shard) || '' }} (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            lane: checks
+          - os: windows-latest
+            lane: checks
+            build: true
+          - os: ubuntu-latest
+            lane: unit
+          - os: windows-latest
+            lane: unit
+          - os: ubuntu-latest
+            lane: integration
+          - os: windows-latest
+            lane: integration
+            shard: 1
+          - os: windows-latest
+            lane: integration
+            shard: 2
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    env:
+      ONNXRUNTIME_NODE_INSTALL_CUDA: skip # CPU Kokoro does not use CUDA
+      # Both integration and browser tests export videos. Ubuntu's AppArmor
+      # profile allows the system Chrome to start its sandbox for layout checks.
+      REEL_VERIFY_CHROME: ${{ matrix.os == 'ubuntu-latest' && '/usr/bin/google-chrome' || '' }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - id: node
+        uses: ./.github/actions/setup-cached-node
+      - name: Install Linux FFmpeg with mirror fallback
+        if: runner.os == 'Linux' && matrix.lane != 'unit'
+        run: bash scripts/install-ci-ffmpeg.sh
+      - name: Install pinned Windows FFmpeg
+        if: runner.os == 'Windows' && matrix.lane != 'unit'
+        shell: pwsh
+        run: |
+          $archive = Join-Path $env:RUNNER_TEMP 'ffmpeg-9.0.2.zip'
+          $destination = Join-Path $env:RUNNER_TEMP 'ffmpeg-9.0.2'
+          # Gyan is a Windows build provider linked from ffmpeg.org/download.html.
+          Invoke-WebRequest -Uri 'https://github.com/GyanD/codexffmpeg/releases/download/9.0.2/ffmpeg-9.0.2-essentials_build.zip' -OutFile $archive
+          $expected = '60f467265b1e312373dbcd92200c2618a74850f98d3d078e94296bb3fa2047ba'
+          if ((Get-FileHash -Path $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $expected) {
+            throw 'FFmpeg archive checksum mismatch'
+          }
+          Expand-Archive -Path $archive -DestinationPath $destination
+          $executables = @(Get-ChildItem -Path $destination -Filter ffmpeg.exe -Recurse -File)
+          if ($executables.Count -ne 1) { throw 'Expected one FFmpeg executable' }
+          $bin = $executables[0].DirectoryName
+          if (-not (Test-Path (Join-Path $bin 'ffprobe.exe'))) { throw 'FFprobe is missing' }
+          $bin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - run: ffmpeg -version
+        if: matrix.lane != 'unit'
+      - run: ffprobe -version
+        if: matrix.lane != 'unit'
+      - run: npm ci --prefer-offline
+      - run: npm run typecheck
+        if: matrix.lane == 'checks'
+      - run: npm run lint
+        if: matrix.lane == 'checks'
+      - name: Run unit tests
+        id: unit
+        if: matrix.lane == 'unit'
+        run: npm run test:unit
+      - name: Feature parity (docs/FEATURES.md matches routes, pages and MCP tools)
+        if: matrix.lane == 'checks'
+        run: npm run test:parity
+      - name: Run integration tests
+        id: integration
+        if: matrix.lane == 'integration'
+        # Vitest partitions the same project by file. Isolate Windows SQLite
+        # fixtures on separate runners and keep the existing per-worker limits.
+        run: npm run test:int -- --maxWorkers=${{ runner.os == 'Windows' && 1 || 2 }} ${{ matrix.shard && format('--shard={0}/2', matrix.shard) || '' }}
+      - name: Keep synthetic reel frames and approved cover crops
+        if: matrix.lane == 'integration' && runner.os == 'Linux' && github.event_name == 'pull_request'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: script-reel-frames
+          path: |
+            ${{ runner.temp }}/brief-frames.jpg
+            ${{ runner.temp }}/opening.jpg
+            ${{ runner.temp }}/physics-frames.jpg
+            ${{ runner.temp }}/script-frames.jpg
+            ${{ runner.temp }}/script-cover.jpg
+            ${{ runner.temp }}/script-grid.jpg
+          if-no-files-found: error
+      - run: npm run security:scan
+        if: matrix.lane == 'checks'
+      - run: node scripts/dependency-inventory.mjs > dependency-inventory.json
+        if: matrix.lane == 'checks'
+      - run: npm run test:phonemizer
+        if: matrix.lane == 'checks'
+      - run: npm run release:check
+        id: release
+        if: matrix.lane == 'checks'
+      # Only reuse compiler inputs. Build the app and run the journeys every time.
+      - name: Restore Next.js compiler cache
+        id: compiler
+        if: matrix.build
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with: &compiler-cache
+          path: .next/cache
+          key: next-${{ runner.os }}-${{ runner.arch }}-${{ steps.node.outputs.node-version }}-${{ hashFiles('.nvmrc', '.artifacts/ci-lock.json', 'next.config.ts', 'tsconfig.json', 'postcss.config.*') }}-${{ hashFiles('src/**', 'prisma/schema.prisma', 'public/**') }}
+          restore-keys: |
+            next-${{ runner.os }}-${{ runner.arch }}-${{ steps.node.outputs.node-version }}-${{ hashFiles('.nvmrc', '.artifacts/ci-lock.json', 'next.config.ts', 'tsconfig.json', 'postcss.config.*') }}-
+      - run: npm run build
+        id: build
+        if: matrix.build
+        env:
+          DATABASE_URL: file:./ci.db
+      - name: Save compiler inputs after a successful build
+        if: matrix.build && steps.compiler.outputs.cache-hit != 'true'
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: .next/cache
+          key: ${{ steps.compiler.outputs.cache-primary-key }}
+      - id: done
+        if: >-
+          success() && (
+            (matrix.lane == 'unit' && steps.unit.outcome == 'success') ||
+            (matrix.lane == 'integration' && steps.integration.outcome == 'success') ||
+            (matrix.lane == 'checks' && steps.release.outcome == 'success' &&
+              (runner.os == 'Linux' || steps.build.outcome == 'success'))
+          )
+        shell: bash
+        run: echo "${RUNNER_OS}_${{ matrix.lane }}${{ matrix.shard }}=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+
+  browser:
+    name: browser (${{ matrix.group }}, ubuntu-latest)
+    outputs:
+      creation: ${{ steps.done.outputs.creation }}
+      keyboard: ${{ steps.done.outputs.keyboard }}
+      studio: ${{ steps.done.outputs.studio }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - group: creation
+            port: 3187
+            writer: 3199
+          - group: studio
+            port: 3287
+            writer: 3299
+          - group: keyboard
+            port: 3387
+            writer: 3399
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      ONNXRUNTIME_NODE_INSTALL_CUDA: skip
+      REEL_VERIFY_CHROME: /usr/bin/google-chrome
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - id: node
+        uses: ./.github/actions/setup-cached-node
+      - name: Install Linux FFmpeg with mirror fallback
+        run: bash scripts/install-ci-ffmpeg.sh
+      - run: ffmpeg -version
+      - run: ffprobe -version
+      - run: npm ci --prefer-offline
+      # Every group compiles independently. Only creation writes the Linux cache.
+      - name: Restore Next.js compiler cache
+        id: compiler
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with: *compiler-cache
+      - run: npm run build
+        env:
+          DATABASE_URL: file:./ci.db
+      - name: Save compiler inputs after a successful build
+        if: matrix.group == 'creation' && steps.compiler.outputs.cache-hit != 'true'
+        uses: actions/cache/save@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: .next/cache
+          key: ${{ steps.compiler.outputs.cache-primary-key }}
+      - name: Collect the full suite without filters or a server
+        run: npm run test:e2e -- --list --reporter=json
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/inventory.json
+      - name: Run browser journeys
+        id: journeys
+        run: npm run test:e2e
+        env:
+          E2E_GROUP: ${{ matrix.group }}
+          E2E_PORT: ${{ matrix.port }}
+          E2E_WRITER_PORT: ${{ matrix.writer }}
+          E2E_SERVER: start
+          E2E_REUSE_BUILD: "1"
+          CI: "true"
+      - name: Require every assigned test exactly once
+        id: done
+        if: success() && steps.journeys.outcome == 'success'
+        env:
+          E2E_GROUP: ${{ matrix.group }}
+        run: |
+          test -s "test-results/reports/blobs/$E2E_GROUP.zip"
+          node --import tsx scripts/verify-e2e-coverage.ts
+      - name: Keep browser reports even after a test failure
+        if: always() && steps.journeys.outcome != 'skipped'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: e2e-results-${{ github.sha }}-${{ matrix.group }}
+          path: test-results/reports
+          if-no-files-found: error
+          overwrite: true
+      - name: Keep browser test traces
+        if: failure() || cancelled()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: e2e-traces-${{ matrix.group }}-${{ github.run_attempt }}
+          path: test-results/${{ matrix.group }}
+
+  browser-report:
+    # Merge in parallel with the platform verdict. Both are required by workflow_call.
+    needs: browser
+    if: always() && !cancelled()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.nvmrc
+            /package-lock.json
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .nvmrc
+      - name: Install just the locked Playwright CLI and core for report merging
+        run: |
+          mkdir report-cli
+          jq -e '
+            .packages["node_modules/playwright"] as $cli |
+            .packages["node_modules/playwright-core"] as $core |
+            select(.lockfileVersion == 3 and $cli.integrity and $core.integrity and
+              $cli.dependencies["playwright-core"] == $core.version) |
+            {lockfileVersion, packages: {
+              "": {dependencies: {playwright: $cli.version}},
+              "node_modules/playwright": $cli, "node_modules/playwright-core": $core
+            }}
+          ' package-lock.json > report-cli/package-lock.json
+          jq '.packages[""]' report-cli/package-lock.json > report-cli/package.json
+          npm ci --prefix report-cli --ignore-scripts --no-audit --no-fund
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: e2e-results-${{ github.sha }}-*
+          path: test-results/reports
+          merge-multiple: true
+      - name: Merge available browser reports
+        run: node report-cli/node_modules/playwright/cli.js merge-reports --reporter=html test-results/reports/blobs
+        env:
+          PLAYWRIGHT_HTML_OPEN: never
+      - name: Require all browser reports
+        run: |
+          test -s test-results/reports/blobs/creation.zip
+          test -s test-results/reports/blobs/keyboard.zip
+          test -s test-results/reports/blobs/studio.zip
+      - name: Keep the merged browser report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: playwright-report-${{ github.run_attempt }}
+          path: playwright-report
+          if-no-files-found: error
+
+  verified:
+    needs: [process-cancellation, checks, browser]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - name: Require every platform job
+        env:
+          JOBS: ${{ toJSON(needs) }}
+        run: |
+          echo "$JOBS"
+          jq -e --arg sha "$GITHUB_SHA" '
+            .["process-cancellation"] as $process |
+            $process.result == "success" and .checks.result == "success" and
+            $process.outputs.linux == $sha and $process.outputs.windows == $sha and
+            .checks.outputs.linux == $sha and .checks.outputs.windows == $sha and
+            .checks.outputs.linux_unit == $sha and .checks.outputs.windows_unit == $sha and
+            .checks.outputs.linux_integration == $sha and
+            .checks.outputs.windows_integration_1 == $sha and
+            .checks.outputs.windows_integration_2 == $sha and
+            .browser.result == "success" and
+            (.browser.outputs.creation | test("^" + $sha + ":creation,keyboard,studio:[0-9a-f]{64}$")) and
+            .browser.outputs.creation == .browser.outputs.keyboard and
+            .browser.outputs.creation == .browser.outputs.studio
+          ' <<< "$JOBS"

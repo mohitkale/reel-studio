@@ -1,5 +1,8 @@
 import { defineConfig } from "@playwright/test";
 
+import { browserGroup, browserGroups } from "./scripts/e2e-groups";
+
+const group = browserGroup(process.env.E2E_GROUP);
 const port = process.env.E2E_PORT ?? "3187";
 const baseURL = `http://127.0.0.1:${port}`;
 
@@ -11,14 +14,30 @@ const baseURL = `http://127.0.0.1:${port}`;
  */
 export default defineConfig({
   testDir: "e2e",
-  // The journeys share one install and run in order: the first needs it empty.
+  // Leave local runs and the independent CI inventory unfiltered.
+  ...(group && {
+    testMatch: browserGroups[group].map((file) => `**/${file}`),
+  }),
+  forbidOnly: Boolean(process.env.CI),
+  // Dependent journeys share one install within each runner.
   fullyParallel: false,
   workers: 1,
   retries: 0,
   timeout: 12 * 60_000,
   expect: { timeout: 30_000 },
-  reporter: process.env.CI ? [["list"], ["html", { open: "never" }]] : "list",
-  outputDir: "test-results",
+  reporter: group
+    ? [
+        ["list"],
+        [
+          "blob",
+          { outputDir: "test-results/reports/blobs", fileName: `${group}.zip` },
+        ],
+        ["json", { outputFile: `test-results/reports/${group}.json` }],
+      ]
+    : process.env.CI
+      ? [["list"], ["html", { open: "never" }]]
+      : "list",
+  outputDir: group ? `test-results/${group}` : "test-results",
   use: {
     baseURL,
     // The installed Chrome that exports already need; no browser download.

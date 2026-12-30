@@ -3,7 +3,7 @@ import path from "node:path";
 import { expect, test } from "@playwright/test";
 import sharp from "sharp";
 
-import { downloadMp4, expectPlayableVideo } from "./helpers";
+import { downloadMp4, expectPlayableVideo, useFakeWriter } from "./helpers";
 
 const storyboard = JSON.parse(
   readFileSync(
@@ -17,6 +17,9 @@ test("paste a reply, make the video, export it", async ({
   page,
   context,
 }, testInfo) => {
+  // The isolated studio job has no preceding prompt journey. Set up its
+  // writer for the real result and automation checks that follow this export.
+  if (process.env.E2E_GROUP === "studio") await useFakeWriter(page);
   await context.grantPermissions(["clipboard-read", "clipboard-write"]);
   const mode = await page.request.post("/api/ui-mode", {
     data: { mode: "simple", onboarded: true, reviewBeforeMaking: false },

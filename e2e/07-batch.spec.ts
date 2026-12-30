@@ -8,6 +8,11 @@ test("a batch of topics is made one at a time with the series applied", async ({
 }) => {
   test.setTimeout(10 * 60_000);
   await useFakeWriter(page);
+  // The paste journey used to leave this installation in Simple mode.
+  const mode = await page.request.post("/api/ui-mode", {
+    data: { mode: "simple", onboarded: true, reviewBeforeMaking: false },
+  });
+  expect(mode.ok()).toBe(true);
   await page.goto("/batch");
   await expect(
     page.getByRole("heading", { name: "Make many videos" }),
@@ -26,7 +31,9 @@ test("a batch of topics is made one at a time with the series applied", async ({
   });
   expect(saved).toBe(200);
   await page.reload();
-  await page.getByLabel("Series", { exact: true }).selectOption("Daily tips");
+  await page
+    .getByRole("combobox", { name: "Series", exact: true })
+    .selectOption("Daily tips");
 
   await page
     .locator("#batch-topics")

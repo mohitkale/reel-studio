@@ -1,6 +1,8 @@
+import { setTimeout as delay } from "node:timers/promises";
 import { Prisma, type PrismaClient } from "@prisma/client";
 
 import { prisma } from "@/library/db";
+import { isSqliteContention } from "@/library/sqlite-contention";
 import {
   enqueueProductionJobSchema,
   type ClaimedProductionJob,
@@ -287,12 +289,20 @@ export async function upsertProductionJobStep(
       : ["succeeded", "failed", "canceled"].includes(input.state)
         ? { finishedAt: new Date() }
         : {};
-  return prisma.$transaction(async (tx) => {
+  const write = async (tx: Prisma.TransactionClient, retry = false) => {
     if (input.leaseOwner) {
       const owned = await tx.productionJob.findFirst({
         where: { id: jobId, state: "running", leaseOwner: input.leaseOwner },
+        select: { cancelRequested: true, leaseExpiresAt: true },
       });
-      if (!owned) throw new Error("Production lease lost");
+      if (
+        !owned ||
+        (retry &&
+          (owned.cancelRequested ||
+            !owned.leaseExpiresAt ||
+            owned.leaseExpiresAt.getTime() <= Date.now()))
+      )
+        throw new Error("Production lease lost");
     }
     return tx.productionJobStep.upsert({
       where: { jobId_key: { jobId, key } },
@@ -317,7 +327,17 @@ export async function upsertProductionJobStep(
           : timestamps),
       },
     });
-  });
+  };
+  try {
+    return await prisma.$transaction((tx) => write(tx));
+  } catch (error) {
+    if (!input.leaseOwner || input.progressUpdate || !isSqliteContention(error))
+      throw error;
+    // A concurrent commit can invalidate the lease read before the upsert.
+    // Retry only this checkpoint in a new transaction, never the stage itself.
+    await delay(50);
+    return prisma.$transaction((tx) => write(tx, true));
+  }
 }
 
 export async function appendProductionJobEvent(

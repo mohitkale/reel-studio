@@ -13,11 +13,22 @@ import { beforeEach, afterEach, expect, it, vi } from "vitest";
 import { createPrismaClient } from "./prisma-client";
 const state = vi.hoisted(() => ({
   db: null as PrismaClient | null,
+  beforeStepWrite: null as (() => void) | null,
   queries: [] as string[],
 }));
 vi.mock("@/library/db", () => ({
   get prisma() {
-    return state.db!;
+    if (!state.beforeStepWrite) return state.db!;
+    return state.db!.$extends({
+      query: {
+        productionJobStep: {
+          upsert({ args, query }) {
+            state.beforeStepWrite?.();
+            return query(args);
+          },
+        },
+      },
+    });
   },
 }));
 import {
@@ -29,6 +40,7 @@ import {
   enqueueProductionJob,
   heartbeatProductionJob,
   listProductionJobs,
+  upsertProductionJobStep,
 } from "./repositories/production-jobs";
 let dir: string;
 let filename: string;
@@ -155,6 +167,37 @@ it("reduces revision reads for 50 distinct jobs while exposing edits on the very
   console.log(
     `[polling] 50 distinct scripts: ${individual} individual queries -> ${batchCount} batched queries; immediate edit detection passed`,
   );
+});
+it("records one checkpoint when a web write invalidates the worker's lease snapshot", async () => {
+  const job = await enqueueProductionJob({
+    kind: "video",
+    idempotencyKey: "size-variant",
+    inputSnapshot: {},
+  });
+  await claimProductionJob({ workerId: "worker" });
+  const web = new DatabaseSync(filename);
+  let writes = 0;
+  try {
+    // Commit on another connection between the lease read and the first upsert.
+    state.beforeStepWrite = () => {
+      if (++writes === 1) {
+        const sql = "UPDATE ProductionJob SET priority = 1 WHERE id = ?";
+        web.prepare(sql).run(job.id);
+      }
+    };
+    await upsertProductionJobStep(job.id, "validate", {
+      leaseOwner: "worker",
+      state: "running",
+      progress: 0,
+    });
+    expect(writes).toBe(2);
+    expect(
+      await state.db!.productionJobStep.count({ where: { jobId: job.id } }),
+    ).toBe(1);
+  } finally {
+    state.beforeStepWrite = null;
+    web.close();
+  }
 });
 it("uses verified WAL on two clients and waits through real worker/web lock contention", async () => {
   const workerClient = createPrismaClient();

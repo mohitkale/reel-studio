@@ -98,7 +98,7 @@ npm run test:unit -- src/video/motion-spec.test.ts
 npm run test:int -- --maxWorkers=2
 npm run test:int -- src/library/production-jobs.int.test.ts
 
-# Browser tests: three journeys and accessibility, against a throwaway install
+# Browser tests: all journeys and accessibility against a throwaway install
 # with a fake writer (no network). Real draft exports; needs FFmpeg and Chrome.
 npm run test:e2e
 
@@ -119,15 +119,52 @@ Review visual changes using actual exported frames from existing examples or
 CI artifacts for the change. Flag missing evidence and get an explicit request
 before starting any local render.
 
-**CI:** every PR runs a fast Linux gate (secret scan, typecheck, lint, unit
-tests; documentation-only PRs skip the code steps). The full Linux and Windows
-gate with integration tests and a build runs on `main`, nightly, and on PRs
-that touch risky paths or carry the `ci:full` label. Other labels leave running
-checks alone. The Linux production build and browser journeys run together on
-a separate runner. Windows integration tests use their own runner and keep
-one worker for SQLite. Wait for all four matrix jobs and the process checks
-when the full gate applies. Next.js reuses its compiler cache across runs.
-Every build still compiles the app. Full video matrices are manual.
+**CI:** every PR runs the fast Linux checks (secret scan, docs links, changed
+Markdown and YAML formatting, typecheck, lint and unit tests). Documentation-only
+PRs skip the code steps. The required `gate` waits for the fast checks and every
+applicable Quality, Website, Series visual and Phonemizer job on that revision.
+Only jobs excluded by [the PR path rules](scripts/ci-scope.ts) may skip.
+The full Linux and Windows checks run on `main`, nightly, for tags through
+Release and on PRs that touch risky paths (including browser tests) or carry
+`ci:full`. Other labels leave running checks alone.
+
+Full verification includes native builds, process cancellation checks and
+separate unit and integration jobs on Linux and Windows. Linux integration
+uses two workers. Windows runs both Vitest shards (`1/2` and `2/2`) on separate
+runners with one worker each to isolate SQLite fixtures. The gate requires
+both shards for the same revision. Every build compiles the app. Full video
+matrices are manual.
+
+Keep CI within GitHub's free allowances. Use standard GitHub-hosted runners
+for this public repository and keep the default cache storage limit. Report
+elapsed time and total runner minutes separately from billable usage.
+
+The [Node setup action](.github/actions/setup-cached-node/action.yml) keys npm
+downloads and the Next.js compiler cache on a copy of the lockfile that omits
+only the two matching app versions. Dependency versions and integrity hashes
+remain in the key. Every app install uses the original lockfile. Windows and
+one Linux job save compiler inputs immediately after a successful build so
+later test failures do not discard them. Cold builds follow the same steps.
+
+CI splits the [browser files](scripts/e2e-groups.ts) across three Linux jobs.
+Each Linux job has its own checkout, build, migrated database, writer, voice
+fixture, ports and exports, with one Playwright worker and zero retries.
+
+- `creation` starts empty for onboarding, then covers batch, navigation and series.
+- `keyboard` sets up Simple mode and the writer before the full prompt, edit,
+  render and download journey.
+- `studio` prepares the writer and a real pasted export for accessibility and
+  automation, then covers podcast, live retry and the remaining creator tools.
+
+Local `npm run test:e2e` still runs the whole suite in one installation. Assign
+each new spec file to one group. Every job lists the full suite, checks the
+partition and requires exactly one execution of each assigned test. The gate
+requires all three jobs to agree on the revision, groups and complete inventory.
+Only the podcast journey can skip when the local voice model is absent.
+
+Report merging runs alongside verification using the Playwright CLI and core
+from the same lockfile. Both must succeed. Inspect the merged `playwright-report`
+artifact, individual `e2e-results` and failing groups' `e2e-traces` for diagnosis.
 See [agent rules](AGENTS.md#local-work-and-github-ci).
 
 ## Architecture and extensions
