@@ -1,0 +1,277 @@
+{
+  "version": 1,
+  "title": "What Did I Miss?",
+  "format": "16:9",
+  "seed": "what-did-i-miss",
+  "voice": {
+    "enabled": true
+  },
+  "music": "auto",
+  "sfx": "auto",
+  "captions": "off",
+  "pack": {
+    "id": "stickman-skit",
+    "version": 1,
+    "stickLook": "cartoon",
+    "cast": [
+      {
+        "id": "gus",
+        "name": "Gus",
+        "voiceId": "am_fenrir",
+        "color": "#8544aa"
+      },
+      {
+        "id": "mae",
+        "name": "Mae",
+        "voiceId": "af_heart",
+        "color": "#ed5642"
+      }
+    ],
+    "world": {
+      "environment": "court",
+      "characters": [
+        {
+          "actor": "gus",
+          "design": "skater",
+          "skin": "sand",
+          "scale": 0.91,
+          "sheet": {
+            "hair": "beanie",
+            "outfit": "sweater",
+            "accent": "#ffcc46",
+            "glasses": false,
+            "freckles": false
+          }
+        },
+        {
+          "actor": "mae",
+          "design": "curls",
+          "skin": "honey",
+          "scale": 0.77,
+          "sheet": {
+            "hair": "bun",
+            "outfit": "hoodie",
+            "accent": "#ffcc46",
+            "glasses": false,
+            "freckles": true
+          }
+        }
+      ]
+    }
+  },
+  "scenes": [
+    {
+      "type": "statement",
+      "headline": "The shot",
+      "narration": "Watch this.",
+      "durationHint": 2.5,
+      "staging": {
+        "speaker": "gus",
+        "world": {
+          "focus": "gus",
+          "camera": "wide",
+          "actors": [
+            {
+              "actor": "gus",
+              "x": 295,
+              "action": "jump",
+              "facing": "right",
+              "duration": 1.3,
+              "expression": "smile"
+            }
+          ],
+          "physics": {
+            "preset": "custom",
+            "at": 0.48,
+            "bodies": [
+              {
+                "id": "ball",
+                "shape": "ball",
+                "x": 515,
+                "y": 412,
+                "vx": 1100,
+                "vy": -800,
+                "color": "#ef6824",
+                "density": 4,
+                "bounce": 0.58,
+                "spin": -300
+              },
+              {
+                "id": "tile0",
+                "shape": "tile",
+                "x": 1615,
+                "y": 790,
+                "height": 180,
+                "color": "#20b7ab"
+              },
+              {
+                "id": "tile1",
+                "shape": "tile",
+                "x": 1540,
+                "y": 785,
+                "height": 190,
+                "color": "#fa8844"
+              },
+              {
+                "id": "tile2",
+                "shape": "tile",
+                "x": 1465,
+                "y": 780,
+                "height": 200,
+                "color": "#f9ce49"
+              },
+              {
+                "id": "tile3",
+                "shape": "tile",
+                "x": 1390,
+                "y": 775,
+                "height": 210,
+                "color": "#9869e4"
+              },
+              {
+                "id": "tile4",
+                "shape": "tile",
+                "x": 1315,
+                "y": 770,
+                "height": 220,
+                "color": "#20b7ab"
+              },
+              {
+                "id": "tile5",
+                "shape": "tile",
+                "x": 1240,
+                "y": 765,
+                "height": 230,
+                "color": "#fa8844"
+              },
+              {
+                "id": "tile6",
+                "shape": "tile",
+                "x": 1165,
+                "y": 760,
+                "height": 240,
+                "color": "#f9ce49"
+              },
+              {
+                "id": "tile7",
+                "shape": "tile",
+                "x": 1090,
+                "y": 720,
+                "height": 320,
+                "color": "#9869e4"
+              },
+              {
+                "id": "crate0",
+                "shape": "crate",
+                "x": 1026,
+                "y": 820,
+                "density": 0.35
+              },
+              {
+                "id": "crate1",
+                "shape": "crate",
+                "x": 1026,
+                "y": 699,
+                "density": 0.35
+              },
+              {
+                "id": "crate2",
+                "shape": "crate",
+                "x": 1026,
+                "y": 578,
+                "density": 0.35
+              }
+            ],
+            "speed": 0.72
+          },
+          "crowd": {
+            "count": 11,
+            "mood": "mixed"
+          }
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "The rebound",
+      "narration": "Nobody saw that.",
+      "durationHint": 6.5,
+      "staging": {
+        "speaker": "gus",
+        "world": {
+          "focus": "gus",
+          "camera": "wide",
+          "actors": [
+            {
+              "actor": "gus",
+              "x": 288,
+              "facing": "left",
+              "view": "back",
+              "expression": "frown"
+            }
+          ],
+          "crowd": {
+            "count": 11,
+            "mood": "surprised",
+            "action": "watch",
+            "react": true
+          }
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "The roar",
+      "narration": "Gus!",
+      "durationHint": 3,
+      "staging": {
+        "speaker": "mae",
+        "world": {
+          "focus": "gus",
+          "camera": "action",
+          "actors": [
+            {
+              "actor": "gus",
+              "view": "back",
+              "x": 288
+            }
+          ],
+          "crowd": {
+            "count": 16,
+            "action": "cheer",
+            "mood": "excited"
+          },
+          "lead": 0.4
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Too late",
+      "narration": "What did I miss?",
+      "durationHint": 3,
+      "staging": {
+        "speaker": "gus",
+        "world": {
+          "focus": "gus",
+          "camera": "speaker",
+          "actors": [
+            {
+              "actor": "gus",
+              "x": 288,
+              "facing": "right",
+              "view": "front",
+              "expression": "gasp"
+            }
+          ],
+          "crowd": {
+            "count": 16,
+            "action": "cheer",
+            "mood": "excited"
+          },
+          "lead": 0.36
+        }
+      }
+    }
+  ]
+}

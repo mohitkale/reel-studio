@@ -502,6 +502,23 @@ describe("score mute moments", () => {
     });
   });
 
+  it("scores illustrated dialogue with auto music and respects an explicit mute", async () => {
+    const { scoreEpisode } = await import("./score");
+    const { draftTimeline } = await import("./draft");
+    const { default: board } = await import("../../examples/series/storyboards/five-stars.json");
+    const dir = mkdtempSync(path.join(os.tmpdir(), "cartoon-score-"));
+    try {
+      for (const music of ["auto", "none"]) {
+        const { episode } = compileSeries({ ...board, music });
+        await scoreEpisode(episode, draftTimeline(episode), dir);
+        expect(pcm(path.join(dir, "music.wav")).some(v => v !== 0)).toBe(music === "auto");
+        expect(pcm(path.join(dir, "sfx.wav")).some(v => v !== 0)).toBe(true);
+      }
+    } finally {
+      rmSync(dir, { recursive: true, force: true });
+    }
+  });
+
   it("silences the music in the window, leaves it unchanged elsewhere and keeps the sound effects", async () => {
     const { scoreEpisode } = await import("./score");
     const root = mkdtempSync(path.join(os.tmpdir(), "series-mute-"));

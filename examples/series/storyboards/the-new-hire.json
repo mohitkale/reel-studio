@@ -1,0 +1,251 @@
+{
+  "version": 1,
+  "title": "The New Hire",
+  "format": "1:1",
+  "seed": "the-new-hire",
+  "voice": {
+    "enabled": true
+  },
+  "music": "auto",
+  "sfx": "auto",
+  "captions": "off",
+  "pack": {
+    "id": "stickman-skit",
+    "version": 1,
+    "stickLook": "cartoon",
+    "cast": [
+      {
+        "id": "mae",
+        "name": "Mae",
+        "voiceId": "af_heart",
+        "color": "#ed5642"
+      },
+      {
+        "id": "gus",
+        "name": "Gus",
+        "voiceId": "am_fenrir",
+        "color": "#8544aa"
+      }
+    ],
+    "world": {
+      "environment": "cafe",
+      "characters": [
+        {
+          "actor": "mae",
+          "design": "curls",
+          "skin": "honey",
+          "scale": 1.04,
+          "sheet": {
+            "hair": "bun",
+            "outfit": "hoodie",
+            "accent": "#ffcc46",
+            "glasses": false,
+            "freckles": true
+          }
+        },
+        {
+          "actor": "gus",
+          "design": "skater",
+          "skin": "sand",
+          "scale": 1.05,
+          "sheet": {
+            "hair": "beanie",
+            "outfit": "sweater",
+            "accent": "#ffcc46",
+            "glasses": false,
+            "freckles": false
+          }
+        }
+      ]
+    }
+  },
+  "scenes": [
+    {
+      "type": "statement",
+      "headline": "First shift",
+      "narration": "Meet the new guy.",
+      "durationHint": 3,
+      "staging": {
+        "speaker": "mae",
+        "world": {
+          "storytime": {
+            "set": "kitchen",
+            "framing": "medium",
+            "prop": "mug",
+            "keys": [
+              {
+                "at": 0,
+                "pose": "show",
+                "face": "content",
+                "reveal": "up"
+              },
+              {
+                "at": 0.72,
+                "pose": "listen",
+                "face": "curious",
+                "reveal": "up",
+                "sound": "rustle"
+              },
+              {
+                "at": 1.35,
+                "pose": "show",
+                "face": "proud",
+                "reveal": "up",
+                "sound": "clink",
+                "motion": "spring"
+              },
+              {
+                "at": 2.55,
+                "pose": "rest",
+                "face": "content",
+                "reveal": "up"
+              }
+            ],
+            "animal": "panda",
+            "counter": {
+              "item": "clear"
+            },
+            "guest": {
+              "keys": [
+                {
+                  "at": 0.5,
+                  "action": "look-left"
+                },
+                {
+                  "at": 1.2,
+                  "action": "blink"
+                },
+                {
+                  "at": 2,
+                  "action": "look-right"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "The regular",
+      "narration": "Does he make coffee?",
+      "durationHint": 3,
+      "staging": {
+        "speaker": "gus",
+        "world": {
+          "lead": 0.68,
+          "storytime": {
+            "set": "kitchen",
+            "framing": "reaction",
+            "prop": "none",
+            "keys": [
+              {
+                "at": 0,
+                "pose": "rest",
+                "face": "flat"
+              },
+              {
+                "at": 0.67,
+                "pose": "flinch",
+                "face": "shock",
+                "motion": "snap"
+              },
+              {
+                "at": 1.85,
+                "pose": "inspect",
+                "face": "squint"
+              }
+            ],
+            "facing": "left",
+            "counter": {
+              "item": "clear"
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "First customer",
+      "narration": "He's on probation.",
+      "durationHint": 6,
+      "staging": {
+        "speaker": "mae",
+        "world": {
+          "lead": 0.9,
+          "storytime": {
+            "set": "kitchen",
+            "framing": "medium",
+            "prop": "mug",
+            "keys": [
+              {
+                "at": 0,
+                "pose": "inspect",
+                "face": "uneasy",
+                "reveal": "up"
+              },
+              {
+                "at": 0.74,
+                "pose": "show",
+                "face": "flat",
+                "look": "viewer",
+                "reveal": "up"
+              },
+              {
+                "at": 2.85,
+                "pose": "listen",
+                "face": "curious",
+                "reveal": "peek"
+              },
+              {
+                "at": 3.45,
+                "pose": "show",
+                "face": "joy",
+                "reveal": "up",
+                "motion": "spring",
+                "effect": "shine",
+                "sound": "clink"
+              },
+              {
+                "at": 5.68,
+                "pose": "show",
+                "face": "flat",
+                "reveal": "up"
+              }
+            ],
+            "animal": "panda",
+            "guest": {
+              "keys": [
+                {
+                  "at": 0.6,
+                  "action": "look-left"
+                },
+                {
+                  "at": 2.2,
+                  "action": "blink"
+                },
+                {
+                  "at": 3.62,
+                  "action": "wave"
+                },
+                {
+                  "at": 4.5,
+                  "action": "wave"
+                }
+              ]
+            },
+            "counter": {
+              "item": "clear"
+            },
+            "pushIn": {
+              "target": "animal",
+              "at": 2.5,
+              "duration": 1,
+              "zoom": 2.55
+            }
+          }
+        }
+      }
+    }
+  ]
+}

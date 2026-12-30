@@ -1,0 +1,339 @@
+{
+  "version": 1,
+  "title": "The Forecast Said Sunny",
+  "format": "9:16",
+  "seed": "the-forecast-said-sunny",
+  "voice": {
+    "enabled": true
+  },
+  "music": "auto",
+  "sfx": "auto",
+  "captions": "off",
+  "pack": {
+    "id": "stickman-skit",
+    "version": 1,
+    "stickLook": "cartoon",
+    "cast": [
+      {
+        "id": "dev",
+        "name": "Dev",
+        "voiceId": "am_michael",
+        "color": "#167a78"
+      },
+      {
+        "id": "rina",
+        "name": "Rina",
+        "voiceId": "af_bella",
+        "color": "#e64a50"
+      },
+      {
+        "id": "om",
+        "name": "Om",
+        "voiceId": "am_fenrir",
+        "color": "#3348a3"
+      }
+    ],
+    "world": {
+      "environment": "market",
+      "portrait": "fill",
+      "characters": [
+        {
+          "actor": "dev",
+          "design": "beret",
+          "skin": "honey",
+          "scale": 1.08,
+          "sheet": {
+            "hair": "quiff",
+            "outfit": "kurta",
+            "accent": "#ffcc46",
+            "glasses": false,
+            "freckles": false
+          }
+        },
+        {
+          "actor": "rina",
+          "design": "athlete",
+          "skin": "copper",
+          "scale": 1,
+          "sheet": {
+            "hair": "braids",
+            "outfit": "varsity",
+            "accent": "#ffcc46",
+            "glasses": false,
+            "freckles": false
+          }
+        },
+        {
+          "actor": "om",
+          "design": "visor",
+          "skin": "umber",
+          "scale": 0.95,
+          "sheet": {
+            "hair": "coils",
+            "outfit": "hoodie",
+            "accent": "#ffcc46",
+            "glasses": true,
+            "freckles": false
+          }
+        }
+      ]
+    }
+  },
+  "scenes": [
+    {
+      "type": "statement",
+      "headline": "Sunny with a chance of splash",
+      "narration": "An umbrella? Today?",
+      "durationHint": 15,
+      "staging": {
+        "speaker": "rina",
+        "additionalLines": [
+          {
+            "speaker": "rina",
+            "text": "The forecast said sunny."
+          },
+          {
+            "speaker": "rina",
+            "text": "Oh."
+          },
+          {
+            "speaker": "dev",
+            "text": "Room for two."
+          }
+        ],
+        "world": {
+          "focus": "dev",
+          "environment": "market",
+          "actors": [
+            {
+              "actor": "dev",
+              "x": 860,
+              "facing": "right"
+            },
+            {
+              "actor": "rina",
+              "x": 1300,
+              "facing": "left",
+              "acting": [
+                {
+                  "at": 0,
+                  "pose": "show",
+                  "face": "curious"
+                },
+                {
+                  "at": 3.1,
+                  "pose": "show",
+                  "face": "joy"
+                },
+                {
+                  "at": 6.55,
+                  "pose": "brace",
+                  "face": "shock"
+                },
+                {
+                  "at": 9.2,
+                  "pose": "flinch",
+                  "face": "uneasy"
+                },
+                {
+                  "at": 12.7,
+                  "pose": "listen",
+                  "face": "tender"
+                }
+              ]
+            },
+            {
+              "actor": "om",
+              "x": 290,
+              "facing": "right"
+            }
+          ],
+          "crowd": {
+            "count": 5,
+            "mood": "mixed"
+          },
+          "storytime": {
+            "set": "kitchen",
+            "framing": "full",
+            "prop": "none",
+            "keys": [
+              {
+                "at": 0,
+                "pose": "rest",
+                "face": "proud"
+              },
+              {
+                "at": 1.35,
+                "pose": "show",
+                "face": "joy"
+              },
+              {
+                "at": 4.7,
+                "pose": "listen",
+                "face": "curious"
+              },
+              {
+                "at": 5.7,
+                "pose": "brace",
+                "face": "squint"
+              },
+              {
+                "at": 7.5,
+                "pose": "rest",
+                "face": "proud"
+              },
+              {
+                "at": 11,
+                "pose": "show",
+                "face": "tender"
+              },
+              {
+                "at": 13.1,
+                "pose": "rest",
+                "face": "joy"
+              }
+            ]
+          },
+          "routine": {
+            "style": "action",
+            "lead": "dev",
+            "bpm": 120,
+            "seed": 513,
+            "dialogueBeats": [
+              0.3,
+              7,
+              17,
+              23
+            ],
+            "moves": [
+              {
+                "step": "umbrella",
+                "beats": 5,
+                "parts": [
+                  {
+                    "actor": "rina",
+                    "step": "laugh"
+                  }
+                ]
+              },
+              {
+                "step": "umbrella",
+                "beats": 4,
+                "parts": [
+                  {
+                    "actor": "dev",
+                    "to": 930
+                  },
+                  {
+                    "actor": "rina",
+                    "step": "laugh"
+                  }
+                ]
+              },
+              {
+                "step": "umbrella",
+                "beats": 9,
+                "parts": [
+                  {
+                    "actor": "om",
+                    "step": "throw"
+                  },
+                  {
+                    "actor": "rina",
+                    "step": "rest"
+                  }
+                ]
+              },
+              {
+                "step": "umbrella",
+                "beats": 4,
+                "parts": [
+                  {
+                    "actor": "rina",
+                    "step": "recover"
+                  }
+                ]
+              },
+              {
+                "step": "umbrella",
+                "beats": 8,
+                "parts": [
+                  {
+                    "actor": "rina",
+                    "step": "approach",
+                    "to": 1190
+                  }
+                ]
+              }
+            ],
+            "camera": [
+              {
+                "at": 0,
+                "shot": "two-shot",
+                "actor": "rina"
+              },
+              {
+                "at": 5,
+                "shot": "reaction",
+                "actor": "rina"
+              },
+              {
+                "at": 9,
+                "shot": "two-shot",
+                "actor": "rina"
+              },
+              {
+                "at": 12,
+                "shot": "two-shot",
+                "actor": "rina",
+                "time": "slow",
+                "beats": 4
+              },
+              {
+                "at": 16,
+                "shot": "reaction",
+                "actor": "rina"
+              },
+              {
+                "at": 20,
+                "shot": "two-shot",
+                "actor": "rina"
+              }
+            ],
+            "effects": [
+              {
+                "at": 12,
+                "kind": "jet",
+                "from": "om",
+                "target": "dev",
+                "hit": "umbrella",
+                "flight": 2,
+                "color": "#149ee8"
+              },
+              {
+                "at": 13.5,
+                "kind": "splash",
+                "from": "dev",
+                "target": "rina",
+                "hit": "shirt",
+                "flight": 1.5,
+                "color": "#007daa",
+                "stain": true
+              },
+              {
+                "at": 15,
+                "kind": "splash",
+                "from": "dev",
+                "target": "om",
+                "hit": "shirt",
+                "flight": 2,
+                "color": "#1782ce",
+                "stain": true
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
