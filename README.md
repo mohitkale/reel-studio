@@ -192,9 +192,10 @@ open its JSON in **Series** to remix the cast, voices and scenes.
 [bot-quiz]: https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-showcase-bot-quiz.mp4
 [bot-quiz-json]: https://github.com/mohitkale/reel-studio/releases/download/demo-assets/v2-showcase-bot-quiz.json
 
-Browse the [gallery](https://mohitkale.github.io/reel-studio/) or explore
-[30 more videos across ten niches](https://mohitkale.github.io/reel-studio/showcase.html)
-with their storyboards and commands to recreate them.
+[Watch cartoons, dance and cinematic shorts](https://mohitkale.github.io/reel-studio/showcase.html),
+[remix a film](https://mohitkale.github.io/reel-studio/gallery.html) or explore
+[30 explainer templates](https://mohitkale.github.io/reel-studio/explainers.html) with sources and storyboards.
+Illustrated stories with automatic music now get a local backing track under the dialogue. Choose `music: "none"` to keep only voices and effects.
 
 ## Inside Reel Studio
 

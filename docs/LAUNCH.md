@@ -120,13 +120,15 @@ Post from the maintainer's accounts. Read each community's rules first; many lim
 self-promotion, and some want you to have taken part before posting. One new channel a day, and be
 around for the first three hours to answer. Do not ask for upvotes, stars or shares.
 
+Use the [homepage](https://mohitkale.github.io/reel-studio/) whenever you share the project. People can play a cartoon or try a line from there.
+
 ### Show HN
 
 - [ ] Posted: _link_
 
 Title (limit 80): `Show HN: Reel Studio – type an idea, get a video, locally (MIT)`
 
-URL: https://mohitkale.github.io/reel-studio/ (or the repository; pick the one with the video).
+URL: https://mohitkale.github.io/reel-studio/
 
 First comment:
 
@@ -166,7 +168,7 @@ Body:
 > JSON, and it makes the voiceover, draws the scenes, adds captions and music, and exports an
 > MP4. No account, no per-video fee, and the same storyboard gives the same video.
 >
-> There is a gallery of twelve examples with their JSON next to each: <site gallery link>.
+> Watch a cartoon or try a line in your browser at https://mohitkale.github.io/reel-studio/
 > It makes motion-graphics videos and podcasts, not avatars.
 >
 > MIT-licensed app, a few third-party licences in the runtime (listed in the repo). I would love
@@ -175,6 +177,8 @@ Body:
 ### Product Hunt (the week after the main launch)
 
 - [ ] Posted: _link_
+
+Website: https://mohitkale.github.io/reel-studio/
 
 Name: Reel Studio. Tagline (limit 60): `Type an idea, get a finished video. Free, on your computer.`
 
@@ -198,10 +202,10 @@ First comment:
 1. Type an idea, get a finished video. Free, on your own computer. That is Reel Studio, and it is open source (MIT app). 🧵
 2. The only AI step is writing a small JSON "storyboard". Voice, scenes, captions, music and the MP4 are made locally, so the same storyboard gives the same video.
 3. Write the storyboard yourself, use a local model, or let your coding agent do it: one MCP server, and the agent can make a video from a prompt. (clip 2)
-4. Twelve example storyboards, each with its video and its JSON beside it: https://mohitkale.github.io/reel-studio/gallery.html
+4. Watch a short, download its storyboard or try a line in your browser. https://mohitkale.github.io/reel-studio/
 5. It makes motion graphics (text, charts, lists, code) and two-host podcasts. It does not make avatars or generated footage, on purpose.
 6. A new scene type is a folder and about 15 minutes: `npm run scene:new`. There are good first issues open.
-7. Code and docs: https://github.com/mohitkale/reel-studio. If you try it, tell me where the first five minutes lost you.
+7. Where did the first five minutes lose you? Try it here and tell me. https://mohitkale.github.io/reel-studio/
 
 ### LinkedIn
 
@@ -219,8 +223,8 @@ First comment:
 > It makes motion-graphics videos and podcasts. It does not make avatars, and I want to be clear
 > about that.
 >
-> It is free and the app is MIT-licensed. There are twelve examples with their videos here:
-> https://mohitkale.github.io/reel-studio/gallery.html
+> Reel Studio is free and the app is MIT-licensed. Watch a film or try a line here.
+> https://mohitkale.github.io/reel-studio/
 >
 > If you make videos for a team or a channel, I would value your honest feedback on the first five
 > minutes.
@@ -238,6 +242,8 @@ matters: tests, diffs, repeatable series. (5) Letting an agent drive it through 
 terminal recording. (6) What it will not do (avatars, generated footage) and what is not
 finished (the honest list from section 3). (7) How to add a scene type in 15 minutes.
 
+Project link: https://mohitkale.github.io/reel-studio/
+
 Opening paragraph:
 
 > Most "AI video" tools put a model in the middle of everything and a meter on the door. I wanted
@@ -253,7 +259,7 @@ is no npm package: the `reel-studio` name belongs to another project, and any fu
 would be `@mohitkale/reel-studio`. Entries:
 
 - Name: `reel-studio`. One line: `Make videos and podcasts from a storyboard, locally: voice, scenes, captions, music and MP4.`
-- Long description: the first paragraph of the README; link the [MCP page](https://mohitkale.github.io/reel-studio/mcp.html).
+- Long description: the first paragraph of the README; link the [homepage](https://mohitkale.github.io/reel-studio/).
 - Install: `claude mcp add reel-studio -- node /path/to/reel-studio/bin/reel-studio.mjs mcp`.
 - Tools: eight core tools (create_video, create_podcast, get_job, list_options, list_videos, open_studio, review_video, revise_video).
 - Where: awesome-mcp-servers, mcp.so, PulseMCP, Glama and Smithery. Read each one's submission rules.
@@ -270,8 +276,8 @@ These two projects make Reel Studio possible; say thanks and show what was built
 - [ ] Kokoro (hexgrad) community or Hugging Face page: _link_
 
 > Thank you for HyperFrames. Reel Studio uses it as its only render engine: a storyboard becomes
-> a HyperFrames composition and an MP4. Here are twelve videos made that way, with their
-> storyboards beside them: <gallery link>. We found a few rough edges along the way and would be
+> a HyperFrames composition and an MP4. Watch the cartoons at https://mohitkale.github.io/reel-studio/
+> We found a few rough edges along the way and would be
 > glad to share them if useful.
 
 (For Kokoro, replace the first sentences with: "Kokoro is the voice in every video here, running
@@ -292,8 +298,7 @@ Discussions welcome post (category: Announcements, then pin it):
 
 > **Welcome to Reel Studio.** This is a local-first video and podcast factory: a small JSON
 > storyboard goes in, and the voice, scenes, captions, music and MP4 come out on your own
-> computer. Start with the [website](https://mohitkale.github.io/reel-studio/) or the
-> [README](https://github.com/mohitkale/reel-studio#readme).
+> computer. Start with the [website](https://mohitkale.github.io/reel-studio/).
 >
 > - Made something? Share it in **Show and tell**.
 > - Stuck? Ask in **Q&A**; include what you ran and what you saw.
@@ -306,10 +311,9 @@ Discussions welcome post (category: Announcements, then pin it):
 
 Category: Show and tell. Post it once the showcase media is up; then pin it.
 
-> **Thirty videos, thirty storyboards.** We made thirty example videos across ten kinds of channel
-> (tech explained, coding tips, finance, fitness, history, productivity, product launches, language
-> learning, science, book summaries). Each one has its storyboard JSON and the command that makes
-> it again: https://mohitkale.github.io/reel-studio/showcase.html
+> **What would you make?** Watch a cartoon, a dance or a short film, then download a
+> storyboard and give it a different ending. You can also try a line in your browser.
+> https://mohitkale.github.io/reel-studio/
 >
 > Made something with Reel Studio? Reply here with the video (or a link) and what you made it for.
 > If you want it on the wall, open an issue with the `showcase` label and your storyboard. We add

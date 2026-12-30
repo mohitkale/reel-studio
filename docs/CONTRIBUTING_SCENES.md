@@ -177,8 +177,8 @@ the `demo-assets` release; `npm run demo:assets -- --upload demo-assets` attache
 ## The website
 
 `site/` holds the stylesheet, the copy-button script and the Open Graph image; `npm run site:build`
-writes the whole website to `dist/site/` (git-ignored): the landing page, the gallery of the
-twelve example storyboards (each with its video and its JSON), the MCP install page, and every
+writes the whole website to `dist/site/` (git-ignored): the homepage, showcase, gallery,
+explainer templates, agent setup and each selected
 guide in `docs/` rendered as HTML by `src/site/markdown.ts`. The build fails on a broken
 internal link or heading. The site has no analytics. The default build points players at
 the published site's `previews/` directory. Original downloads use the `demo-assets`
@@ -187,14 +187,17 @@ release. An explicit `--media-base` can point both at a local media server.
 The homepage [walkthrough](https://www.youtube.com/watch?v=ryZNl-6sq8k&list=PLT835YydSNYk) and [Reel Studio playlist](https://www.youtube.com/playlist?list=PLT835YydSNYk) are configured in `src/site/tutorial.ts`. Add future reels to that public playlist on YouTube. The playlist player picks them up without a site rebuild. It connects only after the visitor selects play, a chapter or the playlist. Direct links work without JavaScript.
 
 The [Storytime exports](SERIES.md#storytime-cartoons) are separate from the gallery generator.
-The site copies all three JSON starters from `examples/series/storyboards/`.
+The public films live in `src/site/films.ts`. `scripts/build-site.ts` copies their storyboards from `examples/series/storyboards/` and expands the voiced dance starters. Keep `src/site/preview-lengths.json` in sync with the older template videos.
 The first cartoon in `scripts/build-site.ts` opens the homepage and also appears in the gallery.
 Keep matching WebP posters and VTT captions in `site/assets/`. Run `npm run site:og`
 after changing the featured posters. The README links a short animated GIF in `docs/assets/`
 to the featured player. Use the same fragment ID as the storyboard filename without `.json`.
 
-Before opening the site PR, attach the approved landscape master to the `demo-assets` release
-as `storytime-v3-2-they-need-the-box.mp4`. Pages generates the compact preview from it.
+The homepage uses `storytime-v3-2-they-need-the-box.mp4`. New films use unique
+`films-v1-*.mp4` names. Prepare the compact files locally with `scripts/site-previews.sh`.
+Check the actual frames, captions and audio before seeking publication approval. Never
+replace an existing release asset. Keep campaign titles and media out of the repository
+until their scheduled publication time has passed and their rights are clear.
 The [publishing example](../examples/series/publishing/they-need-the-box.md) pairs the portrait
 cut with Shorts metadata and includes social captions. The starter uses Kokoro voices in
 place of the demo’s recorded dialogue.
@@ -221,13 +224,18 @@ explicit MP4 downloads. Keep both the originals and previews out of Git.
 To reproduce packaging with an existing copy of the release media, run
 `bash scripts/site-previews.sh dist/originals dist/previews`, then pass
 `--preview-dir dist/previews --poster-dir dist/posters` to the site build. The script
-creates 960-pixel-wide H.264 cartoons with sound, keeps the existing small gallery
+fits new H.264 previews within 960 pixels on the long side, keeps the existing small gallery
 videos and moves the MP4 index to the front for fast playback. The Pages check
-enforces a 3 MB limit per preview and plays all five homepage players in Chrome.
+enforces a 3 MB limit per preview and plays all five homepage videos and the 19 showcase films in Chrome.
+
+For a private review, add `--media-base previews` to that build so the MP4 links
+use the local cuts. Open `dist/site/showcase.html` directly. The browser loads
+`assets/offline.js` only when opening files from disk, so downloads and captions
+work even where the browser blocks reads of nearby JSON and VTT files.
 
 `.github/workflows/pages.yml` builds the site on every pull request that touches it and
 publishes it from `main`. A new guide goes in the `DOCS` list in `scripts/build-site.ts`.
-`npm run site:og` redraws `site/assets/og.png`. Pages must be set to "GitHub Actions" as its
+`npm run site:og` redraws the four `site/assets/og*.png` images from film posters. Pages must be set to "GitHub Actions" as its
 source in the repository settings (a maintainer step).
 
 ## Pull request checklist

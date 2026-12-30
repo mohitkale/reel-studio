@@ -1,14 +1,27 @@
-# The niche showcase
+# The Reel Studio showcase
+
+[Watch a film](https://mohitkale.github.io/reel-studio/showcase.html) or [try a line](https://mohitkale.github.io/reel-studio/gallery.html#try) in the browser. The five-second line preview is silent. Choose Play on a film to hear it.
+
+Start with **Special Delivery**. Then try a different kind of story.
+
+- **A shop promo.** Five Stars reviews a fictional mug. Try changing the animal in the parcel.
+- **A comedy.** In The New Hire, time a panda’s wave to the punchline. In What Did I Miss?, move a tile to redirect a bouncing ball. In The Forecast Said Sunny, change when the umbrella opens.
+- **Dance and action.** One More Turn and The Last White Kurta use the voiced starters, with camera cues and dialogue on the beat.
+- **Cinematic loops.** Vinyl to Saturn, A Universe in a Drop and Impossible Transitions use music and camera movement without a narrator.
+
+Choose **Remix** to download the storyboard, then open it in **Series → New episode**. **How it was made** includes a copy button and the video download. Recorded performances can sound different when remixed with the local voices. The two watch-only campaign reels illustrate a camera trick and a map story.
+
+## Explainer templates
 
 Thirty videos across ten kinds of channel, so that someone looking at Reel Studio can think _I
 could post that_. They are in [`examples/niches`](../examples/niches), three for each of: tech
 explained, coding tips, finance explained, fitness, history facts, productivity, product
 launches, language learning, science and book summaries. [`examples/niches.json`](../examples/niches.json)
 lists each with the brief it was written from. On the website they are the
-[showcase wall](https://mohitkale.github.io/reel-studio/showcase.html), with the video, the
+[explainer templates](https://mohitkale.github.io/reel-studio/explainers.html), with the video, the
 storyboard and the command beside each.
 
-## How they were made
+## How the explainers were made
 
 An AI model wrote each storyboard from its brief; the voice, scenes, captions, music and video were
 made by Reel Studio on a computer and are the same every time. To make one yourself:

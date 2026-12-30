@@ -17,7 +17,7 @@ Start here.
 - [Storyboard](STORYBOARD.md): the frozen v1 JSON contract an agent writes.
 - [Scenes and themes](SCENES_AND_THEMES.md): presets, families, treatments, rendering.
 - [Quality](QUALITY.md): the rubric and the frame check for judging a video.
-- [Showcase](SHOWCASE.md): thirty example videos across ten niches, how they were made and checked.
+- [Showcase](SHOWCASE.md): cartoons, dance, action and cinematic shorts, plus 30 explainer templates and their sources.
 - [Troubleshooting](TROUBLESHOOTING.md): doctor, recovery, limits.
 
 ## Build on it
