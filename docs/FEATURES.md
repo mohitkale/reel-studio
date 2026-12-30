@@ -103,6 +103,8 @@ SER01 also includes [local physics and reactions](SERIES.md#physics-and-reaction
 
 SER01 supports [illustrated worlds](SERIES.md#illustrated-worlds) with front, profile and rear views, physical grips and releases, automatic finger poses, handoff close-ups, linked props, walking and running collisions, crowd avoidance, stumbles and active ragdoll recovery in the Series form, CLI and MCP tools.
 
+SER01 also supports [dance and cinematic action](SERIES.md#dance-and-cinematic-action) in illustrated worlds and full-body Storytime. The Series editor, Storyboard v1 and MCP share presets, partner holds, per-actor steps, beat markers, camera cuts and seeded effects. The two silent starters are One More Turn and The Last White Kurta. Existing episode media import accepts a local score for a silent routine. The Series dry run reports move, cut and contact timing.
+
 SER01 includes [Storytime cartoons](SERIES.md#storytime-cartoons) with reusable character sheets, multi-character full-body animation, timed expressions, one-handed and two-handed grips with finger pressure, Matter.js contact and handoffs, adjustable mass, bounce and release timing for mugs and boxes, up to six independently directed animals with articulated bodies per full shot, illustrated keyframes and three starters in the Series form, CLI and MCP. Storytime supports recorded cuts, timed mouth shapes, presentation gestures, camera moves, phone framing, watermarks and end cards.
 
 ### Cinematic Edits in Series

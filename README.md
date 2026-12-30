@@ -19,6 +19,20 @@ Try moving the kitten’s close-up a beat earlier. Switch the same storyboard to
 
 [More examples](#examples) · [Inside Reel Studio](#inside-reel-studio) · [AI assistants and MCP](#use-it-from-your-ai-assistant) · [Docs](docs/README.md)
 
+## Dance and cinematic action
+
+In **Series → New episode → Compact storyboard JSON**, pick a **Dance & action**
+starter and open **Illustrated world · Direct a shot**. Choose a lead, partner
+and tempo. Drag **Routine beat** to inspect steps, holds and cuts, then select
+**Preview compilation** to check the timing.
+
+- [One More Turn](examples/series/storyboards/one-more-turn.json) pairs two salsa dancers and a copycat for 64 beats at 160 BPM (24 seconds).
+- [The Last White Kurta](examples/series/storyboards/the-last-white-kurta.json) stages a Holi chase, umbrella block and colour shower for 60 beats at 120 BPM (30 seconds).
+
+Both start silent. Use **Music** for a local score or attach your own track
+to a saved draft. [Direct a routine in Studio or JSON](docs/SERIES.md#dance-and-cinematic-action)
+or [inspect timing through MCP](docs/MCP.md#dance-and-action-over-mcp).
+
 ## Storytime cartoons
 
 **One JSON file per episode.** [Watch two more cartoons](https://mohitkale.github.io/reel-studio/#storytime), then open **Series → New episode → Compact storyboard JSON** and pick a Storytime starter. Try changing just one thing in **Direct a shot**.

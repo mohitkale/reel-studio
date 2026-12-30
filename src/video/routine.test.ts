@@ -22,6 +22,19 @@ const shot=(board:unknown)=>{
   return worldPlan(episode,draftTimeline(episode)).shots[0]!;
 };
 
+it("compiles both Series guide routines with automatic cast marks and the pinned second phrase",()=>{
+  const guide=readFileSync("docs/SERIES.md","utf8").split("#### Dance and cinematic action")[1]!.split("#### Storytime cartoons")[0]!;
+  const [minimal,advanced]=Array.from(guide.matchAll(/```json\n([\s\S]+?)\n```/g),match=>JSON.parse(match[1]!));
+  const preset=shot(minimal).routine!;
+  expect(preset.seconds).toBe(30);
+  expect(preset.roles[0]!.x).toBeLessThan(preset.roles[1]!.x);
+  minimal.scenes[0].staging.world.routine=advanced;
+  const custom=shot(minimal).routine!;
+  expect(custom.moves[1]!.seconds).toBe(4.35);
+  expect(custom.seconds).toBeCloseTo(8.35,8);
+  expect(custom.camera[2]!.rejoin).toBe(11);
+});
+
 describe("shared stage motion",()=>{
   it("keeps existing illustrated boards and the legacy dance on the original path",()=>{
     for(const board of [shortcut,push,box,delivery])expect(shot(board).routine).toBeUndefined();

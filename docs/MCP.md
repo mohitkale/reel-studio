@@ -258,6 +258,55 @@ Each asks the agent to research time-sensitive topics itself and put the sources
 `storyboard.sources`. The server `instructions` give the workflow. The older
 `reel://authoring/*` resources stay.
 
+## Dance and action over MCP
+
+Use the existing Series tools. On stdio, call `list_options` with
+`{"field":"staging.world.routine"}` for the strict field schema. The following
+example assumes `call` returns the parsed JSON from the tool's text response.
+
+```js
+const { storyboard, routinePresets, steps } = await call("list_options", {
+  workflow: "series",
+  format: "stickman-skit",
+  example: "one-more-turn",
+});
+const report = await call("create_series_episode", {
+  storyboard,
+  dryRun: true,
+  brief: true,
+});
+console.log(report.routines[0]);
+```
+
+Expect 64 beats, 24 seconds and a `hands` cut at 12 seconds. Substitute
+`the-last-white-kurta` for a 60-beat, 30-second routine. `routines[]` lists
+the scene start, BPM, grid length, move starts and holds, camera cues and
+effect contacts. Cue seconds are relative to the scene. The dry run neither
+saves nor renders. Omit `brief` to inspect the expanded episode.
+
+To try a preset, replace `storyboard.scenes[0].staging.world.routine` with
+`{ style: "bachata", lead: "iza", partner: "teo", bpm: 128 }` on the salsa
+starter. Remove the wide approach marks from `staging.world.actors` so the
+pair starts within reach. Choose from `routinePresets` or build `moves` from
+`steps`. A validation path such as `/scenes/0/staging/world/routine/partner`
+means the selected actor must be visible, in the cast and different from the
+lead. See [the Series guide](SERIES.md#dance-and-cinematic-action) for recasting,
+reframing and timing overrides.
+
+On HTTP use `list_series_formats` with `{"format":"stickman-skit","example":"all"}`
+for IDs, preset names and the routine schema. Replace `all` with either ID and
+pass the returned `sampleJson` as `storyboard` to `create_series_episode` with
+`dryRun:true`. Omit the stdio-only `brief` flag.
+
+For your own recording, save a silent draft first. On stdio call
+`add_series_media` with the episode ID and an authorized audio asset or local
+file. Inspect `proposal.bpm`, `proposal.offsetSeconds` and `proposal.confidence`
+if present. Set `pack.world.soundtrack` to `{file: src, downbeat: seconds}`
+using the returned `src` and confirmed first beat in the file. Set `music` to
+`"auto"`, keep `voice.enabled:false` and enter the confirmed `bpm` on the
+routine. Dry run with the same episode `id` before saving the revision. The
+media stays in that episode's local library.
+
 ## Cinematic Edits over stdio
 
 ### Direct a sequence from JSON
