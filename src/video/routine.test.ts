@@ -171,6 +171,16 @@ describe("shared stage motion",()=>{
     const circle=routinePlan({...duo,partner:undefined,formation:"circle"},group);
     expect(Math.abs(circle.roles[0]!.depth-circle.roles[1]!.depth)).toBeGreaterThan(140);
   });
+  it("winds up across a rest and opens the designated hand on the balloon launch beat",()=>{
+    const plan=routinePlan({style:"action",lead:"one",moves:[{step:"rest",beats:4},{step:"throw",beats:4}],
+      effects:[{kind:"balloon",from:"one",hand:"right",target:"two",at:6,flight:2}]},cast);
+    const wind=pose(plan,3.4)[0]!,release=pose(plan,4)[0]!;
+    expect(wind.fingers[0]!.hold).toBeGreaterThan(.95);
+    expect(release.fingers[0]!.hold).toBe(0);
+    expect(release.pose[9]!).toBeLessThan(wind.pose[9]!-100);
+    expect(Math.abs(pose(plan,3.99999)[0]!.pose[9]!-release.pose[9]!)).toBeLessThan(.02);
+    expect(pose(plan,3.4,true)[0]!.fingers[0]!.hold).toBe(0);
+  });
   it("releases a choreographed fall to Matter and schedules a powered recovery",()=>{
     const source={...turn,scenes:[{...turn.scenes[0],staging:{world:{actors:[{actor:"iza",x:900}],
       routine:{style:"action",lead:"iza",moves:[{step:"rest",beats:2},{step:"fall",beats:10},{step:"recover"}]}}}}]};

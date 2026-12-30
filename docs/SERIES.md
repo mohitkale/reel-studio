@@ -1956,14 +1956,14 @@ node --import tsx scripts/series-render.ts examples/series/storyboards/the-short
 **Try a starter without typing JSON**
 
 1. In **Series → New episode → Compact storyboard JSON**, choose **Dance & action · One More Turn** or **Dance & action · The Last White Kurta**. Both are silent and use one continuous scene.
-2. Open **Illustrated world · Direct a shot**. Drag **Routine beat** or select a move. The strip shows elapsed time, hold, camera, contacts and each actor's steps. L and R mark the moving foot, a dot means both stay planted. **Move sequence** lets you reorder steps, choose beats and override individual parts.
+2. Open **Illustrated world · Direct a shot**. Drag **Routine beat** or select a move. The strip shows elapsed time, hold, camera, contacts and each actor's steps. L and R mark the moving foot. A dot means both stay planted. Glides and kneels have separate labels. **Move sequence** lets you reorder steps, choose beats and override individual parts.
 3. Choose **Location**, **Extras** and **Crowd action**. In **Camera cuts** choose **Cut at playhead** on an unused beat. Under **Effect contacts**, choose **Add effect at playhead** and set the source, target and flight time.
 4. Select **Preview compilation** to inspect timing, then **Save episode**. Use the saved episode's **Storyboard** tab to attach music or edit the same controls. The strip inspects the plan. Use the saved scene preview to judge the artwork and movement.
 
 **Remix an example**
 
 - [One More Turn](../examples/series/storyboards/one-more-turn.json) uses the illustrated world rig in 16:9. Iza leads, Teo follows and Gus copies the turn. At 160 BPM, eight eight-count phrases last exactly 24 seconds. The cross-body lead starts at 9 seconds, the hand insert at 12 and the supported dip at 21. Try swapping Iza and Teo, changing **BPM** to 128 for 30 seconds and setting **Frame** to 9:16.
-- [The Last White Kurta](../examples/series/storyboards/the-last-white-kurta.json) uses full-body Storytime in a 9:16 market. Dev shields himself from Rina and Om. Tuli offers the first colour. At 120 BPM the umbrella starts at 10 seconds, the first shirt mark on Dev at 22.5 and the drenching at 24. Try swapping Rina and Om, setting 144 BPM for a 25-second grid and choosing 16:9. Storytime drawing times are in seconds. To keep expressions aligned, multiply the nonzero `storytime.keys[].at` times by 120/144 in order from the earliest. Otherwise a late drawing can extend the ending.
+- [The Last White Kurta](../examples/series/storyboards/the-last-white-kurta.json) uses full-body Storytime with a single full-height view of the market in 9:16. Dev shields himself from Rina and Om. Tuli offers the first colour. At 120 BPM the umbrella starts at 10 seconds, the first shirt mark on Dev at 22.5 and the drenching at 24. Try swapping Rina and Om, setting 144 BPM for a 25-second grid and choosing 16:9. Storytime drawing times are in seconds. To keep expressions aligned, multiply the nonzero `storytime.keys[].at` times by 120/144 in order from the earliest. Otherwise a late drawing can extend the ending.
 
 Use **Cast and starting marks → Perform …’s part** to exchange roles in this
 scene, including positions, focus, part overrides, shots and effect targets.
@@ -1972,8 +1972,12 @@ scene keeps its speaker. For new characters, edit names, designs, heights and
 costume colours. In JSON, keep the IDs when changing the art in `pack.cast`
 and `pack.world.characters`. To exchange roles instead, swap the two ID
 values everywhere inside `scenes[i].staging.world` together. Set root `format`
-to reframe. In portrait the upper detail view shares the stage with a lower
-overview. Use `wide` to check the whole action and a targeted insert for a grip.
+to reframe. In portrait, choose **9:16 phone layout** for an illustrated
+world or **Phone layout and branding** for Storytime. **Fill the screen**
+(`pack.world.portrait:"fill"`) uses a single view with extended scenery.
+**Detail and overview** (`"split"`, the default) keeps a master view under
+the detail panel. Square routines use the full square canvas. Use `wide`
+to check the whole action and a targeted insert for a grip.
 
 **A minimal Storyboard v1 file**
 
@@ -2054,7 +2058,7 @@ conflicts that depend on other parts of the story.
 
 | Preset | Movement |
 | --- | --- |
-| `salsa` | On-one basic with opposite lead and follower feet, steps on 1–2–3 and 5–6–7, settles on 4 and 8. Side steps, open break, cross-body lead, underarm and double turns, recovery, dip and finish. |
+| `salsa` | On-one basic with opposite forward and back steps for lead and follower. Steps on 1–2–3 and 5–6–7, settles on 4 and 8. Side steps, open break, cross-body lead, underarm and double turns, recovery, dip and finish. |
 | `bachata` | Side travel, fourth-count taps and hip accents with an asymmetric arm frame. |
 | `bollywood` | Alternating foot lifts, head and torso accents, one high and one low arm. |
 | `bhangra` | High knee lifts, bouncing shoulders and raised hands. |
@@ -2072,7 +2076,7 @@ original animation.
 - For a simultaneous action add `"parts":[{"actor":"bo","step":"throw","hand":"left","to":1260}]` to a move. Hands are the actor's own. Use `world.actors[].x` for starting positions and `parts[].to` for destinations on the 1920-unit stage. Long travel adds passing steps. Keep travelling actors away from the stage edges.
 - Choose `free`, `open`, `closed`, `change` or `support` for `hold`. Shared grips ease out beyond arm reach. Move the partners closer, clear starting marks or begin with `approach`. Handled props, independent walks and kicks need a separate scene.
 - Use `world.crowd` for up to 36 extras, including up to nine floor marks in `ragdolls`. Keep `avoid` and `react` enabled for passing lanes and responses to impacts. Named actors can take their own reaction steps.
-- Use `impact` for a standing recoil. Use `fall` to hand balance to Matter.js and `world.actors[].recover` for the delay after landing. Allow time to rise. Ordinary steps use planned foot contacts. The existing `world.physics` controls set prop release, gravity and speed.
+- Use `impact` for a standing recoil. Use `fall` to hand balance to Matter.js and `world.actors[].recover` for the delay after landing. Allow time to rise. Ordinary steps use planned foot contacts. A `slide` keeps both soles on the floor and brakes at the end mark. A `kneel` sets a foot forward before the rear knee lowers. Use `offer` on a nearby actor at the same time to bring the hands together. The existing `world.physics` controls set prop release, gravity and speed.
 - The illustrated world rig and Storytime with `framing:"full"` and `prop:"none"` share the body plan. Storytime keeps its character sheets and facial keys. Set `staging.world.environment` for a location instead of the Storytime room. Portrait drawings, café characters, classic line figures and imported rigs keep their own controls.
 
 **Timing and sound**
@@ -2085,9 +2089,11 @@ original animation.
 
 **Camera, effects and performance**
 
-- Start with `wide`. Add `track`, `two-shot`, `feet`, `hands`, `reaction`, `push-in` or `whip` in increasing beat order. Choose `actor` for the subject and `shake` from 0 to 1. An insert deliberately crops to the detail. Use a two-shot to follow both dancers.
+- Start with `wide`. Add `track`, `two-shot`, `feet`, `hands`, `reaction`, `push-in` or `whip` in increasing beat order. Choose `actor` for the subject and `shake` from 0 to 1. An insert deliberately crops to the detail. The feet insert follows travel along the floor. A two-shot follows both dancers and a reaction shot follows the face. Tracking shots account for an open umbrella. Routine framing uses the Series safe areas and reserves space for captions.
 - Cue `time` can be `pause`, `slow` or `ramp`. The visual clock catches up by the end of `beats` (default two) or earlier at an explicit timing marker, effect contact, impact or fall. Finish the window by the next cut and before the grid ends. Speech, captions and audio keep their original clock.
-- For `powder`, `jet`, `balloon`, `splash` or `trail`, `at` is the contact beat. Set `from` and optionally `hand`, `target`, `flight` in beats, `color` and `hit` (`shirt`, `hand`, `umbrella` or `miss`). Align an umbrella hit with the umbrella move. Use `stain:true` for clothing marks that survive cuts in this scene. Layer `back` or `front` overrides depth. Projectiles and drops use calculated arcs and layered SVG, so occlusion is approximate.
+- For `powder`, `jet`, `balloon`, `splash` or `trail`, `at` is the contact beat. Set `from` and optionally `hand`, `target`, `flight` in beats, `color` and `hit` (`shirt`, `hand`, `umbrella` or `miss`). Use `rest` or `throw` for the throwing arm to prepare before launch. A jet tracks the moving wrist. A trail with no target follows the chosen wrist through the move.
+- Align an umbrella hit with the umbrella move. To send the splash onward from the canopy, set its `from` to the umbrella holder, omit `hand` and set `at - flight` to the intercept beat. In The Last White Kurta the balloon hits on beat 26 and the splash reaches Om on 28 with a two-beat flight. Choose an explicit hand for an independent throw. Layer `back` or `front` overrides automatic depth. Projectiles and drops use calculated arcs and layered SVG, so occlusion is approximate.
+- Use `stain:true` for clothing marks that survive camera cuts. In the receiving scene select **Keep stains from previous scene** (`routine.keepStains:true`). Up to 12 recent marks per cast ID carry across adjacent routine scenes, including a switch between the illustrated world and Storytime. Each new scene starts clean by default. A manual scene breaks the chain.
 - `seed` makes repeated seeks reproducible. `quality:"full"` allows 24 particles per burst, `"light"` nine and `"off"` removes effects and stains while retaining poses and the umbrella. `pack.world.reduced:true` selects wide framing, suppresses spins, flying particles and directed falls, and simplifies steps.
 - Each routine allows 64 moves, 512 beats, 180 seconds, 128 markers, 64 cuts and 96 effects. Directed falls are limited to eight cues including loops, each baked for up to eight seconds. Fewer simultaneous splashes, floor extras and falls reduce SVG and physics work. Audio analysis never runs in the frame loop.
 
@@ -2141,8 +2147,9 @@ Try these edits under `staging.world.storytime` to change the shots above.
 - `"outro":2.8` adds a 2.8-second end card after this shot, using the world credit.
 
 **Phone layout and branding.** Set `pack.world.portrait` to `"fill"` for a single
-vertical portrait. Full-body scenes, sheets and replacement artwork keep the split
-overview. Omit the setting for the original layout. Set `pack.world.credit` to
+vertical portrait or [full-body routine](#dance-and-cinematic-action). Manual
+full-body scenes, sheets and replacement artwork keep the split overview. Omit
+the setting for the original layout. Set `pack.world.credit` to
 `{"name":"Your studio","link":"your.site/project"}` for an episode-wide watermark.
 The optional **Logo** control embeds a transparent PNG up to 270 KB. The link
 appears as text on the end card. Remove the credit and any `outro` fields to

@@ -30,7 +30,9 @@ and tempo. Drag **Routine beat** to inspect steps, holds and cuts, then select
 - [The Last White Kurta](examples/series/storyboards/the-last-white-kurta.json) stages a Holi chase, umbrella block and colour shower for 60 beats at 120 BPM (30 seconds).
 
 Both start silent. Use **Music** for a local score or attach your own track
-to a saved draft. [Direct a routine in Studio or JSON](docs/SERIES.md#dance-and-cinematic-action)
+to a saved draft. The Holi starter uses a full-height phone view. Switch to
+**Detail and overview** to see the whole stage during close-ups. Turn on
+**Keep stains from previous scene** to carry colour into a second routine. [Direct a routine in Studio or JSON](docs/SERIES.md#dance-and-cinematic-action)
 or [inspect timing through MCP](docs/MCP.md#dance-and-action-over-mcp).
 
 ## Storytime cartoons

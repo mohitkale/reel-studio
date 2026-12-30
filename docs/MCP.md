@@ -293,6 +293,13 @@ means the selected actor must be visible, in the cast and different from the
 lead. See [the Series guide](SERIES.md#dance-and-cinematic-action) for recasting,
 reframing and timing overrides.
 
+Set `storyboard.pack.world.portrait` to `"fill"` for one full-height phone
+view or `"split"` to keep the master below the detail. In a second routine
+scene set `staging.world.routine.keepStains` to `true` to carry the previous
+colour marks by cast ID. To reproduce a deflection, match a splash launch
+(`at - flight`) to the umbrella contact, set `from` to the holder and omit
+`hand`. The Holi starter pairs beats 26 and 28 this way.
+
 On HTTP use `list_series_formats` with `{"format":"stickman-skit","example":"all"}`
 for IDs, preset names and the routine schema. Replace `all` with either ID and
 pass the returned `sampleJson` as `storyboard` to `create_series_episode` with

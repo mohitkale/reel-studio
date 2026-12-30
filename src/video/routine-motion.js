@@ -37,7 +37,19 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
     const u=unit((stride-n)/(stride===age?Math.min(1,move.beats-n):1));
     const direction=role.mirror?-1:1;
     const face=part.face;
-    const hand=part.hand??face;
+    // A flight can start before the next move. Time the shoulder and
+    // wrist against release, including the windup during a preceding rest.
+    const throws=!quiet && (step==="throw" || step==="rest") && move.hold==="free";
+    const cue=throws?plan.effects.find(e=>e.from===role.actor &&
+      (e.kind==="balloon" || e.kind==="jet") && e.launch<e.at &&
+      beat>=e.launch-1.25 && beat<(e.kind==="jet"?e.at:e.launch)+.82):undefined;
+    const hand=cue?.hand?(cue.hand==="left"?1:-1):part.hand??face;
+    const release=cue?beat-cue.launch:0;
+    const after=cue?.kind==="jet"?beat-cue.at:release;
+    const wind=cue?smooth((release+1.25)/.63)*(1-smooth((release+.62)/.56)):0;
+    const extend=cue?smooth((release+.62)/.62)*(1-smooth((after-.08)/.74)):0;
+    const follow=cue?smooth(after/.32)*(1-smooth((after-.32)/.5)):0;
+    const casting=unit(wind+extend+.45*follow);
     const active=beat>=role.delay;
     const envelope=smooth(age/.56)*smooth((move.beats-age)/.56);
     const accent=quiet?.7:envelope;
@@ -137,6 +149,8 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
     hipShift=hipShift*accent+face*(dodge*29-lunge*17-12*recoil+close*24+brace*(26+(index===0?14*dip:0)));
     lean=lean*accent+face*((follower?-1:1)*supported*51+close*9+gather*17-28*dodge+13*kneel-29*recoil+10*settle+12*plotLaugh());
     lean+=(gliding?travel:face)*lunge*(21-30*smooth((p-.6)/.28));
+    lean+=hand*(14*extend-10*wind+4*follow);
+    hipShift+=hand*(12*extend-17*wind);
     function plotLaugh(){return laughing*(.65+.35*pulse);}
     drop=drop*accent+95*kneel+61*dodge+54*lunge+33*gather+29*dip+22*recoil+11*plotLaugh();
     const x=(ankles[0].x+ankles[1].x)/2+k*(hipShift-face*18.5*kneel);
@@ -184,7 +198,12 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
       if(step==="dip" || step==="cheer" || flourish){dx=side*97;dy=side===direction?-114:-68+23*pulse;}
       if(kneel){dx=side*(front?108:45);dy=front?43:106;}
       const [sx,sy]=socket(pose,side,k,1);
-      const amount=flourish || accent;
+      let amount=flourish || accent;
+      if(casting && front){
+        dx=lerp(lerp(side*33,dx,amount),side*(45+104*extend+27*follow),casting);
+        dy=lerp(lerp(147,dy,amount),-105*wind-40*extend+45*follow,casting);
+        amount=1;
+      }
       const wx=sx+k*lerp(side*33,dx,amount),wy=sy+k*lerp(147,dy,amount);
       const angle=Math.atan2(sx-wx,wy-sy)*180/pi+side*12*pulse*amount;
       reachHand(pose,side,k,1,wx,wy,angle);
@@ -193,7 +212,8 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
       const j=side<0?7:17;
       const bend=side*lerp(.62,-1,smooth((119-dy)/115)*amount);
       pose.splice(j,2,...chainJoint(sx,sy,pose[j+2],pose[j+3],83*k,bend));
-      const grasp=front?during("umbrella"):0;
+      const grasp=front?Math.max(during("umbrella"),cue?.kind==="balloon"?
+        smooth((release+1.25)/.58)*(1-smooth((release+.19)/.19)):0):0;
       fingers.push({fan:.16+amount*(.45+.21*side*sway),hold:grasp,thumb:grasp,curl:[grasp,grasp,grasp,grasp]});
     }
     return {actor:role.actor,pose,k,face,gaze,hand,fingers,depth,active,move,step,age,index:m,
