@@ -47,6 +47,19 @@ export function foley({ duration, sounds }: CafeAudio) {
       case "pop":
         layer(at,.16,s=>.44*gain*Math.sin(6.283*(190+1350*s)*s)*Math.exp(-20*s));
         break;
+      case "spray":
+        steam(at,.45,.65*gain);
+        steam(at+.09,.32,.36*gain);
+        break;
+      case "canopy":
+        impact(at,161,.48*gain,23);
+        impact(at+.033,326,.21*gain,20);
+        steam(at,.22,.44*gain);
+        break;
+      case "dust":
+        steam(at-.03,.16,.45*gain);
+        steam(at+.05,.27,.29*gain);
+        break;
       case "splash":
         steam(at,.34,.69*gain);
         for(let i=0;i<9;i++) impact(at+i*.041,179+(i*127)%400,.14*gain,36);

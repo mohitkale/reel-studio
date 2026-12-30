@@ -648,6 +648,7 @@ export async function runHyperframesRender(
     const rawSfx =
       prepared?.props.sfxCues ??
       resolveReelSfxCues({
+        autoDirector: script.brandTokens.motionFlow === "auto" && !script.brandTokens.reduceMotion,
         sfxEnabled: script.sfxEnabled,
         sfxJson: script.sfxJson,
         scenes: script.scenes,

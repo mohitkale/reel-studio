@@ -22,6 +22,7 @@ export interface BrandTokens {
   /** Look seed, variety level and calm-motion switch (see src/video/variety.ts). */
   lookSeed?: string;
   variety?: "low" | "medium" | "high";
+  motionFlow?: import("./motion-flow").MotionFlow;
   reduceMotion?: boolean;
   /** An animated presenter over the video (see src/video/presenter-config.ts). */
   presenter?: PresenterConfig;

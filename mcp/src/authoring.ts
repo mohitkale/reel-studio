@@ -8,7 +8,8 @@ import gallery from "../../examples/series/gallery/catalog.json";
 import { parseFeatures } from "../../src/production/feature-inventory";
 import { SERIES_FORMATS } from "@/series/catalog";
 import { starters } from "@/series/channel-starters";
-import { stickExamples } from "@/series/stick-examples";
+import { styles, steps, routine, preset } from "@/video/routine";
+import { isRoutineExample, stickExamples } from "@/series/stick-examples";
 import { cinematicTemplates } from "@/series/cinematic-templates";
 import {
   composeSchema,
@@ -87,7 +88,7 @@ const shortcuts: Record<string, string> = {
   CAP01: "Read field video.captions. Use Studio for manual cue edits.",
   CHP01: "Read field video.chapters for long videos.",
   MUS01: "Read video.music, video.sfx and video.beatSync separately.",
-  DIR01: "Read staging.direction, staging.shot and compose.camera separately.",
+  DIR01: "Use video.motionFlow auto for the automatic visual director and dryRun:true to inspect the shot list. Smooth and punchy choose fixed timing. Read staging.direction, staging.shot and compose.camera separately.",
   SCN02: "Read scene.type and the matching scene fields.",
   BRD01: "Use brand_series_episode to apply an existing kit.",
   AST01:
@@ -146,6 +147,7 @@ function featureIndex(all: boolean) {
 function fields() {
   const schemas = new Map<string, z.ZodType>([
     ["podcast", podcastStoryboardSchema],
+    ["staging.world.routine", routine],
   ]);
   for (const [prefix, shape] of [
     ["video", videoStoryboardSchema.shape],
@@ -193,7 +195,7 @@ function fieldSchema(field: string) {
         pack: required(seriesPackSchema.shape),
       },
       usage:
-        "Use video.* on the root, scene.* on scenes[], pack.* on pack, staging.* on scenes[].staging, compose.* on staging.compose, and element.* or recipe.* inside compose.elements[]. Select one exact field per call. Additional fields depend on scene type and pack. Verify the complete storyboard with dryRun:true.",
+        "Use video.* on the root (including video.motionFlow), scene.* on scenes[], pack.* on pack, staging.* on scenes[].staging, compose.* on staging.compose, and element.* or recipe.* inside compose.elements[]. Select one exact field per call. Additional fields depend on scene type and pack. Verify the complete storyboard with dryRun:true.",
     };
   const shape = shapes.get(field);
   if (!shape)
@@ -262,8 +264,11 @@ function seriesOptions(format?: string, example?: string) {
     example: selected,
     examples,
     storyboard,
+    ...(format==="stickman-skit"?{routinePresets:styles.map(style=>({style,moves:preset(style)})),steps}:{}),
     guide:
-      selected === "they-need-the-box"
+      isRoutineExample(selected)
+        ? "Set scenes[].staging.world.routine style, lead, optional partner and bpm. Omit moves for the preset. Camera and effects share zero-based beat positions. Use markers to pin exact seconds. Set pack.world.portrait to fill for a full-height phone camera. Set routine.keepStains to true to continue clothing marks from the previous scene. Choose visible actor IDs for parts, targets and holds. Use list_options field staging.world.routine, then create_series_episode dryRun:true for timing. Choose the -voiced example for local character voices, music and effects. Set routine.dialogueBeats to earliest beat positions in line order (narration then additionalLines), with null for automatic timing. Use pack.world.soundtrack for imported audio with voice disabled and music auto."
+        : selected === "they-need-the-box"
         ? "Use staging.world.storytime for each shot. Direct an open hand with present.at and until, a kitchen counter with counter.item and price, or a shipping box with boxStyle. Use storytime.guest.keys for the animal, meowAt for a kitten, and pushIn to follow a face, prop or animal. Times are seconds from the cut. Use pack.world.portrait fill for 9:16. Set pack.world.credit for a watermark and storytime.outro for end card seconds. The cast voices run locally. Only use take or logo for assets a creator supplied."
         : selected === "extra-foam" || selected === "special-delivery"
         ? "Use stickman-skit and pack.world.characters[].sheet for recurring artwork. Direct the lead with staging.world.focus and staging.world.storytime. Choose set, prop, hands (both or the actor's left or right), animal and framing. A mug or box has automatic physics. Tune storytime.dynamics.mass and bounce, and key squeeze from 0 to 1 for grip pressure. Give the lead animal independent storytime.guest.keys with increasing at times and action look-left, look-right, blink, wave, hop or flutter. Hop uses optional vx and negative vy. Use guest.x to start on the floor with prop none and full framing. To put it down, use pose place then set dynamics.releaseAt in seconds from the cut. Stage up to six animals in full shots including the lead animal. Use storytime.animals with distinct id, species (kitten, chick, puppy, rabbit, fox, panda), x, optional scale and independent keys. For full framing add world.actors with action, x, to, facing and react. Give supporting actors their own acting keys. Use world.physics for contacts and ballArt for yarn or clock. For a physical handoff choose storytime.prop none and world.handling. Use sheet framing for a pose lineup. Give keys increasing at times in seconds from zero, pose and face. Try motion anticipate, hold or snap, reveal peek or up, and a timed effect and sound. Drawings are built in. An optional cel is your own base64 PNG. Query field staging.world for the schema."

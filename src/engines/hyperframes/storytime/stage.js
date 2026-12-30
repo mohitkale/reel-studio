@@ -44,7 +44,10 @@ function drawStory(shot){
   const cx=!full && offSide && s.prop!=="none"?1566-center:center;
   const {pushIn:moveIn}=s;
   const progress=moveIn && !reduced?smooth((sec-moveIn.at)/moveIn.duration):0;
-  const push=full||reduced?0:.052*smooth(sec/Math.max(.1,shot.end-shot.start-(s.outro??0)));
+  const room=Math.max(.1,shot.end-shot.start-(s.outro??0));
+  const push=full||reduced|| (shot.motionFlow && moveIn)?0:
+    shot.motionFlow==="smooth"?.034*smooth(sec/room):
+    shot.motionFlow==="punchy"?.06*smooth(sec/Math.min(1.2,room)):.052*smooth(sec/room);
   const [tx,ty]=moveIn?.target==="face"?[f.x,f.y]:[f.px,f.py-(moveIn?.target==="animal"?137:0)];
   const mirror=x=>flip?1920-x:x;
   const stage=el("storytime");

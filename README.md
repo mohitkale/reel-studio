@@ -19,6 +19,49 @@ Try moving the kitten’s close-up a beat earlier. Switch the same storyboard to
 
 [More examples](#examples) · [Inside Reel Studio](#inside-reel-studio) · [AI assistants and MCP](#use-it-from-your-ai-assistant) · [Docs](docs/README.md)
 
+## Motion flow and cut review
+
+Select **Customize video → Motion flow → Auto director** or set
+`"motionFlow": "auto"` in a video storyboard. The local director reads the
+whole script, varies framing, holds on detailed shots and times a few sound
+accents to the action. In Series it can illustrate travel, money and time
+on plain title cards and fill an empty score with quiet backing music.
+Open the shot list to inspect repeated visuals and
+jump to a scene. Turning off effects leaves the picture plan in place.
+
+In **Series → Compact storyboard JSON**, choose **Auto director** and select
+**Preview compilation** to inspect the plan. The creator reel form also
+has an **Auto director** checkbox.
+
+In the video editor or a [compact Series storyboard](docs/SERIES.md#motion-flow-and-cut-review),
+choose **Smooth** for gentler movement or **Punchy** for fast cuts with occasional
+accents. **Original** keeps the existing direction. You can also set
+[`motionFlow` in Storyboard v1](docs/STORYBOARD.md#video).
+
+In either preview, select **Cut** to replay the next scene change or **Loop 2s**
+to repeat the moment under the playhead. Slow down to **0.5×** and step through
+individual frames. Preview speed and looping leave the export unchanged.
+
+## Dance and cinematic action
+
+![Exported frames from One More Turn and The Last White Kurta](docs/assets/dance-and-action.jpg)
+
+In **Series → New episode → Compact storyboard JSON**, pick a **Dance & action**
+starter and open **Illustrated world · Direct a shot**. Choose a lead, partner
+and tempo. Link moves to carry momentum through a turn or add a rest between steps.
+Drag **Routine beat** to inspect steps, holds and cuts, then select
+**Preview compilation** to check the timing.
+
+- [One More Turn](examples/series/storyboards/one-more-turn.json) follows two salsa dancers through a hand change, a copycat’s double take and a supported dip over 64 beats at 160 BPM (24 seconds).
+- [The Last White Kurta](examples/series/storyboards/the-last-white-kurta.json) shows Dev deflecting a balloon with his umbrella, then kneeling for a pinch of pink before the Holi colour shower. It runs for 60 beats at 120 BPM (30 seconds).
+
+Choose either **Voiced** starter for local Kokoro dialogue, music and sound
+effects. Use **Dialogue timing** to cue lines on a beat. The original starters
+open silent and can take your own soundtrack after saving. The Holi starter uses a full-height phone view. Switch to
+**Detail and overview** to see the whole stage during close-ups. Turn on
+**Keep stains from previous scene** to carry colour into a second routine. [Direct a routine in Studio or JSON](docs/SERIES.md#dance-and-cinematic-action)
+or [inspect timing through MCP](docs/MCP.md#dance-and-action-over-mcp).
+
 ## Storytime cartoons
 
 **One JSON file per episode.** [Watch two more cartoons](https://mohitkale.github.io/reel-studio/#storytime), then open **Series → New episode → Compact storyboard JSON** and pick a Storytime starter. Try changing just one thing in **Direct a shot**.

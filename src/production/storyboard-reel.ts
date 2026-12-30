@@ -59,6 +59,7 @@ export function storyboardToReelProps(storyboard: Storyboard): StoryboardReel {
     chart: scene.chart,
     panel: scene.panel,
     direction: scene.direction,
+    ...(storyboard.motionFlow === "auto" ? { role: plan.roles[order] } : {}),
     mood: scene.mood,
     order,
   })) as ReelScene[];
@@ -100,6 +101,7 @@ export function storyboardToReelProps(storyboard: Storyboard): StoryboardReel {
     tokens: theme
       ? {
           ...applyThemeToTokens(serverDefaultTokens, theme),
+          ...(storyboard.motionFlow ? { motionFlow: storyboard.motionFlow } : {}),
           lookSeed: plan.look.seed,
           variety: plan.look.variety,
           ...(plan.look.reduceMotion ? { reduceMotion: true } : {}),

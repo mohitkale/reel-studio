@@ -48,6 +48,8 @@ import {
   themeRootStyle,
 } from "@/engines/hyperframes/theme-styles";
 import { getTheme } from "@/video/themes";
+import { directReel } from "@/video/visual-director";
+import { flowCut } from "@/video/motion-flow";
 import { pickTransitions } from "@/video/transitions";
 import { planLook } from "@/video/variety";
 import {
@@ -809,7 +811,7 @@ function buildSeekScript(
       }
       const seekTime = audio.dataset.role === 'music' && Number.isFinite(audio.duration) && audio.duration > 0
         ? Math.max(0, local) % audio.duration : Math.max(0, local);
-      if (Math.abs((audio.currentTime || 0) - seekTime) > 0.12) {
+      if (Math.abs((audio.currentTime || 0) - seekTime) > (playing ? 0.12 : 0.001)) {
         try { audio.currentTime = seekTime; } catch (_) { /* ignore seek races */ }
       }
       if (playing) {
@@ -873,12 +875,8 @@ function buildSeekScript(
       // Play entrance timelines in real time (not stretched across the whole
       // scene). Long dialogue beats then hold the settled pose so captions
       // stay readable instead of looking like blank mood washes.
-      // When paused at the scene head, park on a settled readable pose.
-      let seekTo = local;
-      if (tlDur > 0) {
-        if (!playing && local < 0.06) seekTo = Math.min(tlDur, 1.05);
-        else seekTo = Math.max(0, Math.min(tlDur, local));
-      }
+      // The player picks the opening poster. Explicit frame seeks stay exact.
+      const seekTo = tlDur > 0 ? Math.max(0, Math.min(tlDur, local)) : local;
       try {
         tl.pause && tl.pause();
         tl.seek(seekTo);
@@ -1216,13 +1214,44 @@ export function buildHyperframesCompositionHtml(
   const videoBlocks: string[] = [];
   const timeline = props.timeline as ReelBeat[];
 
+  // Use the same window to keep the old picture on screen and to bring
+  // the new one in. Clip duration includes its own tail and is not a beat.
+  const flow = props.tokens.reduceMotion ? undefined : props.tokens.motionFlow;
+  const direction = flow !== "auto" ? undefined :
+    timeline.length === 1 && props.previewShot && !props.scenes[0]?.locks?.scene
+      ? [props.previewShot] : directReel(props.scenes, timeline, fps);
+  let accentAt = -2;
+  const bySceneId = new Map(props.scenes.map((scene) => [scene.id, scene]));
+  const boundaries = timeline.map((beat, i) => {
+    const prev = timeline[i - 1];
+    const scene = bySceneId.get(beat.sceneId);
+    const previous = prev && bySceneId.get(prev.sceneId);
+    const after = Math.min(beat.durationFrames,
+      (timeline[i + 1]?.startFrame ?? Infinity) - beat.startFrame) / fps;
+    if (!prev) return { kind: "cut", seconds: 0 };
+    if (flow === "auto") {
+      const plan = direction![i]!;
+      if (plan.cut !== "original") return { kind: plan.cut, seconds: plan.blend };
+      return { kind: "original", seconds: Math.min(.65, beat.durationFrames / fps * .35) };
+    }
+    if (!flow || scene?.locks?.scene || previous?.locks?.scene)
+      return { kind: "original", seconds: Math.min(.65, beat.durationFrames / fps * .35) };
+    const role = scene?.role ?? scene?.direction?.role;
+    const cut = flowCut(flow, i, (beat.startFrame - prev.startFrame) / fps, after,
+      role === "payoff" || role === "emphasis");
+    if (cut.kind === "wipe" || cut.kind === "zoom") {
+      if (i === accentAt + 1) return { kind: "cut", seconds: 0 };
+      accentAt = i;
+    }
+    return cut;
+  });
+
   // Hold each scene until the next beat starts so inter-beat
   // voice gaps (silence between takes) never show a blank frame.
   for (let i = 0; i < timeline.length; i++) {
     const beat = timeline[i];
-    const scene = props.scenes.find((s) => s.id === beat.sceneId);
-    if (!scene) continue;
-    if (section && !section.sceneIds.has(scene.id)) {
+    const scene = bySceneId.get(beat.sceneId);
+    if (!scene || (section && !section.sceneIds.has(scene.id))) {
       // Keep the index used by the global look and incoming handoff.
       sceneBlocks.push("");
       continue;
@@ -1235,12 +1264,7 @@ export function buildHyperframesCompositionHtml(
     const start = framesToSeconds(beat.startFrame, fps);
     // Retain the outgoing image while the incoming scene animates in. Beat and
     // audio timings stay unchanged; only the visual clip tail overlaps.
-    const handoff = next
-      ? Math.min(
-          0.65,
-          framesToSeconds(timeline[i + 1].durationFrames, fps) * 0.35,
-        )
-      : 0;
+    const handoff = boundaries[i + 1]?.seconds ?? 0;
     const duration = framesToSeconds(holdFrames, fps) + handoff;
     beats.push({ id: scene.id, start, duration });
     const absoluteStart = start + coverSeconds;
@@ -1640,13 +1664,27 @@ ${ADAPTIVE_STYLES}${CELESTIAL_STYLES}${SHOWPIECE_STYLES}${SEMANTIC_GRAPHIC_STYLE
             : block;
         })
         .map(markPhotoText)
-        .map((block, index) =>
-          block.replace(
+        .map((block, index) => {
+          const boundary = boundaries[index]!;
+          const shot = direction?.[index];
+          const auto = shot && !shot.keep ? shot : undefined;
+          const directed = boundary.kind !== "original" && (index > 0 || auto);
+          const transition = directed ? "cut" : transitions?.[index] ?? "cut";
+          const style = auto ? {
+            layout: auto.layout, arrange: auto.arrange, camera: "none",
+            motion: auto.beat === "turn" ? "slide" : auto.flow === "smooth" ? "drift" : "rise",
+          } : look?.scenes[index];
+          const appearance = style
+            ? ` data-layout="${style.layout}" data-arrange="${style.arrange}" data-motion="${style.motion}" data-camera="${style.camera}"` : "";
+          const lens = auto
+            ? ` data-beat="${auto.beat}" data-lens="${auto.camera}" data-land="${auto.land}" data-span="${timeline[index]!.durationFrames / fps}"` : "";
+          const handoff = `data-flow="${boundary.kind}" data-blend="${boundary.seconds.toFixed(3)}"${lens}`;
+          return block.replace(
             /(<section\b[^>]*>)([\s\S]*)(<\/section>\s*)$/,
             (_, open: string, body: string, close: string) =>
-              `${transitions ? open.replace("<section ", `<section data-transition="${transitions[index] ?? "cut"}"${look?.scenes[index] ? ` data-layout="${look.scenes[index]!.layout}" data-arrange="${look.scenes[index]!.arrange}" data-motion="${look.scenes[index]!.motion}" data-camera="${look.scenes[index]!.camera}"` : ""} `) : open}${open.includes("data-motion-recipe=") ? '<div class="ml-backplate" aria-hidden="true"></div>' : ""}<div class="scene-handoff" style="--handoff:${index === 0 ? "1" : "0"}" data-first-scene="${index === 0 ? "1" : "0"}">${body}</div>${close}`,
-          ),
-        )
+              `${transitions || auto ? open.replace("<section ", `<section data-transition="${transition}"${appearance} `) : open}${open.includes("data-motion-recipe=") ? '<div class="ml-backplate" aria-hidden="true"></div>' : ""}<div class="scene-handoff" style="--handoff:${index === 0 || boundary.kind === "cut" ? "1" : "0"}" ${handoff} data-first-scene="${index === 0 ? "1" : "0"}">${body}</div>${close}`,
+          );
+        })
         .join("\n")}
       ${buildSequenceHandoffs(sequence, tokens, fps, width, height, section && inSection)}
       ${presenter?.html ?? ""}

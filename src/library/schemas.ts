@@ -1,3 +1,4 @@
+import { motionFlowSchema } from "@/video/motion-flow";
 import { presenterConfigSchema } from "@/video/presenter-config-schema";
 import {
   productProofSchema,
@@ -89,6 +90,7 @@ export const visualStyleSchema = z.object({
 export const brandOverridesSchema = z
   .object({
     visualTheme: visualThemeSchema.optional(),
+    motionFlow: motionFlowSchema.optional(),
     /** Storyboard theme id (see src/video/themes). */
     themeId: z.string().max(40).optional(),
     /** Look seed and variety for storyboard videos (see src/video/variety.ts). */
@@ -133,6 +135,7 @@ export const brandOverridesSchema = z
         fontFamily: z.string(),
         radius: z.number(),
         themeId: z.string().optional(),
+        motionFlow: motionFlowSchema.optional(),
         lookSeed: z.string().optional(),
         variety: z.enum(["low", "medium", "high"]).optional(),
         reduceMotion: z.boolean().optional(),

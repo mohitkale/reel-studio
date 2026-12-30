@@ -55,6 +55,24 @@ async function call(
   return text;
 }
 
+it("keeps routine details in the brief MCP dry run and rejects an unknown partner",async()=>{
+  const { runSeriesCompile }=await import("./series-compile");
+  const { compileRequestSchema }=await import("@/series/compile-request");
+  mocks.post.mockImplementation((_path,body)=>runSeriesCompile(compileRequestSchema.parse(body)));
+  await connected(async client=>{
+    const raw=await call(client,"list_options",{workflow:"series",format:"stickman-skit",example:"one-more-turn"});
+    const {storyboard,routinePresets,examples}=JSON.parse(raw);
+    expect(routinePresets.map((p:{style:string})=>p.style)).toContain("bhangra");
+    expect(examples).toContain("the-last-white-kurta");
+    const result=JSON.parse(await call(client,"create_series_episode",{storyboard,brief:true,dryRun:true}));
+    expect(result.routines[0]).toMatchObject({beats:64,seconds:24,bpm:160});
+    expect(result.routines[0].camera[4]).toMatchObject({shot:"hands",seconds:12});
+    storyboard.scenes[0].staging.world.routine.partner="unknown";
+    expect(await call(client,"create_series_episode",{storyboard,dryRun:true},true)).toContain("/routine/partner");
+    expect(mocks.post.mock.calls.every(([path,body])=>path==="/api/series-episodes/start" && body.dryRun)).toBe(true);
+  });
+});
+
 it("offers a portable recorded-performance starter without embedded media",async()=>{
   await connected(async client=>{
     const result=JSON.parse(await call(client,"list_options",{

@@ -1722,10 +1722,33 @@ ${SEMANTIC_GRAPHIC_BOOT}
       compositionRoot.querySelectorAll('.scene-handoff').forEach(function (handoff) {
         var scene = handoff.closest('.scene');
         var start = Number(scene.dataset.start || 0);
-        var duration = Number(scene.dataset.duration || 0);
-        if (handoff.dataset.firstScene !== '1') {
-          rootTimeline.fromTo(handoff, { '--handoff': 0 }, { '--handoff': 1, duration: Math.min(0.65, duration * 0.35), ease: 'none', immediateRender: false }, start);
+        var duration = Number(handoff.dataset.blend || 0);
+        var kind = handoff.dataset.flow;
+        // The plate moves independently of captions and the presenter. The
+        // pan's overscan keeps the frame covered even on an arbitrary seek.
+        var lens = handoff.dataset.lens;
+        if (lens && lens !== 'hold' && kind !== 'zoom') {
+          var pan = lens === 'pan', release = lens === 'release';
+          var span = Number(handoff.dataset.span);
+          var land = Number(handoff.dataset.land);
+          var hit = handoff.dataset.beat === 'opening' || handoff.dataset.beat === 'reveal';
+          rootTimeline.fromTo(handoff,
+            { scale: pan || release ? 1.034 : 1, xPercent: pan ? -1.2 : 0 },
+            { scale: release ? 1 : 1.034, xPercent: pan ? 1.2 : 0,
+              duration: hit && !pan ? land : span, ease: 'sine.inOut', immediateRender: false }, start);
         }
+        if (handoff.dataset.firstScene === '1' || !duration) return;
+        var from = { '--handoff': 0 };
+        var to = { '--handoff': 1, duration: duration, ease: kind === 'original' ? 'none' : 'sine.inOut', immediateRender: false };
+        if (kind === 'wipe') {
+          from.clipPath = 'inset(0% 100% 0% 0%)';
+          to.clipPath = 'inset(0% 0% 0% 0%)';
+        } else if (kind === 'zoom') {
+          from.scale = 1.045;
+          to.scale = 1;
+          to.ease = 'power2.out';
+        }
+        rootTimeline.fromTo(handoff, from, to, start);
       });
       // Pop captions scale in as each phrase appears (not with calm motion).
       if (compositionRoot.getAttribute('data-reduce-motion') !== '1') {

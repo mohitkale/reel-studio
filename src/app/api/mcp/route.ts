@@ -7,6 +7,8 @@ import { readRequestJson, errorResponse } from "@/server/api-helpers";
 import { hasMcpScope } from "@/production/mcp-access";
 import { starterQuery } from "@/series/channel-starters";
 import { cinematicSettings, cinematicShot } from "@/series/cinematic-schema";
+import { stickExamples } from "@/series/stick-examples";
+import { styles, routine } from "@/video/routine";
 import { cinematicTemplates } from "@/series/cinematic-templates";
 import { GET as formats } from "../series-formats/route";
 import { POST as create } from "../series-episodes/start/route";
@@ -81,7 +83,7 @@ export async function POST(req: Request) {
       "list_series_formats",
       {
         description:
-          'Use starter alone with "all" or an id. For compact sampleJson use format plus gallery 0–2. For cinematic-edits use example "all" to list named templates and shot schemas or pass an example id.',
+          'Use starter alone with "all" or an id. For compact sampleJson use format plus gallery 0–2. For stickman-skit or cinematic-edits use example "all" to list named templates and shot schemas or pass an example id.',
         inputSchema: z.strictObject({
           starter: starterQuery.optional(),
           format: z
@@ -117,6 +119,14 @@ export async function POST(req: Request) {
             );
           return reply(response);
         }
+        if (example !== undefined && format==="stickman-skit" && offset===undefined && gallery===undefined) {
+          if (example==="all")
+            return message(JSON.stringify({examples:stickExamples.map(t=>t.id),routinePresets:styles,
+              routine:z.toJSONSchema(routine,{io:"input",reused:"ref"})}));
+          const template=stickExamples.find(t=>t.id===example);
+          return template ? message(JSON.stringify({sampleJson:template.board})) :
+            message("Unknown illustrated example. Use example all for available IDs.", true);
+        }
         if (example !== undefined) {
           if (
             format !== "cinematic-edits" ||
@@ -124,7 +134,7 @@ export async function POST(req: Request) {
             gallery !== undefined
           )
             return message(
-              "Use example only with format cinematic-edits.",
+              "Use example with stickman-skit or cinematic-edits and no other filters.",
               true,
             );
           if (example === "all") {
@@ -227,6 +237,7 @@ export async function POST(req: Request) {
                 duration: z.number(),
                 warnings: z.array(z.string()),
                 diff: z.array(z.unknown()),
+                routines: z.array(z.unknown()).optional(),
               })
               .parse(v),
         );

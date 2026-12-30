@@ -1,3 +1,4 @@
+import { motionFlowSchema } from "@/video/motion-flow";
 import { NextResponse } from "next/server";
 import { z } from "zod";
 import { audioMasteringSchema } from "@/production/audio-mastering";
@@ -43,6 +44,7 @@ const patchSchema = z.object({
   styleId: z
     .enum(["bold-hook", "clean-story", "teach-me", "soft-brand"])
     .optional(),
+  motionFlow: motionFlowSchema.nullable().optional(),
   energy: z.enum(["calm", "normal", "high"]).optional(),
   themeId: z.enum(THEME_IDS).optional(),
   voiceMode: z.enum(["oneshot", "per_scene"]).optional(),

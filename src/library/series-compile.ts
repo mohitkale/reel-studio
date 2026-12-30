@@ -1,4 +1,6 @@
+import { seriesShotList } from "@/series/visual-director";
 import { productionFindings } from "@/series/production-review";
+import { routineGrid } from "@/video/routine";
 import { illustratedPlan } from "@/engines/hyperframes/double-coffee/illustrated";
 import { checkPromoFiles } from "./series-promo-media";
 import { resolveSiteCapture } from "./site-captures";
@@ -151,6 +153,13 @@ export async function runSeriesCompile(
     const saved = byKey.get(s.slug);
     return lockedScenes.includes(s.slug) && saved ? { ...saved, id: s.id } : s;
   });
+  for (const [i, scene] of episode.scenes.entries()) {
+    // A saved lock may come from the project rather than the incoming JSON.
+    const before = episode.scenes[i - 1];
+    if (!before || !lockSet.has(before.slug) || lockSet.has(scene.slug)) continue;
+    if (scene.compose?.motionFlow) delete scene.compose.transition;
+    if (scene.director) scene.director = { ...scene.director, cut: "original", blend: 0 };
+  }
   const check = checkSeriesEpisode(episode);
   if (!check.ok)
     throw new SeriesCompileError(
@@ -186,9 +195,10 @@ export async function runSeriesCompile(
   };
   const timeline = draftTimeline(episode);
   const illustrated = episode.cafe || episode.world ? illustratedPlan(episode,timeline) : undefined;
+  const director = episode.scenes.some(s => s.director) ? seriesShotList(episode.scenes) : undefined;
   const soundCues = illustrated
     ? { kept: illustrated.sounds, suppressed: [] }
-    : compiled.reactions?.length ? cueReport(episode, timeline) : undefined;
+    : director || compiled.reactions?.length ? cueReport(episode, timeline) : undefined;
   const promoMedia = checkPromoFiles(
     episode,
     input.id ? seriesEpisodeDir(input.id) : undefined,
@@ -196,7 +206,7 @@ export async function runSeriesCompile(
   if (episode.score.soundtrack && episode.score.musicVolume) {
     if (!input.id)
       problem(
-        "/pack/cinematic/soundtrack",
+        episode.world ? "/pack/world/soundtrack" : "/pack/cinematic/soundtrack",
         "Save the draft first. Import a track into that episode and supply its id.",
       );
     resolveSeriesTrack(episode, seriesEpisodeDir(input.id));
@@ -226,7 +236,33 @@ export async function runSeriesCompile(
     episode.series === "stickman"
       ? productionFindings(episode, { lockedScenes })
       : undefined;
+  const routines=episode.scenes.flatMap((scene,i)=>{
+    const r=scene.world?.routine;
+    if(!r)return [];
+    const {time,bpm,total,seconds,moves}=routineGrid(r);
+    const timed=(cue:{at:number})=>({...cue,seconds:time(cue.at)});
+    return [{scene:scene.slug,start:timeline.scenes[i]!.start,bpm,beats:total,seconds,
+      moves:moves.map(({at,seconds,beats,step,hold})=>({at,seconds,beats,step,hold})),
+      camera:r.camera?.map(timed),effects:r.effects?.map(timed),
+      ...(scene.lines.length?{dialogue:timeline.scenes[i]!.lines.map(line=>({
+        line:line.n,speaker:line.who,beat:r.dialogueBeats?.[line.n]??null,
+        seconds:+(line.start-timeline.scenes[i]!.start).toFixed(3),
+      }))}:{}),
+    }];
+  });
+  const motionFlow = episode.scenes.flatMap((scene) => {
+    const flow = scene.compose?.motionFlow;
+    if (!flow) return [];
+    const cut = scene.compose?.transition;
+    const move = illustrated ? "camera" : !cut ? "entrance" : typeof cut === "string" ? cut :
+      (cut.type === "match" ? "match if shared, otherwise cut" : cut.type) +
+      (cut.dur ? " · " + cut.dur + "s" : "");
+    return [{ scene: scene.slug, flow, move }];
+  });
   const report = {
+    ...(motionFlow.length ? { motionFlow } : {}),
+    ...(director ? { director } : {}),
+    ...(routines.length?{routines}:{}),
     ...(animationReview ? { animationReview } : {}),
     ...(episode.channel ? { channel: episode.channel } : {}),
     ...(geography.length ? { geography } : {}),

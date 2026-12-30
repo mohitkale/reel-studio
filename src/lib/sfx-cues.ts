@@ -1,4 +1,5 @@
 import { z } from "zod";
+import { directReel, type DirectorScene } from "@/video/visual-director";
 import type { ReelBeat } from "@/video/types";
 import type { SceneDTO } from "@/lib/dto";
 import type { VideoEngineId } from "@/engines/types";
@@ -76,7 +77,7 @@ export function parseSfxState(raw: string | null | undefined): ScriptSfxState {
   }
 }
 
-type SfxScene = Pick<
+type SfxScene = DirectorScene & Pick<
   SceneDTO,
   | "id"
   | "text"
@@ -106,6 +107,7 @@ interface ResolvedCue {
  */
 export function resolveReelSfxCues(args: {
   sfxEnabled: boolean;
+  autoDirector?: boolean;
   sfxJson: string | null | undefined;
   timeline: ReelBeat[];
   fps: number;
@@ -228,12 +230,34 @@ export function resolveReelSfxCues(args: {
       const resolved = resolve(cue);
       return resolved ? [resolved] : [];
     });
+  // Replace only unpinned template suggestions in the derived mix. Returning
+  // to Original restores them without editing the saved sound track.
+  const directed = new Map<string, ResolvedCue | undefined>();
+  if (args.autoDirector && args.scenes) {
+    const plan = directReel(args.scenes, args.timeline, args.fps);
+    const pinned = new Set(state.cues.filter(c => c.source !== "automatic" ||
+      c.locked || c.event || c.showpieceEvent).map(c => c.sceneId));
+    plan.forEach((shot, i) => {
+      const id = args.timeline[i]!.sceneId;
+      if (shot.keep || pinned.has(id)) return;
+      directed.set(id, undefined);
+      if (!shot.sound) return;
+      const clip = getSfxClip(shot.sound)!;
+      const cue = resolve({
+        sceneId: id, sfxId: shot.sound, source: "automatic", volume: 0.08,
+        offsetSeconds: (Math.round(shot.land * args.fps) -
+          Math.round(clip.peakOffsetSeconds * args.fps)) / args.fps,
+      });
+      if (cue) directed.set(id, { ...cue, fadeSeconds: 0, quietShowpiece: true });
+    });
+  }
   const automatic = state.cues
-    .filter((cue) => cue.source === "automatic" && !cue.locked)
+    .filter((cue) => cue.source === "automatic" && !cue.locked && !directed.has(cue.sceneId))
     .flatMap((cue) => {
       const resolved = resolve(cue);
       return resolved ? [resolved] : [];
     })
+    .concat([...directed.values()].filter((cue): cue is ResolvedCue => !!cue))
     .sort((a, b) => a.startFrame - b.startFrame);
   const accepted = [...manual];
   let lastPeak = -Infinity;

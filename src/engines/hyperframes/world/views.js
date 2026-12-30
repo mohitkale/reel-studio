@@ -21,26 +21,39 @@ function alternateHead(id,{design},tone){
   const glassesArt=glasses?'<path d="M-34-2L38 8" stroke-width="12"/><ellipse cx="92" cy="13" rx="60" ry="70" stroke="#cf783e" stroke-width="12"/>':"";
   return `<g id="${id}Profile" stroke-width="9" display="none">
     ${bun}
+    <use id="${id}SideHair" href="#${id}RearHair" display="none"/>
+    <defs><clipPath id="${id}Window"><path id="${id}Edge"/></clipPath></defs>
+    <g id="${id}SideFace">
+    <g id="${id}Cheek">
     <path d="M-138 11Q-177-176 21-170Q172-178 157-6L188 32Q197 49 157 54Q151 168 47 164Q-130 154-138 11Z" fill="${skin}"/>
     <path d="M-149-32Q-215-145-86-191Q58-241 162-94L121-70L64-91Q29-88-5-4L-27 73L-104 93Z" fill="${hair}"/>
     ${design==="visor"?'<path d="M-91-140Q-162-215-68-212Q32-266 187-212L140-183L190-122L18-143Z" fill="#ed663b"/>':""}
+    </g>
+    </g>
     ${trim}
+    <g id="${id}SideDetails">
+    <g id="${id}Temple">
     ${["courier","visor"].includes(design)?'<path d="M23-89Q176-111 247-58Q259-40 209-46L15-70Z" fill="#f57938"/>':""}
     ${design==="inventor"?'<circle cx="108" cy="-125" r="54" fill="#ffcd52"/><circle cx="108" cy="-125" r="35" fill="#58bdb3"/>':""}
+    <ellipse cx="42" cy="74" rx="27" ry="15" fill="#ef8360" stroke="none"/>
+    <g id="${id}SideEye"><ellipse cx="92" cy="13" rx="42" ry="52" fill="#fff9eb"/>
+    <g id="${id}SideIris"><ellipse cx="110" cy="14" rx="21" ry="33" fill="#39283c"/><circle cx="115" cy="1" r="9" fill="white" stroke="none"/></g></g>
+    ${glassesArt}<path d="M56-50q29-18 57-3" stroke="${hair}" stroke-width="14"/>
+    <g id="${id}SideMouth" transform="translate(112 98) scale(.77 .88)"/>
+    </g></g>
+    <g id="${id}SideEar">
     <ellipse cx="-37" cy="30" rx="42" ry="47" fill="${skin}"/>
     <path d="M-52 29q19-27 31 4" stroke="${shade}"/>
     ${design==="curls"?'<circle cx="-39" cy="98" r="23" stroke="#ffc755" stroke-width="12"/>':""}
-    <ellipse cx="42" cy="74" rx="27" ry="15" fill="#ef8360" stroke="none"/>
-    <g id="${id}SideEye"><ellipse cx="92" cy="13" rx="42" ry="52" fill="#fff9eb"/>
-    <ellipse cx="110" cy="14" rx="21" ry="33" fill="#39283c"/><circle cx="115" cy="1" r="9" fill="white" stroke="none"/></g>
-    ${glassesArt}<path d="M56-50q29-18 57-3" stroke="${hair}" stroke-width="14"/>
-    <g id="${id}SideMouth" transform="translate(112 98) scale(.77 .88)"/>
+    </g>
   </g>
   <g id="${id}Back" stroke-width="9" display="none">
+    <g id="${id}RearHair">
     <ellipse rx="193" cy="38" ry="37" fill="${skin}"/>
     <path d="M-166 22Q-211-206-5-207Q194-211 171 20Q171 127 84 155L59 134Q-15 181-107 133Q-163 95-166 22Z" fill="${hair}"/>
     <path d="M-128 47Q-124 99-66 105M-87-95Q-125-61-132-4" stroke="#ffffff" opacity=".18" stroke-width="18"/>
     ${design==="beret"?'<path d="M-130-24Q-138 71-55 105M-83-34Q-86 55 21 88M-13-46Q14 33 105 57" stroke="#dca76a" stroke-width="13" opacity=".68"/>':""}
+    </g>
     ${bun}${trim}
     ${design==="courier"?'<path d="M-50-76Q0-167 50-76Z" fill="#653a39"/><rect x="-55" y="-85" width="110" height="24" rx="9" fill="#f58038"/>':""}
   </g>`;

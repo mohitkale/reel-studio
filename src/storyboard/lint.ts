@@ -237,6 +237,7 @@ const ROOT_KEYS = {
     "variety",
     "seed",
     "series",
+    "motionFlow",
     "reduceMotion",
     "captions",
     "sources",

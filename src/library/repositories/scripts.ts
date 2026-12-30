@@ -199,6 +199,7 @@ export async function getScripts(
             }
           : {}),
       };
+      if (overrides.motionFlow) dto.brandTokens = { ...dto.brandTokens, motionFlow: overrides.motionFlow };
       return [script.id, dto] as const;
     }),
   );
@@ -221,6 +222,7 @@ export async function updateScript(
     hideProgressBar?: boolean;
     styleId?: StyleId;
     energy?: EnergyId;
+    motionFlow?: BrandTokens["motionFlow"] | null;
     themeId?: string;
     voiceMode?: VoiceMode;
     audioMastering?: import("@/production/audio-mastering").AudioMastering;
@@ -254,6 +256,7 @@ export async function updateScript(
     if (
       data.styleId !== undefined ||
       data.energy !== undefined ||
+      data.motionFlow !== undefined ||
       data.themeId !== undefined ||
       data.audioMastering !== undefined ||
       data.lookSeed !== undefined ||
@@ -270,7 +273,7 @@ export async function updateScript(
         brandOverridesSchema,
         {},
       );
-      if (data.lookSeed !== undefined && overrides.look?.locked)
+      if ((data.lookSeed !== undefined || data.motionFlow !== undefined) && overrides.look?.locked)
         throw new ProviderError(
           "This video's look is locked by its series",
           409,
@@ -280,6 +283,12 @@ export async function updateScript(
         ...(data.frozenBrandTokens
           ? { frozenBrandTokens: data.frozenBrandTokens }
           : {}),
+        ...(data.motionFlow !== undefined ? {
+          motionFlow: data.motionFlow ?? undefined,
+          ...(overrides.frozenBrandTokens && !data.frozenBrandTokens
+            ? { frozenBrandTokens: { ...overrides.frozenBrandTokens, motionFlow: data.motionFlow ?? undefined } }
+            : {}),
+        } : {}),
         ...(data.factoryLineage ? { factoryLineage: data.factoryLineage } : {}),
         ...(data.styleId !== undefined ? { styleId: data.styleId } : {}),
         ...(data.energy !== undefined ? { energy: data.energy } : {}),

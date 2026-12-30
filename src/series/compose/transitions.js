@@ -64,8 +64,8 @@
             tf = `translateX(${(r * r * W * 0.7).toFixed(1)}px)`;
             blur = r * 28;
           } else if (enter.kind === "zoom-through") {
-            tf = `scale(${(1 + 0.7 * r * r).toFixed(4)})`;
-            blur = r * 18;
+            tf = `scale(${(1 + (enter.subtle ? 0.09 : 0.7) * r * r).toFixed(4)})`;
+            blur = r * (enter.subtle ? 3 : 18);
           } else if (enter.kind === "wipe") wipe = -q * 1.2; // the panel leaves to the left
         }
         // the end of the scene: q runs 0 → 1 to the cut
@@ -79,8 +79,8 @@
             tf = `translateX(${(-q * q * W * 0.7).toFixed(1)}px)`;
             blur = q * 28;
           } else if (exit.kind === "zoom-through") {
-            tf = `scale(${(1 + (exit.continuous ? 0.7 : 1.6) * q * q).toFixed(4)})`;
-            blur = q * 18;
+            tf = `scale(${(1 + (exit.subtle ? 0.09 : exit.continuous ? 0.7 : 1.6) * q * q).toFixed(4)})`;
+            blur = q * (exit.subtle ? 3 : 18);
           } else if (exit.kind === "wipe") wipe = (1 - q) * 1.2; // the panel arrives from the right
         }
         stage.style.transform = tf;

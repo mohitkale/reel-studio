@@ -1,3 +1,5 @@
+import { directorSound } from "./visual-director";
+import { routineGrid } from "@/video/routine";
 import { reactionSeconds } from "./reaction";
 import { illustratedPlan } from "@/engines/hyperframes/double-coffee/illustrated";
 import { foley, type CafeAudio } from "@/engines/hyperframes/double-coffee/foley";
@@ -64,11 +66,15 @@ interface SeriesSynth {
   whoosh(tEnd: number, length: number, gain: number, rise?: boolean): void;
   pluck(t: number, midi: number, gain: number, pan: number, len: number): void;
   tom(t: number, gain: number, f0: number): void;
+  hat(t: number, gain: number, open: boolean, pan: number): void;
+  tick(t: number, gain: number, pan: number, frequency: number): void;
+  clap(t: number, gain: number): void;
+  bell(t: number, midi: number, gain: number, pan: number, length: number): void;
   kick(t: number, gain: number, len: number): void;
   alarm(t0: number, t1: number, gain: number): void;
   errBeep(t: number, gain: number): void;
   cue(t: number, type: string, gain: number, dur: number): void;
-  finish(dir: string, fadeFrom: number): void;
+  finish(dir: string, fadeFrom: number, trim?: { music?: number; sfx?: number }): void;
 }
 
 const SYNTH = path.resolve("src/series/glimpse/kit/tools/audio.mjs");
@@ -153,7 +159,7 @@ export function cueReport(episode: SeriesEpisode, timeline: SeriesTimeline) {
   const all: ScoredCue[] = [];
   episode.scenes.forEach((scene, i) => {
     const sc = timeline.scenes[i]!;
-    for (const [n, cue] of scene.sfx.entries()) {
+    for (const [n, cue] of directorSound(scene).entries()) {
       const path = "/scenes/" + i + "/sfx/" + n;
       let local: number;
       let type: string;
@@ -299,8 +305,26 @@ export async function scoreEpisode(
   const scene = (id: string) => timeline.scenes.find((s) => s.id === id)!;
   const end = (id: string) => scene(id).start + scene(id).dur;
 
+  const bed = !localMusic && !episode.score.soundtrack && episode.score.musicVolume > 0 &&
+    !episode.scenes.some(s => s.mood || s.world || s.cafe || s.format !== "compose") &&
+    moments.every(m => m.type === "mute") && episode.scenes.some(s => s.director?.musicBed);
   A.music(() => {
     if (localMusic) return;
+    if (bed) {
+      // Use the local warm preset. Carry the same bar clock through adjacent
+      // shots, leaving gaps wherever a creator kept their original direction.
+      let start: number | undefined;
+      episode.scenes.forEach((s,i) => {
+        if (!s.director?.musicBed) return;
+        const sc = timeline.scenes[i]!;
+        start ??= sc.start;
+        if (episode.scenes[i+1]?.director?.musicBed) return;
+        const until = sc.start + sc.dur;
+        A.pads(bpm, start, until, 0.55, A.PROG.warm);
+        A.groove(bpm, start, until, 1, A.PROG.warm, 0.35);
+        start = undefined;
+      });
+    }
     // A single pulse bridges speech-led cuts, including a short last shot.
     if (episode.score.musicVolume && episode.scenes.every(s =>
       s.compose?.elements.some(e => e.type === "site-card" && e.tour))) {
@@ -328,7 +352,56 @@ export async function scoreEpisode(
           0.016,
         );
       }
-      if (s.mood) {
+      const routine = s.world?.routine;
+      if (routine && episode.score.musicVolume) {
+        // The usual groove quantizes to episode zero. Schedule the same local
+        // instruments on the shot's explicit anchors, including a late downbeat.
+        const grid = routineGrid(routine);
+        for (let k=0;k<grid.total;k++) {
+          const at=sc.start+grid.time(k);
+          const next=sc.start+grid.time(Math.min(k+1,grid.total));
+          const [bass,chord]=A.PROG.warm[Math.floor(k/4)%A.PROG.warm.length]!;
+          const half=k+.5<grid.total?sc.start+grid.time(k+.5):undefined;
+          const beat=k%4;
+          if(routine.style==="salsa"){
+            // A two-bar clave, offbeat chords and anticipated bass. Evaluate
+            // every subdivision on the marker grid, even across tempo changes.
+            if(!beat) A.kick(at,.28,.19);
+            if([0,3,5,6].includes(k%8)) A.tick(at,.85,-.24,1560);
+            if(beat===3 || k===0) A.pluck(at,bass+12,.59,0,.33);
+            if(beat===2) A.clap(at,.22);
+            if(half!==undefined){
+              if(k%8===1) A.tick(half,.85,-.24,1560);
+              if(beat===1) A.pluck(half,bass+19,.46,0,.31);
+              if(beat!==2) A.stab(half,chord,Math.min(.18,next-half),beat===1?.18:.11);
+              A.hat(half,beat%2?.25:.42,false,.29);
+            }
+            if(k%8===4 || k%8===7) A.bell(at,chord[beat%3]!+12,.21,.25,.56);
+            continue;
+          }
+          if(routine.style==="action"){
+            const move=grid.moves.findLast(m=>m.at<=k)!;
+            const soft=move.step==="rest" || move.step==="kneel";
+            if(!beat) A.pad(at,sc.start+grid.time(Math.min(k+4,grid.total)),chord,.54,.1,.24,.035);
+            if(soft){
+              if(!(k%2)) A.bell(at,chord[k%3]!+12,.25,.22,.85);
+              continue;
+            }
+            if(!beat || beat===3) A.kick(at,beat?.26:.45,.23);
+            if(beat===2) A.clap(at,.33);
+            A.pluck(at,beat%2?chord[k%3]!:bass+12,beat%2?.25:.51,-.16,.4);
+            if(half!==undefined){
+              A.hat(half,.39,false,.32);
+              if(beat===1 || beat===3) A.tom(half,.19,beat===1?147:96);
+            }
+            continue;
+          }
+          if(k%4===0) A.pad(at,sc.start+grid.time(Math.min(k+4,grid.total)),chord,.43,.12,.2,.025);
+          A.kick(at,k%4===0?.6:.37,Math.min(.24,next-at));
+          A.pluck(at,bass,.43,0,Math.min(.28,next-at));
+          if(k+.5<grid.total) A.tom(sc.start+grid.time(k+.5),.16,k%2?206:280);
+        }
+      } else if (s.mood) {
         const prog = A.PROG[s.mood.progression];
         const a = sc.start;
         const b = sc.start + sc.dur - 0.05;
@@ -396,7 +469,13 @@ export async function scoreEpisode(
   const log = console.log;
   console.log = () => {};
   try {
-    A.finish(dir, timeline.total - 1.5);
+    // The synth normalizes each stem separately. A lone quiet accent would
+    // otherwise be promoted to the same peak as a full-scale authored hit.
+    const accentsOnly = cues.length > 0 && episode.scenes.every(s => !s.sfx.length && s.format === "compose");
+    A.finish(dir, timeline.total - 1.5, {
+      ...(bed ? { music: 0.49 } : {}),
+      ...(accentsOnly ? { sfx: 0.37 } : {}),
+    });
   } finally {
     console.log = log;
   }
@@ -409,7 +488,7 @@ export async function scoreEpisode(
     return { cues: plan.sounds.length, kept: plan.sounds.length };
   }
   return {
-    cues: episode.scenes.reduce((n, s) => n + s.sfx.length, 0),
+    cues: episode.scenes.reduce((n, s) => n + directorSound(s).length, 0),
     kept: cues.length,
   };
 }

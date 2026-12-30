@@ -4,7 +4,11 @@ import { dimensions, ground, layout, type PropBody, type WorldPhysics } from "@/
 import { bakeWorld, type ContactOptions } from "@/video/world-motion";
 import type { Fall } from "@/video/ragdoll";
 import { storyGrip, storyGuestPlans } from "../storytime/grip";
-import { gripGoal, socket, travelPose } from "./movement.js";
+import { chainJoint, gripGoal, reachHand, socket, travelPose } from "./movement.js";
+import { storyBuild } from "../storytime/motion.js";
+import { routineGrid } from "@/video/routine";
+import { routinePlan } from "@/video/routine-plan";
+import { canopyPoint, dancePose, routineClock } from "@/video/routine-motion.js";
 
 type Setup = Required<ContactOptions> & { cue:WorldPhysics; at:number; until:number };
 type Crowd = NonNullable<WorldBeat["crowd"]>;
@@ -65,6 +69,8 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
   const setups:Setup[]=[];
   const marks = new Map<string,{x:number;facing:string}>();
   let location = settings.environment;
+  type Mark = { actor:string; color:string; markX:number; markY:number };
+  const wardrobe = new Map<string,Mark[]>();
   let track = -1;
   const staged = episode.scenes.map((scene,index)=>{
     const beat = scene.world ?? {};
@@ -95,7 +101,16 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
     const hasProps=cue ? cue.preset!=="clear" : track>=0;
     const visible: NonNullable<WorldBeat["actors"]> = beat.actors ?? cast.map(c=>({actor:c.id}));
     const lead=storyLead(beat,visible.map(a=>a.actor),actor);
-    const crowd:Crowd=beat.storytime ? {count:0} : beat.crowd ?? settings.crowd ?? {count:0};
+    const routine=beat.routine && routinePlan(beat.routine,visible.map(a=>{
+      const member=cast.find(c=>c.id===a.actor)!;
+      return {actor:a.actor,x:a.x,facing:a.facing,scale:member.scale,build:full?storyBuild(member.sheet):1};
+    }));
+    if(routine && !routine.camera.length && beat.camera && beat.camera!=="auto"){
+      const shot=beat.camera==="wide" || beat.camera==="hands"?beat.camera:
+        beat.camera==="speaker"?"reaction":"track";
+      routine.camera.push({shot,actor:beat.focus,at:0,seconds:0,end:2,rejoin:2});
+    }
+    const crowd:Crowd=beat.storytime && !routine ? {count:0} : beat.crowd ?? settings.crowd ?? {count:0};
     const extras=floorExtras(crowd,start,dur);
     const footsteps:{actor:string;at:number}[]=[];
     const actors = visible.map((a,i)=>{
@@ -150,6 +165,111 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
       }
       return {...a,action,x,to,facing,at,duration,steps,scale,strike,guarded};
     });
+    // The same stage-space channels drive collision bodies and both SVG rigs.
+    // Solver time is already on the visual clock. Sample the straight grid
+    // here so a speed ramp is applied only once, by the playback clock.
+    let lastTime=-1, lastPose:ReturnType<typeof dancePose>|undefined;
+    function routinePose(key:string, seconds:number) {
+      if(!lastPose || lastTime!==seconds){
+        lastTime=seconds;
+        const {beat}=routineClock(routine!,seconds,true);
+        lastPose=dancePose(routine!,beat,false,chainJoint,reachHand,socket);
+      }
+      return lastPose.find(body=>body.actor===key)!.pose;
+    }
+    // Anchor emissions and impacts at the actual joint positions once.
+    const emissions=routine?.effects.map((e,index)=>{
+      const sample=(at:number,id:string)=>dancePose(routine,at,!!settings.reduced,chainJoint,reachHand,socket).find(d=>d.actor===id)!;
+      const from=sample(e.launch,e.from);
+      const dest=sample(e.at,e.target??e.from);
+      const i=(e.hand?e.hand==="left"?1:-1:from.hand)>0?19:9;
+      const j=e.kind==="trail" && !e.target?i:dest.hand>0?19:9;
+      const x=from.pose[i]!,y=from.pose[i+1]!;
+      const trace=e.kind==="trail" && !e.target && routine.quality!=="off" && !settings.reduced?
+        Array.from({length:routine.quality==="light"?5:9},(_,j)=>{
+          const n=routine.quality==="light"?4:8;
+          const wrist=sample(e.launch+(e.at-e.launch)*j/n,e.from).pose;
+          return [wrist[i]!,wrist[i+1]!];
+        }):undefined;
+      const sign=Math.sign(dest.pose[0]!-x)||from.face;
+      const hand=e.hit==="hand" || !e.target;
+      // Choose one local patch, then project it through the same costume
+      // transform as the drawing. A stain stays on that patch after the hit.
+      const theta=(routine.seed+index*137.508)*Math.PI/180;
+      const markX=e.stain?32*Math.cos(theta):0;
+      const markY=e.stain?-64+29*Math.sin(theta):-66;
+      const turn=(dest.pose[3]!+(full?0:.27*dest.cloth))*Math.PI/180;
+      const projected=markX*(full?.68+.32*dest.project:.72+.28*dest.project);
+      const rim=e.hit==="umbrella" && dest.umbrella?canopyPoint(dest,-sign):undefined;
+      const tx=e.hit==="miss"?dest.pose[0]!+sign*218*dest.k:
+        rim?rim[0]!:hand ? dest.pose[j]! :
+          dest.pose[0]!+dest.k*(projected*Math.cos(turn)-markY*Math.sin(turn));
+      const ty=e.hit==="miss"?866:rim?rim[1]!:
+        hand?dest.pose[j+1]!:dest.pose[1]!+dest.k*(projected*Math.sin(turn)+markY*Math.cos(turn));
+      const color=e.color??(e.kind==="powder"?"#fa4082":"#42ccfc");
+      return {x,y,tx,ty,depth:from.depth,endDepth:dest.depth,markX,markY,trace,color,
+        reflected:rim?-sign:0};
+    });
+    // Resolve continuity in storyboard order once. Playback can jump
+    // directly into the next scene without replaying the previous one.
+    if(!beat.routine?.keepStains)wardrobe.clear();
+    const carried=routine && beat.routine?.keepStains?
+      routine.roles.flatMap(role=>wardrobe.get(role.actor)??[]):undefined;
+    if(routine && emissions){
+      for(const [i,e] of routine.effects.entries()){
+        const point=emissions[i]!;
+        if(e.kind==="splash" && !e.hand){
+          const impact=routine.effects.findIndex(other=>other.hit==="umbrella" &&
+            other.target===e.from && Math.abs(other.at-e.launch)<1e-6);
+          const rim=emissions[impact];
+          if(rim?.reflected){
+            point.x=rim.tx;
+            point.y=rim.ty;
+            point.depth=rim.endDepth;
+          }
+        }
+      }
+      for(const {e,i} of routine.effects.map((e,i)=>({e,i})).sort((a,b)=>a.e.at-b.e.at)){
+        if(!e.stain || !e.target || routine.quality==="off")continue;
+        const {color,markX,markY}=emissions[i]!;
+        const marks=wardrobe.get(e.target)??[];
+        wardrobe.set(e.target,[...marks,{actor:e.target,color,markX,markY}].slice(-12));
+      }
+    }
+    if(routine){
+      const last=routine.moves.at(-1)!;
+      for(const [i,role] of routine.roles.entries()){
+        const actor=actors.find(a=>a.actor===role.actor)!;
+        actor.x=role.x;
+        actor.to=last.parts[i]!.to;
+        if(!full)marks.set(actor.actor,{x:actor.to,facing:actor.facing});
+      }
+      if(!settings.reduced){
+        const {time}=routineGrid(beat.routine!);
+        for(const e of routine.effects){
+          const at=start+e.seconds;
+          if(e.kind==="jet" && e.launch<e.at)
+            sounds.push({at:start+time(e.launch),kind:"spray",gain:.32});
+          const kind=e.hit==="umbrella"?"canopy":e.kind==="trail"?"throw":
+            e.kind==="powder"?"dust":e.hit==="miss"?"miss":"splash";
+          sounds.push({at,kind,gain:.39});
+        }
+        for(const move of routine.moves){
+          if(move.hold==="change")
+            sounds.push({at:start+time(move.at+move.beats*.5),kind:"rustle",gain:.42});
+          const lead=move.parts[0]!;
+          if(["spin","double-turn","underarm"].includes(lead.step))
+            sounds.push({at:start+time(move.at+move.beats*.35),kind:"throw",gain:.32});
+          else if(["basic","side","cross-body","approach"].includes(lead.step))
+            lead.feet.forEach((foot,i)=>{
+              if(foot.swing) sounds.push({at:start+time(move.at+(i+.91)*move.beats/lead.feet.length),
+                kind:"step",gain:i%2?.26:.35});
+            });
+          if(move.parts.some(p=>p.step==="impact"))
+            sounds.push({at:start+move.seconds,kind:"impact",gain:.48});
+        }
+      }
+    }
     const h=beat.handling;
     const handling=h && {...h,at:start+h.at,pass:start+handoffTime(beat),
       releaseAt:h.releaseAt===undefined?undefined:start+h.releaseAt,
@@ -176,8 +296,13 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
     if(crowd.avoid && !settings.reduced){
       // Reserve a passing lane before projected silhouettes intersect.
       // Once a pedestrian yields, others retain right of way.
+      const positions=new Map<number,number[]>();
       const xAt=(a:typeof actors[number]|typeof extras[number],time:number)=>
-        a.steps?travelPose(a,time)[0]!:a.x;
+        routine && !("passes" in a)?positions.get(time)![actors.indexOf(a)]!:
+          a.steps?travelPose(a,time)[0]!:a.x;
+      if(routine && extras.length)
+        for(let time=start;time<=end;time+=1/24)
+          positions.set(time,actors.map(a=>routinePose(a.actor,time-start)[0]!));
       extras.forEach((a,i)=>{
         const obstacles=[...actors,...extras.slice(0,i)];
         for(let time=start;time<=end;time+=1/24){
@@ -224,9 +349,10 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
     const participants=[...actors,...extras].filter(a=>a.guarded || a.action==="fall" || a.action==="stumble");
     const separate:typeof participants=[];
     function participant(a:typeof participants[number],base:number):Fall {
-      return {actor:a.actor,x:a.x,scale:a.scale,facing:a.facing,
+      return {actor:a.actor,x:a.x,scale:a.scale,facing:routine && !("passes" in a)?"right":a.facing,
         from:Math.max(0,start-base),until:end-base,at:a.action==="fall" || a.action==="stumble"?a.at-base:undefined,
-        motion:a.steps ? seconds=>travelPose(a,base+seconds) : undefined,
+        motion:routine && !("passes" in a) ? seconds=>routinePose(a.actor,base+seconds-start) :
+          a.steps ? seconds=>travelPose(a,base+seconds) : undefined,
         passing:"passes" in a ? seconds=>a.passes.some(p=>base+seconds>=p.enter && base+seconds<=p.exit):undefined,
         recover:a.recover,flinch:a.react==="flinch" && a.action!=="fall" && a.action!=="stumble",
         stumble:a.action==="stumble"?a.duration:a.react==="stumble" && a.action!=="fall"?1.35:undefined};
@@ -235,7 +361,7 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
       const timed=a.action==="fall" || a.action==="stumble";
       if(setup && (timed?a.at:start)<setup.at+8 && (!timed || a.at>=setup.at)){
         const mark=participant(a,setup.at);
-        if(settings.reduced || mark.flinch && !a.steps) setup.guards.push(mark);
+        if(settings.reduced || mark.flinch && !a.steps && !routine) setup.guards.push(mark);
         else setup.falls.push(mark);
       } else if(!settings.reduced) separate.push(a);
     }
@@ -259,13 +385,37 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
       const {hits,poses,rate}=bakeWorld({preset:"clear"},end-at,{falls});
       standalone.push({at,hits,poses,rate});
     }
+    if(routine && !settings.reduced){
+      // Isolate deliberate falls from ordinary partner contact. Limit each
+      // recovery bake to the existing free-body window, even after long rests.
+      const grid=routineGrid(beat.routine!);
+      for(const move of routine.moves){
+        const falls=move.parts.flatMap((p,i)=>{
+          if(p.step!=="fall")return [];
+          const role=routine.roles[i]!;
+          const actor=actors.find(a=>a.actor===role.actor)!;
+          const at=grid.time(move.at+role.delay);
+          if(at>=dur)return [];
+          return [{actor:actor.actor,x:p.x,scale:actor.scale,facing:"right",at:at-move.seconds,
+            recover:actor.recover??.15,until:Math.min(8,dur-move.seconds),
+            motion:(seconds:number)=>routinePose(actor.actor,move.seconds+seconds)}];
+        });
+        if(falls.length){
+          const {hits,poses,rate}=bakeWorld({preset:"clear"},Math.min(8,dur-move.seconds),{falls});
+          standalone.push({at:start+move.seconds,hits,poses,rate});
+        }
+      }
+    }
     const focus = full ? lead : beat.focus ?? actors.find(a=>a.to!==a.x)?.actor ??
       actors.find(a=>a.actor===actor)?.actor ?? actors[0]!.actor;
     return {
-      id:scene.id, start,end,actor,environment,track,actors,focus,standalone,extras,footsteps,
+      ...(scene.director ? { motionFlow: scene.director.flow } : {}),
+      ...(scene.compose?.motionFlow ? { motionFlow: scene.compose.motionFlow } : {}),
+      id:scene.id, start,end,actor,environment,track,actors,focus,standalone,extras,footsteps,routine,emissions,carried,outdoor:!!(routine && beat.environment),
       // Never ship raw recordings to the drawing script.
       crowd,handling,localGrip,localGuest,storytime:beat.storytime && {...beat.storytime,take:undefined},
-      camera:worldCamera(beat,index), actions:actors,
+      camera:scene.director?.angle === "wide" || scene.director?.angle === "speaker"
+        ? scene.director.angle : worldCamera(beat,index), actions:actors,
       lines:timing.lines.map(l=>({
         at:l.start,end:l.end,text:l.text,speaker:l.who ?? actor,mouth:l.vis,
         caption:!episode.episode.noCaps.includes(scene.id),

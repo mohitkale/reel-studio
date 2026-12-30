@@ -1,3 +1,4 @@
+import { directExpanded } from "./visual-director";
 import { creatorMeme, memeExample } from "./creator-meme";
 import { creatorMontage, montageExample, scoreCreatorReel, type Energy } from "./creator-montage";
 import { creatorBoard, creatorCast, creatorStick, boardExample, stickExample } from "./creator-stick";
@@ -16,6 +17,7 @@ export type ReelInput = {
   energy: Energy;
   credit?: string;
   previous?: SeriesEpisode;
+  autoDirector?: boolean;
 };
 const storyExample = `My roommate charged me rent for a room she got for free.
 For eight months, I sent her half my paycheck.
@@ -96,6 +98,7 @@ export function creatorReel(input: ReelInput): SeriesEpisode {
         actor.voice = original.voice;
     }
   }
+  if (input.autoDirector) cut.scenes = directExpanded(cut);
   return cut;
 }
 
@@ -108,6 +111,7 @@ export function nextCreatorReel(saved: unknown): ReelInput | undefined {
   const label = previous.episode.mark.replace(/ · Part \d+$/, "").slice(0, 64);
   const part = Number(previous.episode.mark.match(/ · Part (\d{1,5})$/)?.[1] ?? 1) + 1;
   return {
+    ...(previous.scenes.some(s => s.director) ? { autoDirector: true } : {}),
     ...creator, title: label + " · Part " + part, previous, speed,
     voice: provider && provider !== "kokoro" ? "af_heart" : voiceId, script: "",
   };

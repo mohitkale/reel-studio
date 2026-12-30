@@ -13,6 +13,8 @@
 import * as React from "react";
 import { Loader2, Pause, Play, RotateCcw, X } from "lucide-react";
 
+import { PreviewTransport } from "@/components/preview-transport";
+import { nextCut, reviewWindow, sceneAt, stepFrame } from "@/video/preview-timing";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
 import { useDebouncedValue } from "@/hooks/use-debounced-value";
@@ -47,8 +49,7 @@ interface PreviewFrame {
   PREVIEW?: { seek(t: number): void };
 }
 
-const fmt = (s: number) =>
-  `${Math.floor(s / 60)}:${String(Math.floor(s % 60)).padStart(2, "0")}`;
+const fmt = (s: number) => s.toFixed(3) + "s";
 
 // The server keeps one working draft per episode. Preserve submission order
 // across player remounts, even if an earlier request needs a cold route build.
@@ -79,12 +80,15 @@ export function SeriesPreviewPlayer({
   startMuted?: boolean;
   editor?: Omit<React.ComponentProps<typeof PreviewEditor>, "tools">;
 }) {
-  const advice = React.useMemo(() => editor ? reelAdvice(draft) : [], [draft, editor]);
+  const editable = !!editor;
+  const advice = React.useMemo(() => editable ? reelAdvice(draft) : [], [draft, editable]);
   const [muted, setMuted] = React.useState(startMuted);
   const [view, setView] = React.useState<PreviewView | null>(null);
   const [pins, setPins] = React.useState<Record<string, Pin>>({});
   const playingId = React.useRef(selectedId);
   const [playing, setPlaying] = React.useState(false);
+  const [speed, setSpeed] = React.useState(1);
+  const [review, setReview] = React.useState<ReturnType<typeof reviewWindow> | null>(null);
   const [shown, setShown] = React.useState(0);
   const [error, setError] = React.useState<string>();
   const [applied, setApplied] = React.useState<unknown>();
@@ -154,6 +158,7 @@ export function SeriesPreviewPlayer({
       local.current = 0;
       stopAt.current = null;
       playingId.current = selectedId;
+      setReview(null);
     }
   }, [selectedId]);
   const pinOf = React.useCallback(
@@ -272,6 +277,11 @@ export function SeriesPreviewPlayer({
   const audioOf = (s: PreviewScene | undefined) =>
     s && pinOf(s)?.audio ? audios.current.get(s.id) : undefined;
 
+  const paint = React.useCallback((id: string, time: number) => {
+    const win = frames.current.get(id)?.contentWindow as (Window & PreviewFrame) | null | undefined;
+    win?.PREVIEW?.seek(time);
+  }, []);
+
   const go = React.useCallback(
     (index: number, at = 0, play = playing) => {
       audios.current.forEach((a) => a.pause());
@@ -280,53 +290,70 @@ export function SeriesPreviewPlayer({
       const s = scenes[index];
       if (s) {
         playingId.current = s.id;
+        paint(s.id, at);
+        setShown((offsets[index] ?? 0) + at);
         onSelect(s.id);
       }
       const a = s && pins[s.id]?.audio ? audios.current.get(s.id) : undefined;
       if (a) {
+        a.playbackRate = speed;
         a.currentTime = at;
         if (play) void a.play().catch(() => {});
       }
     },
-    [playing, scenes, pins, onSelect],
+    [playing, scenes, pins, onSelect, offsets, paint, speed],
   );
 
+  const range = review && review.end <= total ? review : null;
   // The clock: the scene's audio when it has some, else the wall clock.
   React.useEffect(() => {
+    if (!playing) {
+      if (scene) {
+        paint(scene.id, local.current);
+        setShown((offsets[current] ?? 0) + local.current);
+      }
+      return;
+    }
     let raf = 0;
     let last = performance.now();
     let shownAt = 0;
     const tick = (now: number) => {
-      const dt = (now - last) / 1000;
+      const dt = (now - last) * speed / 1000;
       last = now;
       const s = scenes[current];
       const pin = pinOf(s);
       if (s && pin) {
         const a = audioOf(s);
-        if (playing) {
-          if (a && !a.paused) local.current = a.currentTime;
-          else if (a) {
-            local.current += dt;
+        if (a && !a.paused) local.current = a.currentTime;
+        else {
+          local.current += dt;
+          // Seeking outside the buffered scenes can mount a fresh audio element.
+          if (a && !a.ended) {
+            if (Math.abs(a.currentTime - local.current) > 0.04) a.currentTime = local.current;
             void a.play().catch(() => {});
-          } else local.current += dt;
-          if (stopAt.current !== null && local.current >= stopAt.current - 0.02) {
-            a?.pause();
-            local.current = stopAt.current;
-            stopAt.current = null;
-            setPlaying(false);
-          } else if (local.current >= pin.dur - 0.02) {
-            if (current < scenes.length - 1) {
-              a?.pause();
-              go(current + 1, 0, true);
-            } else {
-              local.current = pin.dur - 0.02;
-              setPlaying(false);
-            }
           }
         }
-        const win = frames.current.get(s.id)?.contentWindow as
-          (Window & PreviewFrame) | null | undefined;
-        win?.PREVIEW?.seek(local.current);
+        if (stopAt.current !== null && local.current >= stopAt.current - 0.02) {
+          a?.pause();
+          local.current = stopAt.current;
+          stopAt.current = null;
+          setPlaying(false);
+        } else if (range && stopAt.current === null &&
+                   (offsets[current] ?? 0) + local.current >= range.end - 0.001) {
+          const start = sceneAt(offsets, range.start);
+          go(start.index, start.local, true);
+          if (start.index === current) raf = requestAnimationFrame(tick);
+          return;
+        } else if (local.current >= pin.dur - (range ? 0.001 : 0.02)) {
+          if (current < scenes.length - 1) {
+            go(current + 1, 0, true);
+            return;
+          }
+          a?.pause();
+          local.current = Math.max(0, pin.dur - 0.02);
+          setPlaying(false);
+        }
+        paint(s.id, local.current);
       }
       if (now - shownAt > 100) {
         shownAt = now;
@@ -338,7 +365,7 @@ export function SeriesPreviewPlayer({
     return () => cancelAnimationFrame(raf);
     // audioOf and pinOf read the latest pins through their deps
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [scenes, current, playing, pins, offsets, go]);
+  }, [scenes, current, playing, pins, offsets, go, paint, range, scene, speed]);
 
   const toggle = () => {
     stopAt.current = null;
@@ -371,17 +398,28 @@ export function SeriesPreviewPlayer({
         : [...times].reverse().find((t) => t < at - 0.04);
     if (next !== undefined) {
       setPlaying(false);
+      setReview(null);
       go(current, next + 0.01, false);
     }
   };
-  const seekTo = (t: number) => {
-    let i = 0;
-    while (i < scenes.length - 1 && offsets[i + 1]! <= t) i++;
-    go(i, Math.max(0, t - (offsets[i] ?? 0)));
+  const seekTo = (t: number, play = playing) => {
+    setReview(null);
+    const position = sceneAt(offsets, t);
+    go(position.index, position.local, play);
   };
 
-  // The current scene and the next one are loaded; the next waits behind.
-  const loaded = scenes.filter((_, i) => i === current || i === current + 1);
+  const reviewAt = (at: number) => {
+    const next = reviewWindow(at, total);
+    const start = sceneAt(offsets, next.start);
+    window.dispatchEvent(new CustomEvent("series-play", { detail: player }));
+    setReview(next);
+    setPlaying(true);
+    go(start.index, start.local, true);
+  };
+
+  // Keep the loop start buffered even when the window crosses a cut.
+  const loopIndex = range ? sceneAt(offsets, range.start).index : -1;
+  const loaded = scenes.filter((_, i) => i === current || i === current + 1 || i === loopIndex);
   const audioStatus = previewAudio(
     scenes, draft === applied && !error && !!view?.ok && !view.issues.length,
     !!view?.busy, musicOnly,
@@ -401,6 +439,7 @@ export function SeriesPreviewPlayer({
         setMuted(false);
       }
       setPlaying(play);
+      setReview(null);
       go(current, line ? (play ? line.start : (line.start + line.end) / 2) : 0, play);
       if (play && line) stopAt.current = line.end;
     },
@@ -448,7 +487,7 @@ export function SeriesPreviewPlayer({
             <Button
               size="sm"
               variant="ghost"
-              onClick={() => go(0, 0)}
+              onClick={() => seekTo(0)}
               aria-label="Back to the start"
             >
               <RotateCcw className="size-3.5" />
@@ -505,6 +544,7 @@ export function SeriesPreviewPlayer({
                   if (el) frames.current.set(s.id, el);
                   else frames.current.delete(s.id);
                 }}
+                onLoad={() => paint(s.id, s.id === playingId.current ? local.current : 0)}
                 src={p.page}
                 title={`Scene ${s.id} preview`}
                 className={cn(
@@ -520,8 +560,11 @@ export function SeriesPreviewPlayer({
               <audio
                 key={`${s.id}|${p.audio}`}
                 ref={(el) => {
-                  if (el) audios.current.set(s.id, el);
-                  else audios.current.delete(s.id);
+                  if (el) {
+                    if (el.playbackRate !== speed) el.playbackRate = speed;
+                    if (el.defaultPlaybackRate !== speed) el.defaultPlaybackRate = speed;
+                    audios.current.set(s.id, el);
+                  } else audios.current.delete(s.id);
                 }}
                 muted={muted}
                 src={p.audio}
@@ -560,6 +603,21 @@ export function SeriesPreviewPlayer({
               <Play className="size-4" />
             )}
           </Button>
+          <PreviewTransport
+            speed={speed}
+            disabled={!scenes.length}
+            looping={!!range}
+            onSpeed={setSpeed}
+            onStep={(direction) => {
+              setPlaying(false);
+              seekTo(stepFrame((offsets[current] ?? 0) + local.current, direction, 30, total), false);
+            }}
+            onCut={offsets.length > 1 ? () => {
+              const cut = nextCut(offsets.slice(1), range?.anchor ?? ((offsets[current] ?? 0) + local.current));
+              if (cut !== undefined) reviewAt(cut);
+            } : undefined}
+            onLoop={() => range ? setReview(null) : reviewAt((offsets[current] ?? 0) + local.current)}
+          />
           {pin?.lessonSteps && (
             <>
               <Button
@@ -574,14 +632,14 @@ export function SeriesPreviewPlayer({
               </Button>
             </>
           )}
-          <span className="text-muted-foreground w-24 shrink-0 font-mono text-xs">
+          <span className="text-muted-foreground shrink-0 font-mono text-xs">
             {fmt(shown)} / {fmt(total)}
           </span>
           <input
             type="range"
             min={0}
             max={Math.max(0.1, total)}
-            step={0.05}
+            step={1 / 30}
             value={Math.min(shown, total)}
             onChange={(e) => seekTo(Number(e.target.value))}
             className="min-w-24 flex-1"
@@ -599,7 +657,7 @@ export function SeriesPreviewPlayer({
               type="button"
               aria-current={i === current ? "step" : undefined}
               title={`${s.id} ${s.slug} · ${s.state === "ready" ? "audio ready" : s.state}`}
-              onClick={() => go(i, 0)}
+              onClick={() => seekTo(offsets[i] ?? 0)}
               style={{ flexGrow: Math.max(0.5, pinOf(s)!.dur) }}
               className={cn(
                 "min-w-24 basis-0 truncate rounded px-2 py-1 text-left text-xs tabular-nums",

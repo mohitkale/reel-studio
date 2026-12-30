@@ -247,6 +247,31 @@ The command starts a temporary Studio on loopback with a separate library and sc
 
 The SDK reads the available tools and field schemas and checks every Series example, channel starter, standalone video and podcast example. It retimes a shot, checks that an unsupported camera move returns an error, and compares the twelve-shot episode with the CLI compilation. Look for `Storyboard dry runs passed` and the counts. This check does not submit a render. Follow the [directed sequence walkthrough](#direct-a-sequence-from-json) to try a saved edit and draft export.
 
+### Motion flow
+
+Call `list_options` with `{"field":"video.motionFlow"}`. Set the optional
+top-level `motionFlow` to `"auto"` for Auto director, or use `"smooth"` or
+`"punchy"` for a fixed style. Omit it to keep the existing direction.
+Individual manual compositions accept only the two fixed styles. Inspect
+those with `{"field":"compose.motionFlow"}`.
+
+For a Series pack, use `create_series_episode` with `dryRun: true` and
+`brief: true`. For `create_video`,
+omit `pack` and use `dryRun: true`. The `director` array lists scene IDs,
+labels and planned shots. Inspect `shot.beat`, `shot.camera`, `shot.cut`,
+`shot.repeated` and `shot.reason`. An optional `framing` describes a specialist
+camera. A missing shot or `shot.keep` preserves existing direction. Series
+can return `shot.illustration` for an animated title and `shot.musicBed`
+when the director supplies local accompaniment. The optional `shot.sound`
+targets `shot.land` seconds into the scene, subject to mix settings.
+Standard video timings are estimates until a take is selected.
+
+For fixed Series styles, use the same dry run to inspect the `motionFlow`
+rows for affected scenes. Each row names the scene,
+mode and planned movement. A match resolves to a cut when no element is
+shared. [Series timing](SERIES.md#motion-flow-and-cut-review) covers locks
+and the packs that retain their own direction.
+
 ## Storyboard resources and prompts
 
 Resources `reel://storyboard/schema`, `reel://storyboard/guide` (the writer guide),
@@ -257,6 +282,70 @@ commands in clients that support MCP prompts (in Claude Code: `/mcp__reel-studio
 Each asks the agent to research time-sensitive topics itself and put the sources in
 `storyboard.sources`. The server `instructions` give the workflow. The older
 `reel://authoring/*` resources stay.
+
+## Dance and action over MCP
+
+Use the existing Series tools. On stdio, call `list_options` with
+`{"field":"staging.world.routine"}` for the strict field schema. The following
+example assumes `call` returns the parsed JSON from the tool's text response.
+
+```js
+const { storyboard, routinePresets, steps } = await call("list_options", {
+  workflow: "series",
+  format: "stickman-skit",
+  example: "one-more-turn",
+});
+const report = await call("create_series_episode", {
+  storyboard,
+  dryRun: true,
+  brief: true,
+});
+console.log(report.routines[0]);
+```
+
+Expect 64 beats, 24 seconds and a `hands` cut at 12 seconds. Substitute
+`the-last-white-kurta` for a 60-beat, 30-second routine. `routines[]` lists
+the scene start, BPM, grid length, move starts and holds, camera cues and
+effect contacts. Cue seconds are relative to the scene. The dry run neither
+saves nor renders. Omit `brief` to inspect the expanded episode.
+
+For the same choreography with local dialogue, score and effects, request
+`one-more-turn-voiced` or `the-last-white-kurta-voiced`. Edit `narration`,
+`staging.speaker` and `staging.additionalLines`. Set `routine.dialogueBeats`
+in line order, starting with narration. A number sets the earliest beat and
+`null` keeps automatic timing. The dry run includes `routines[].dialogue`
+with the line index, speaker, requested beat and estimated scene seconds.
+Voicing can delay a line to let the previous speaker finish.
+
+To try a preset, replace `storyboard.scenes[0].staging.world.routine` with
+`{ style: "bachata", lead: "iza", partner: "teo", bpm: 128 }` on the salsa
+starter. Remove the wide approach marks from `staging.world.actors` so the
+pair starts within reach. Choose from `routinePresets` or build `moves` from
+`steps`. A validation path such as `/scenes/0/staging/world/routine/partner`
+means the selected actor must be visible, in the cast and different from the
+lead. See [the Series guide](SERIES.md#dance-and-cinematic-action) for recasting,
+reframing and timing overrides.
+
+Set `storyboard.pack.world.portrait` to `"fill"` for one full-height phone
+view or `"split"` to keep the master below the detail. In a second routine
+scene set `staging.world.routine.keepStains` to `true` to carry the previous
+colour marks by cast ID. To reproduce a deflection, match a splash launch
+(`at - flight`) to the umbrella contact, set `from` to the holder and omit
+`hand`. The Holi starter pairs beats 26 and 28 this way.
+
+On HTTP use `list_series_formats` with `{"format":"stickman-skit","example":"all"}`
+for IDs, preset names and the routine schema. Replace `all` with either ID and
+pass the returned `sampleJson` as `storyboard` to `create_series_episode` with
+`dryRun:true`. Omit the stdio-only `brief` flag.
+
+For your own recording, save a silent draft first. On stdio call
+`add_series_media` with the episode ID and an authorized audio asset or local
+file. Inspect `proposal.bpm`, `proposal.offsetSeconds` and `proposal.confidence`
+if present. Set `pack.world.soundtrack` to `{file: src, downbeat: seconds}`
+using the returned `src` and confirmed first beat in the file. Set `music` to
+`"auto"`, keep `voice.enabled:false` and enter the confirmed `bpm` on the
+routine. Dry run with the same episode `id` before saving the revision. The
+media stays in that episode's local library.
 
 ## Cinematic Edits over stdio
 

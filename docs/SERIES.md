@@ -57,6 +57,64 @@ settings, then download the finished file. **Next episode** starts with
 fresh lines and retains the format, local voice, caption style and mix.
 Use the same speaker names to keep the actors' voices when the turn order changes.
 
+## Motion flow and cut review
+
+In **Compact storyboard JSON**, select **Motion flow** or set
+the top-level `motionFlow` field to `"auto"`, `"smooth"` or `"punchy"`.
+Choose **Preview compilation** to see which scenes use it. Choose **Original**
+to remove the automatic setting.
+
+- **Auto director** considers the whole script. It varies repeated recipe
+  layouts, saves bigger moves for turns and reveals, and keeps detailed
+  shots still. A planned dissolve uses a shared element when available
+  and falls back to a clean cut. The director can choose a speaker or wide
+  shot for illustrated dialogue with automatic camera cues. Choreography,
+  explicit angles and illustrated sound cues keep their own timing.
+- **Smooth** eases graphic entrances and carries a shared title or icon
+  across a scene change when possible. Otherwise it cuts cleanly, with an
+  occasional wipe on longer shots.
+- **Punchy** uses shorter entrances, quick cuts and occasional zoom accents.
+- In illustrated dialogue, the camera holds the speaker through a pause.
+  Repeated café angles share one push. Compatible dance shots ease between
+  live poses while close inserts and whip moves keep their cues.
+
+For a plain title card, Auto director can use the headline and narration to
+choose an animated ticket, savings jar, coins, clock, window seats or train.
+The default blueprint set gives these drawings a moving dusk skyline.
+Existing illustrations, highlighted text and supporting copy take priority.
+Choose **Explode** to turn a directed recipe into editable elements.
+
+For eligible recipe episodes without a mood, track or authored score, Auto
+director uses the local warm music preset. Set `"music": "none"` to silence
+it or `"sfx": "off"` to mute just the effects. Timed mutes still apply.
+
+Open **Auto director** in the compilation report to inspect each decision,
+including repeated headlines or adjacent shots with the same template.
+In Preview, select an entry to visit that shot. **Edit scene → Restore scene** removes
+its plan and returns both edges to the existing transitions. Recompiling
+replans unlocked scenes. Lock a scene to keep its edits across recompiles.
+
+The creator reel form offers **Auto director** for all six formats. On
+eligible expanded episodes, use **Auto-direct episode**, **Refresh direction**
+after changing the script or order, or **Remove direction**. The plan is
+stored separately on each scene. Save to keep the change. Creator montages
+retain their cut grid. Existing cues, manual cameras and muted effects take
+priority. Timing uses the estimated dialogue length and authored holds.
+
+Automatic timing skips locked scenes, manual compositions, directed shots,
+special promo edits and Cinematic Edits. Reduced motion takes priority.
+An expanded composition can set `compose.motionFlow` individually. Use
+**Edit scene → Motion flow** in Preview to adjust that scene’s movement.
+This preserves its existing transition. Save the episode to retain edits.
+Recompiling from a compact storyboard can replace unlocked edits.
+
+In Preview, **Cut** loops around the next scene boundary and cycles back
+to the first boundary after the last one. **Loop 2s** centres a review on
+the playhead. Click it again to resume normal playback. Use the frame arrows
+to pause and move by 1/30 of a second, including across scenes. Speed ranges
+from **0.5×** to **1.25×** and applies to preview sound too. These controls
+leave narration timing and the exported edit unchanged.
+
 ## Guided creation
 
 Open **Create** or **Series**, choose a starting point and edit the example. Select the frame
@@ -1951,6 +2009,162 @@ with `dryRun: true` before saving. The CLI accepts the same file.
 node --import tsx scripts/series-render.ts examples/series/storyboards/the-shortcut.json -o out/the-shortcut.mp4
 ```
 
+#### Dance and cinematic action
+
+**Try a starter without typing JSON**
+
+1. In **Series → New episode → Compact storyboard JSON**, choose **Dance & action · One More Turn** or **Dance & action · The Last White Kurta**. Each has a silent version and a **Voiced** version with local Kokoro cast dialogue, music and effects. Both versions use the same continuous scene.
+2. Open **Illustrated world · Direct a shot**. Drag **Routine beat** or select a move. The strip shows elapsed time, hold, camera, contacts and each actor's steps. L and R mark the moving foot. A dot means both stay planted. Glides and kneels have separate labels. **Move sequence** lets you reorder steps, choose beats and override individual parts.
+3. Choose **Location**, **Extras** and **Crowd action**. In **Camera cuts** choose **Cut at playhead** on an unused beat. Under **Effect contacts**, choose **Add effect at playhead** and set the source, target and flight time.
+4. Select **Preview compilation** to inspect timing, then **Save episode**. Use the saved episode's **Storyboard** tab to attach music or edit the same controls. The strip inspects the plan. Use the saved scene preview to judge the artwork and movement.
+
+**Remix an example**
+
+- [One More Turn](../examples/series/storyboards/one-more-turn.json) uses the illustrated world rig in 16:9. Iza leads, Teo follows and Gus copies the turn. At 160 BPM, eight eight-count phrases last exactly 24 seconds. The cross-body lead starts at 9 seconds, the hand insert at 12 and the supported dip at 21. Try swapping Iza and Teo, changing **BPM** to 128 for 30 seconds and setting **Frame** to 9:16.
+- [The Last White Kurta](../examples/series/storyboards/the-last-white-kurta.json) uses full-body Storytime with a single full-height view of the market in 9:16. Dev shields himself from Rina and Om. Tuli offers the first colour. At 120 BPM the umbrella starts at 10 seconds, the first shirt mark on Dev at 22.5 and the drenching at 24. Try swapping Rina and Om, setting 144 BPM for a 25-second grid and choosing 16:9. Storytime drawing times are in seconds. To keep expressions aligned, multiply the nonzero `storytime.keys[].at` times by 120/144 in order from the earliest. Otherwise a late drawing can extend the ending.
+
+Use **Cast and starting marks → Perform …’s part** to exchange roles in this
+scene, including positions, focus, part overrides, shots and effect targets.
+Names, appearance sheets and voice identities belong to the episode. A spoken
+scene keeps its speaker. For new characters, edit names, designs, heights and
+costume colours. In JSON, keep the IDs when changing the art in `pack.cast`
+and `pack.world.characters`. To exchange roles instead, swap the two ID
+values everywhere inside `scenes[i].staging.world` together. Set root `format`
+to reframe. In portrait, choose **9:16 phone layout** for an illustrated
+world or **Phone layout and branding** for Storytime. **Fill the screen**
+(`pack.world.portrait:"fill"`) uses a single view with extended scenery.
+**Detail and overview** (`"split"`, the default) keeps a master view under
+the detail panel. Square routines use the full square canvas. Use `wide`
+to check the whole action and a targeted insert for a grip.
+
+**A minimal Storyboard v1 file**
+
+```json
+{
+  "version": 1,
+  "format": "16:9",
+  "title": "First steps",
+  "voice": { "enabled": false },
+  "music": "none",
+  "sfx": "off",
+  "pack": {
+    "id": "stickman-skit",
+    "version": 1,
+    "stickLook": "cartoon",
+    "world": { "environment": "park" },
+    "cast": [
+      { "id": "ana", "name": "Ana", "voiceId": "af_heart" },
+      { "id": "bo", "name": "Bo", "voiceId": "am_michael" }
+    ]
+  },
+  "scenes": [
+    {
+      "type": "statement",
+      "headline": "First steps",
+      "narration": "Meet in the park and trade places.",
+      "staging": {
+        "world": {
+          "routine": {
+            "style": "salsa",
+            "lead": "ana",
+            "partner": "bo",
+            "bpm": 160
+          }
+        }
+      }
+    }
+  ]
+}
+```
+
+Silent scenes keep `headline` and `narration` as production notes. The preset
+above uses ten eight-count moves, so it runs 30 seconds. The comedy starter
+shortens and combines several moves to fit 24. Omit `partner` for a solo.
+Omit `world.actors` to show the whole cast at automatic starting marks.
+
+**An advanced routine**
+
+Replace only `scenes[0].staging.world.routine` above with this object. It pins
+the second phrase to 4.35 seconds, changes hands, inserts a half-beat rest and
+uses a short visual slowdown. The trail ends on beat 11.
+
+```json
+{
+  "style": "salsa",
+  "lead": "ana",
+  "partner": "bo",
+  "bpm": 120,
+  "offset": 0.3,
+  "markers": [{ "at": 8, "seconds": 4.35 }],
+  "moves": [
+    { "step": "basic", "beats": 8, "hold": "closed" },
+    { "step": "underarm", "beats": 4, "hold": "change" },
+    { "step": "rest", "beats": 0.5 },
+    { "step": "dip", "beats": 2, "hold": "support" },
+    { "step": "finish", "beats": 1.5 }
+  ],
+  "camera": [
+    { "at": 0, "shot": "wide" },
+    { "at": 8, "shot": "hands" },
+    { "at": 10, "shot": "two-shot", "time": "slow", "beats": 2 }
+  ],
+  "effects": [{ "at": 11, "kind": "trail", "from": "bo", "color": "#ffd458" }]
+}
+```
+
+Use the complete [Storyboard schema](../schemas/storyboard.v1.json) or
+[discover the fields and examples over MCP](MCP.md#dance-and-action-over-mcp).
+The editor, CLI and MCP use the same compiler. Check its field paths for
+conflicts that depend on other parts of the story.
+
+**Steps, contact and staging**
+
+| Preset      | Movement                                                                                                                                                                                                             |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `salsa`     | On-one basic with opposite forward and back steps for lead and follower. Steps on 1–2–3 and 5–6–7, settles on 4 and 8. Side steps, open break, cross-body lead, underarm and double turns, recovery, dip and finish. |
+| `bachata`   | Side travel, fourth-count taps and hip accents with an asymmetric arm frame.                                                                                                                                         |
+| `bollywood` | Alternating foot lifts, head and torso accents, one high and one low arm.                                                                                                                                            |
+| `bhangra`   | High knee lifts, bouncing shoulders and raised hands.                                                                                                                                                                |
+| `hip-hop`   | Low stance, alternating lifts, bent arm hits, slide and block.                                                                                                                                                       |
+| `freestyle` | Offbeat leans, sweeping arms, spin and cheer.                                                                                                                                                                        |
+| `action`    | Anticipate, dodge, slide, spin, block, impact, recover and finish. Add `throw`, `umbrella`, `offer`, `kneel`, `laugh` or `fall` as needed.                                                                           |
+
+Selecting **Dance or action preset** replaces the move list. Existing cuts
+and contacts stay on their original beats. Remove or move any that now lie
+outside the routine. Choose **Off · Manual direction** to return to separate
+actor actions. An existing `action: "dance"` without a routine keeps its
+original animation.
+
+- Use `formation` of `solo`, `pair`, `line`, `mirror` or `circle`. Group `stagger` delays entrances in beats, keeping the pair together. Clear explicit starting marks to let a formation place the cast. Other actors watch a solo or pair unless given a part.
+- For a simultaneous action add `"parts":[{"actor":"bo","step":"throw","hand":"left","to":1260}]` to a move. Hands are the actor's own. Use `world.actors[].x` for starting positions and `parts[].to` for destinations on the 1920-unit stage. Long travel adds passing steps. Keep travelling actors away from the stage edges.
+- Choose `free`, `open`, `closed`, `change` or `support` for `hold`. Shared grips ease out beyond arm reach. Move the partners closer, clear starting marks or begin with `approach`. Handled props, independent walks and kicks need a separate scene.
+- Use `spin` for one revolution and `double-turn` for two. A free turn in place plants one foot and sweeps the other around it. Give the actor a different `to` mark for a travelling turn. The hips start the rotation, the wrists follow and the eyes return to the front on each revolution. During a partnered turn, a hold keeps the reaching shoulder oriented toward the partner.
+- Put fast moves next to each other to carry the pose through the transition. For example, `dodge` into `slide` keeps the knees bent and the arms up. Insert a `rest` to return to a neutral stance between moves.
+- Use `world.crowd` for up to 36 extras, including up to nine floor marks in `ragdolls`. Keep `avoid` and `react` enabled for passing lanes and responses to impacts. Named actors can take their own reaction steps.
+- Use `impact` for a standing recoil. Use `fall` to hand balance to Matter.js and `world.actors[].recover` for the delay after landing. Allow time to rise. Ordinary steps use planned foot contacts. A `slide` keeps both soles on the floor and brakes at the end mark. A `kneel` sets a foot forward before the rear knee lowers. Use `offer` on a nearby actor at the same time to bring the hands together. The existing `world.physics` controls set prop release, gravity and speed.
+- The illustrated world rig and Storytime with `framing:"full"` and `prop:"none"` share the body plan. Storytime keeps its character sheets and facial keys. Set `staging.world.environment` for a location instead of the Storytime room. Portrait drawings, café characters, classic line figures and imported rigs keep their own controls.
+
+**Timing and sound**
+
+- The first count is `at:0`. `offset` is its time in scene seconds. Set `bpm` from 60 to 180 (default 120). Moves default to eight beats and accept quarter-beat increments from 0.25 to 64. Use `rest` to hold. `loops` repeats the moves 1–16 times. Camera, effect and marker positions count once over the entire grid. A longer speech track, drawing or duration hint can extend the final hold.
+- Under **Timing markers**, scrub to a beat, choose **Pin playhead time** and edit its seconds. Both beat and time must increase. The clock interpolates between explicit anchors starting at `offset`, then resumes the stated BPM. To retime everything at a constant BPM, remove the markers. The pose, lens and effects are sampled from absolute time, so a cut inside the scene does not restart a move.
+- Turn off **No narration** to hear the cast. The first line uses `narration` and `staging.speaker` (defaults to the lead). Follow with `staging.additionalLines` entries containing `speaker` and `text`. The voiced starters set `captions:"off"` to keep close-ups clear. Switch to `"auto"` for captions.
+- In **Dialogue timing**, set a line's earliest beat or use **Use playhead**. Clear a field to let the speaker follow the previous line. In JSON, `routine.dialogueBeats: [1, null, 12]` cues narration on beat 1, lets the next line follow automatically and holds the third until beat 12. Cues use the music grid, including markers and offset, even during camera speed ramps. Keep beats increasing. Lead-in, speaker pauses and previous lines can delay a cue. Speech always finishes. The timing preview estimates word lengths until Kokoro generates the takes.
+- **Music** (`music:"auto"`) creates a local score. Salsa adds syncopated bass and chords. Action softens to bells and pads during rests and kneels. **Sound effects** (`sfx:"auto"`) adds footfalls, hand changes and contact sounds. For complete silence, check **No narration** and turn off both audio layers. No recordings ship with these examples.
+- On a saved silent episode, open **Storyboard → Illustrated world · Direct a shot → Soundtrack**. Import your own WAV, MP3, FLAC or OGG file (1–180 seconds, up to 25 MB). Studio estimates tempo and the first beat once on import. Check confidence and listen. Use **Half time**, **Double time**, **Use playhead** and **Seek to beat one** to correct it, then **Apply beat grid**. For an uncertain pulse use **Tap tempo** and enter that BPM in the track review, or set a known BPM by hand.
+- The saved `pack.world.soundtrack` has the imported `file` and `downbeat` in source seconds. The episode mix trims to that point, waits for the opening routine's `offset` and loops complete beats at the first routine's BPM. It preserves the recording's speed and pitch. Markers adjust visual timing against that recording. Use one continuous opening routine for best alignment. Import the file into the same saved episode before referencing it by ID.
+
+**Camera, effects and performance**
+
+- Start with `wide`. Add `track`, `two-shot`, `feet`, `hands`, `reaction`, `push-in` or `whip` in increasing beat order. Choose `actor` for the subject and `shake` from 0 to 1. The feet insert follows the floor. The hands insert keeps the exchange and the performers’ faces in view. A two-shot pairs the chosen actor with the lead, or the lead with the next performer. Tracking shots account for an open umbrella. Routine framing reserves space for captions.
+- Use `push-in` to move from the full stage to the lead or pair over `beats`. For a cutaway like Gus’s double take, follow a `whip` with a `reaction` on the same actor. The whip lands at the reaction’s close-up scale. On its own, a whip follows the full figure.
+- Cue `time` can be `pause`, `slow` or `ramp`. The visual clock catches up by the end of `beats` (default two) or earlier at an explicit timing marker, effect contact, impact or fall. Finish the window by the next cut and before the grid ends. Speech, captions and audio keep their original clock.
+- For `powder`, `jet`, `balloon`, `splash` or `trail`, `at` is the contact beat. Set `from` and optionally `hand`, `target`, `flight` in beats, `color` and `hit` (`shirt`, `hand`, `umbrella` or `miss`). The throwing arm winds up during `anticipate`, `rest` or `throw` before launch. A jet tracks the moving wrist. A trail with no target follows the chosen wrist through the move. For a visible pinch of colour, put the giver in `offer` through the powder launch. Use a `hands` cut on the giver to show both the offer and the mark on the recipient’s shirt.
+- Align an umbrella hit with the umbrella move. To send the splash onward from the canopy, set its `from` to the umbrella holder, omit `hand` and set `at - flight` to the intercept beat. In The Last White Kurta the balloon hits on beat 26 and the splash reaches Om on 28 with a two-beat flight. Choose an explicit hand for an independent throw. Layer `back` or `front` overrides automatic depth. Projectiles and drops use calculated arcs and layered SVG, so occlusion is approximate.
+- Use `stain:true` for clothing marks that survive camera cuts. In the receiving scene select **Keep stains from previous scene** (`routine.keepStains:true`). Up to 12 recent marks per cast ID carry across adjacent routine scenes, including a switch between the illustrated world and Storytime. Each new scene starts clean by default. A manual scene breaks the chain.
+- `seed` makes repeated seeks reproducible. `quality:"full"` allows 24 particles per burst, `"light"` nine and `"off"` removes effects and stains while retaining poses and the umbrella. `pack.world.reduced:true` selects wide framing, suppresses spins, flying particles and directed falls, and simplifies steps.
+- Each routine allows 64 moves, 512 beats, 180 seconds, 128 markers, 64 cuts and 96 effects. Directed falls are limited to eight cues including loops, each baked for up to eight seconds. Fewer simultaneous splashes, floor extras and falls reduce SVG and physics work. Audio analysis never runs in the frame loop.
+
 #### Storytime cartoons
 
 In **Series → New episode → Compact storyboard JSON**, choose **Storytime · Extra Foam**.
@@ -2001,8 +2215,9 @@ Try these edits under `staging.world.storytime` to change the shots above.
 - `"outro":2.8` adds a 2.8-second end card after this shot, using the world credit.
 
 **Phone layout and branding.** Set `pack.world.portrait` to `"fill"` for a single
-vertical portrait. Full-body scenes, sheets and replacement artwork keep the split
-overview. Omit the setting for the original layout. Set `pack.world.credit` to
+vertical portrait or [full-body routine](#dance-and-cinematic-action). Manual
+full-body scenes, sheets and replacement artwork keep the split overview. Omit
+the setting for the original layout. Set `pack.world.credit` to
 `{"name":"Your studio","link":"your.site/project"}` for an episode-wide watermark.
 The optional **Logo** control embeds a transparent PNG up to 270 KB. The link
 appears as text on the end card. Remove the credit and any `outro` fields to

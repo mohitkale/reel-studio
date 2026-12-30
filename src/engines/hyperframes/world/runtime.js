@@ -63,13 +63,19 @@ function draw(seconds){
   const shot=data.shots.findLast(s=>s.start<=t) ?? data.shots[0];
   if(data.vertical && data.settings.portrait==="fill"){
     const s=shot.storytime;
-    const tall=s && s.framing!=="full" && s.framing!=="sheet" && !s.keys.some(k=>k.cel);
+    const tall=shot.routine || (s && s.framing!=="full" && s.framing!=="sheet" && !s.keys.some(k=>k.cel));
     el("overview").setAttribute("display",tall?"none":"inline");
     el("detailView").setAttribute("clip-path",tall?"none":"url(#detailMask)");
   }
   if(data.settings.credit) drawCredit(shot);
   line=shot.lines.find(l=>t>=l.at && t<l.end);
   el("storytime").setAttribute("display",shot.storytime?"inline":"none");
+  if(shot.routine){
+    drawRoutine(shot);
+    caption(rigs.get(line?.speaker)?.member.color ?? "#ffb84c");
+    return;
+  }
+  if(typeof clearRoutine==="function")clearRoutine();
   if(shot.storytime){
     drawStory(shot);
     caption(rigs.get(line?.speaker)?.member.color ?? "#ffb84c");
@@ -113,7 +119,22 @@ function draw(seconds){
   const focus=shot.camera==="speaker" && positions.has(line?.speaker??shot.actor)
     ? line?.speaker??shot.actor:shot.focus;
   const wide=shot.camera==="wide" || shot.camera==="hands";
-  const cx=shot.camera==="action"?action:wide&&!data.vertical?960:positions.get(focus);
+  let cx=shot.camera==="action"?action:wide&&!data.vertical?960:positions.get(focus);
+  // Keep the last speaker through pauses. Sample the same pan on a direct seek.
+  if(shot.motionFlow && !reduced && shot.camera==="speaker"){
+    let who=shot.actor, from=positions.get(who)??positions.get(shot.focus);
+    let target=from, at=shot.start;
+    const span=shot.motionFlow==="smooth"?.44:.21;
+    for(const l of shot.lines){
+      if(l.at>t)break;
+      if(l.speaker===who || !positions.has(l.speaker))continue;
+      from=mix(from,target,smooth((l.at-at)/span));
+      at=l.at;
+      who=l.speaker;
+      target=positions.get(who);
+    }
+    cx=mix(from,target,smooth((t-at)/span));
+  }
   // Keep hair and toes inside the camera throughout a jump, including
   // when scrubbing straight to its apex. The wide portrait inset stays fixed.
   const tallest=Math.max(...shot.actors.map(a=>a.scale*(700+(a.action==="jump"?205:0))));

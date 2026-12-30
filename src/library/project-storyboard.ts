@@ -231,7 +231,7 @@ function sceneToStoryboard(
 type StoryboardScript = Pick<
   ScriptDTO,
   "name" | "width" | "height" | "scenes" | "musicUrl"
->;
+> & Partial<Pick<ScriptDTO, "brandTokens">>;
 
 /** Pure: build a storyboard from a loaded script. */
 export function scriptToStoryboard(
@@ -273,6 +273,8 @@ export function scriptToStoryboard(
   const raw: Record<string, unknown> = {
     version: 1,
     title: script.name,
+    ...(script.brandTokens?.motionFlow ? { motionFlow: script.brandTokens.motionFlow } : {}),
+    ...(script.brandTokens?.reduceMotion ? { reduceMotion: true } : {}),
     format,
     ...(source?.root.theme ? { theme: source.root.theme } : {}),
     music,

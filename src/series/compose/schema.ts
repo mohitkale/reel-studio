@@ -1,3 +1,5 @@
+import { storyIllustrations } from "@/video/visual-director";
+import { sceneFlowSchema } from "@/video/motion-flow";
 import { physicsCueSchema } from "@/video/physics";
 import { siteColor, sitePicture } from "../site-promo";
 import { siteCamera } from "../site-tour";
@@ -414,6 +416,7 @@ function editorialRecipe<K extends EditorialTreatment>(kind: K) {
 }
 const illustrationSchema = z.strictObject({
   subject: z.enum([
+    ...storyIllustrations,
     "tech",
     "food",
     "travel",
@@ -4602,9 +4605,11 @@ export const composeSchema = z.object({
     )
     .max(12)
     .default([]),
-  /** The world point the camera is centred on at zoom 1. */
+  /** Optional generated movement for this scene. */
+  motionFlow: sceneFlowSchema.optional(),
   steadyCamera: z.boolean().optional(),
   parallax: z.boolean().optional(),
+  /** The world point the camera is centred on at zoom 1. */
   cameraAnchor: z.tuple([z.number(), z.number()]).optional(),
   elements: z.array(elementSchema).max(40).default([]),
   /** Display elements cued at the opening immediately. Later cues still animate. */

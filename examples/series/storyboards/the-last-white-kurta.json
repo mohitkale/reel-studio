@@ -1,0 +1,125 @@
+{
+  "version": 1,
+  "format": "9:16",
+  "title": "The Last White Kurta",
+  "voice": { "enabled": false },
+  "music": "none",
+  "sfx": "off",
+  "pack": {
+    "id": "stickman-skit",
+    "version": 1,
+    "stickLook": "cartoon",
+    "cast": [
+      { "id": "dev", "name": "Dev", "voiceId": "am_michael", "color": "#fffdf5" },
+      { "id": "rina", "name": "Rina", "voiceId": "af_heart", "color": "#ed5666" },
+      { "id": "om", "name": "Om", "voiceId": "am_fenrir", "color": "#00695d" },
+      { "id": "tuli", "name": "Tuli", "voiceId": "af_bella", "color": "#f9ad32" }
+    ],
+    "world": {
+      "environment": "market",
+      "portrait": "fill",
+      "characters": [
+        { "actor": "dev", "design": "beret", "skin": "honey", "scale": 1.08, "sheet": { "hair": "quiff", "outfit": "kurta", "accent": "#2e617f" } },
+        { "actor": "rina", "design": "athlete", "skin": "copper", "scale": 0.87, "sheet": { "hair": "braids", "outfit": "varsity", "accent": "#ffdc71" } },
+        { "actor": "om", "design": "visor", "skin": "umber", "scale": 0.92, "sheet": { "hair": "coils", "outfit": "hoodie", "glasses": true } },
+        { "actor": "tuli", "design": "curls", "skin": "sand", "scale": 0.65, "sheet": { "hair": "bun", "outfit": "overalls", "freckles": true } }
+      ]
+    }
+  },
+  "scenes": [
+    {
+      "type": "statement",
+      "headline": "Just a dot?",
+      "narration": "Dev dodges every drop. Tuli offers him a pinch of pink. He kneels for one little dot and opens his arms for the whole rainbow.",
+      "staging": {
+        "key": "festival",
+        "world": {
+          "focus": "dev",
+          "environment": "market",
+          "crowd": { "count": 9, "mood": "excited" },
+          "actors": [
+            { "actor": "dev", "x": 880, "facing": "right" },
+            { "actor": "rina", "x": 305, "acting": [
+              { "at": 0, "pose": "show", "face": "proud" },
+              { "at": 3.5, "pose": "brace", "face": "shock" },
+              { "at": 11.5, "pose": "show", "face": "proud" },
+              { "at": 13.1, "pose": "flinch", "face": "curious" },
+              { "at": 23.5, "pose": "show", "face": "joy" }
+            ] },
+            { "actor": "om", "x": 1530, "acting": [
+              { "at": 0, "pose": "rest", "face": "proud" },
+              { "at": 13.4, "pose": "brace", "face": "shock" },
+              { "at": 15.5, "pose": "rest", "face": "uneasy" },
+              { "at": 23, "pose": "show", "face": "proud" }
+            ] },
+            { "actor": "tuli", "x": 1780, "facing": "left", "acting": [
+              { "at": 0, "pose": "listen", "face": "curious" },
+              { "at": 17.2, "pose": "show", "face": "tender" },
+              { "at": 22.5, "pose": "show", "face": "joy" }
+            ] }
+          ],
+          "storytime": {
+            "set": "study", "framing": "full", "prop": "none",
+            "keys": [
+              { "at": 0, "pose": "show", "face": "proud", "look": "viewer" },
+              { "at": 2.5, "pose": "brace", "face": "shock", "look": "away" },
+              { "at": 10, "pose": "show", "face": "squint" },
+              { "at": 16, "pose": "rest", "face": "proud" },
+              { "at": 19, "pose": "listen", "face": "tender" },
+              { "at": 23, "pose": "flinch", "face": "curious" },
+              { "at": 25, "pose": "show", "face": "joy" }
+            ]
+          },
+          "routine": {
+            "style": "action", "lead": "dev", "bpm": 120, "seed": 327,
+            "moves": [
+              { "step": "anticipate", "beats": 4, "parts": [{ "actor": "rina", "step": "anticipate" }] },
+              { "step": "dodge", "beats": 6, "parts": [{ "actor": "rina", "step": "throw", "to": 510 }, { "actor": "dev", "to": 1080 }] },
+              { "step": "slide", "beats": 6, "parts": [{ "actor": "om", "step": "throw", "to": 1500 }, { "actor": "dev", "to": 830 }, { "actor": "rina", "step": "side", "to": 315 }] },
+              { "step": "spin", "beats": 4 },
+              { "step": "umbrella", "beats": 10, "parts": [{ "actor": "om", "step": "throw" }, { "actor": "rina", "step": "throw" }] },
+              { "step": "recover", "beats": 4, "parts": [{ "actor": "om", "step": "side", "to": 1750 }, { "actor": "tuli", "step": "approach", "to": 1280 }] },
+              { "step": "rest", "beats": 6, "parts": [{ "actor": "tuli", "step": "offer", "to": 1180 }] },
+              { "step": "kneel", "beats": 8, "parts": [{ "actor": "tuli", "step": "offer", "to": 1090 }] },
+              { "step": "impact", "beats": 4, "parts": [{ "actor": "om", "step": "throw" }, { "actor": "rina", "step": "throw" }, { "actor": "tuli", "step": "cheer", "to": 1200 }] },
+              { "step": "laugh", "beats": 6, "parts": [{ "actor": "rina", "step": "cheer" }, { "actor": "om", "step": "laugh" }, { "actor": "tuli", "step": "laugh" }] },
+              { "step": "finish", "beats": 2, "parts": [{ "actor": "tuli", "step": "finish" }] }
+            ],
+            "camera": [
+              { "at": 0, "shot": "push-in" },
+              { "at": 4, "shot": "two-shot", "actor": "rina" },
+              { "at": 6, "shot": "track", "actor": "dev" },
+              { "at": 10, "shot": "two-shot", "actor": "om", "time": "ramp", "beats": 4 },
+              { "at": 14, "shot": "track" },
+              { "at": 20, "shot": "two-shot", "actor": "om", "time": "slow", "beats": 4 },
+              { "at": 24, "shot": "track", "actor": "dev" },
+              { "at": 27, "shot": "reaction", "actor": "om" },
+              { "at": 30, "shot": "reaction" },
+              { "at": 34, "shot": "two-shot", "actor": "tuli" },
+              { "at": 38, "shot": "reaction", "actor": "tuli" },
+              { "at": 40, "shot": "two-shot", "actor": "tuli" },
+              { "at": 43, "shot": "hands", "actor": "tuli" },
+              { "at": 48, "shot": "wide", "time": "pause", "beats": 1, "shake": 0.4 },
+              { "at": 49, "shot": "two-shot", "actor": "tuli" },
+              { "at": 52, "shot": "reaction", "actor": "dev" },
+              { "at": 56, "shot": "two-shot", "actor": "tuli" }
+            ],
+            "effects": [
+              { "at": 7, "kind": "balloon", "from": "rina", "target": "dev", "hit": "miss", "color": "#fa3287", "flight": 2 },
+              { "at": 13, "kind": "jet", "from": "om", "target": "dev", "hit": "miss", "color": "#41cdf2", "layer": "back", "flight": 2 },
+              { "at": 18, "kind": "trail", "from": "dev", "color": "#ffc720" },
+              { "at": 23, "kind": "jet", "from": "om", "target": "dev", "hit": "umbrella", "color": "#50c7fe" },
+              { "at": 26, "kind": "balloon", "from": "rina", "target": "dev", "hit": "umbrella", "color": "#ff5875", "flight": 2 },
+              { "at": 28, "kind": "splash", "flight": 2, "from": "dev", "target": "om", "hit": "shirt", "color": "#ff5875", "stain": true },
+              { "at": 45, "kind": "powder", "from": "tuli", "target": "dev", "hit": "shirt", "flight": 0.5, "color": "#f55397", "stain": true },
+              { "at": 48, "kind": "jet", "from": "rina", "target": "dev", "color": "#11c4de", "stain": true },
+              { "at": 49, "kind": "balloon", "from": "om", "target": "dev", "color": "#ff8624", "stain": true },
+              { "at": 50, "kind": "powder", "from": "tuli", "target": "dev", "color": "#be46e3", "stain": true },
+              { "at": 51, "kind": "splash", "from": "dev", "target": "rina", "color": "#18dfa9", "layer": "back", "stain": true }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}

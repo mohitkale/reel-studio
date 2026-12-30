@@ -124,6 +124,7 @@ export async function restoreProductionRevision(
       outputType: "video",
       creationSource: { kind: "text" },
       savedOverrides: {
+        motionFlow: snapshot.script.brandTokens.motionFlow,
         ...(orientation && lookSeed
           ? {
               look: {

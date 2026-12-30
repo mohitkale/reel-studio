@@ -107,21 +107,21 @@ export function score(DURATION) {
   // hard silence windows (applied to both buses after reverb): A.mute(t0, t1) for dramatic stops
   const MUTES = []; A.mute = (t0, t1, fade = 0.03) => MUTES.push([t0, t1, fade]);
   // reverb + soft clip + normalise; music bus gets a fade-out tail
-  A.finish = (dir, fadeFrom = DUR - 1.5) => {
-    const out = (bus, file, fade) => {
+  A.finish = (dir, fadeFrom = DUR - 1.5, trim = {}) => {
+    const out = (bus, file, fade, gain = 1) => {
       const { L, R, SEND } = bus;
       const combs = [1557, 1617, 1491, 1422].map((d) => ({ d, buf: new Float32Array(d), i: 0, fb: 0.78 })), aps = [225, 556].map((d) => ({ d, buf: new Float32Array(d), i: 0 }));
       for (let n = 0; n < N; n++) { let x = SEND[n], acc = 0; for (const c of combs) { const y = c.buf[c.i]; c.buf[c.i] = x + y * c.fb; c.i = (c.i + 1) % c.d; acc += y; } acc *= 0.25; for (const a of aps) { const b = a.buf[a.i]; const y = -acc + b; a.buf[a.i] = acc + b * 0.5; a.i = (a.i + 1) % a.d; acc = y; } L[n] += acc * 0.6; R[n] += acc * 0.55; }
       for (const [m0, m1, f] of MUTES) for (let n = Math.max(0, S(m0 - f)); n < Math.min(N, S(m1)); n++) { const k = n < S(m0) ? (S(m0) - n) / S(f) : 0; L[n] *= k; R[n] *= k; }
       let peak = 0;
       for (let n = 0; n < N; n++) { const tail = fade && n > S(fade) ? Math.max(0, 1 - (n - S(fade)) / S(DUR - fade)) : 1; L[n] = Math.tanh(L[n] * 1.2) * tail; R[n] = Math.tanh(R[n] * 1.2) * tail; peak = Math.max(peak, Math.abs(L[n]), Math.abs(R[n])); }
-      const norm = 0.89 / Math.max(1e-6, peak), buf = Buffer.alloc(44 + N * 4);
+      const norm = 0.89 * gain / Math.max(1e-6, peak), buf = Buffer.alloc(44 + N * 4);
       buf.write("RIFF", 0); buf.writeUInt32LE(36 + N * 4, 4); buf.write("WAVE", 8); buf.write("fmt ", 12); buf.writeUInt32LE(16, 16); buf.writeUInt16LE(1, 20); buf.writeUInt16LE(2, 22);
       buf.writeUInt32LE(SR, 24); buf.writeUInt32LE(SR * 4, 28); buf.writeUInt16LE(4, 32); buf.writeUInt16LE(16, 34); buf.write("data", 36); buf.writeUInt32LE(N * 4, 40);
       for (let n = 0; n < N; n++) { buf.writeInt16LE(Math.round(Math.max(-1, Math.min(1, L[n] * norm)) * 32767), 44 + n * 4); buf.writeInt16LE(Math.round(Math.max(-1, Math.min(1, R[n] * norm)) * 32767), 46 + n * 4); }
       writeFileSync(`${dir}/${file}`, buf); console.log("wrote", `${dir}/${file}`, DUR + "s", "peak", peak.toFixed(2));
     };
-    out(MUS, "music.wav", fadeFrom); out(FX, "sfx.wav", 0);
+    out(MUS, "music.wav", fadeFrom, trim.music); out(FX, "sfx.wav", 0, trim.sfx);
   };
   return A;
 }

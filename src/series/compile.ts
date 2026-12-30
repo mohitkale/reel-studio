@@ -1,5 +1,8 @@
 import { cafeCamera, cafeTiming } from "./cafe";
-import { worldCamera, worldTiming } from "./world";
+import { directSeries, type SeriesShotSource } from "./visual-director";
+import { flowCut } from "@/video/motion-flow";
+import { routineGrid } from "@/video/routine";
+import { checkActors, worldCamera, worldTiming } from "./world";
 import { createSkitEdit } from "./skit-edit";
 import { mixes } from "./audio-direction";
 import { looks } from "./stick-looks";
@@ -205,6 +208,15 @@ export function compileSeries(input: unknown): CompiledSeries {
     if (pack.opening || pack.promo || pack.directShots || pack.autoStories || pack.acting || pack.continuity)
       fail("/pack/world", "Direct full-body shots through staging.world.");
   }
+  const routines = board.scenes.flatMap(s=>s.staging?.world?.routine ?? []);
+  if (pack.world && routines.length) {
+    const errors = checkActors(pack.world, pack.cast!.map(c=>c.id), board.scenes.map(s=>s.staging?.world ?? {}), board.scenes.map(s=>s.staging?.speaker));
+    if (errors.length) throw new SeriesCompileError(errors.map(({path,message})=>({
+      path:"/"+(path[0]==="world"?["pack",...path]:[...path.slice(0,2),"staging",...path.slice(2)]).join("/"),message,
+    })));
+  }
+  if (pack.world?.soundtrack && (!routines.length || board.voice?.enabled !== false))
+    fail("/pack/world/soundtrack", "Use a routine with voice.enabled false for a local beat grid.");
   if (pack.cafe) {
     if (pack.id !== "stickman-skit" || !pack.cast || pack.cast.length < 2 || pack.cast.length > 3)
       fail("/pack/cafe", "Use stickman-skit with two baristas and an optional guest.");
@@ -318,7 +330,7 @@ export function compileSeries(input: unknown): CompiledSeries {
   } else if (pack.essayCut || board.scenes.some((s) => s.staging?.essayBeat))
     fail("/pack/id", "Choose the question-led essay format.");
   const silent =
-    Boolean(definition.performance) &&
+    (Boolean(definition.performance) || !!pack.world) &&
     (board.voice?.enabled === false ||
       (definition.performance === "silent" && board.voice?.enabled !== true));
   if (board.voice?.enabled === false && !silent)
@@ -440,6 +452,12 @@ export function compileSeries(input: unknown): CompiledSeries {
   const keys = new Set<string>();
   let previousShot: ReturnType<typeof planBeat> | undefined;
   const reactions: NonNullable<CompiledSeries["reactions"]> = [];
+  const quiet = board.reduceMotion || pack.motion === "reduced" ||
+    pack.world?.reduced || pack.cafe?.reduced || (child && pack.motion !== "full");
+  const auto = !quiet && !pack.promo && board.motionFlow === "auto";
+  const sources = new Map<string, SeriesShotSource>();
+  const flow = quiet || pack.promo || board.motionFlow === "auto" ? undefined : board.motionFlow;
+  const automatic = new Set<string>();
   const allScenes = board.scenes.map((scene, i) => {
     const at = "/scenes/" + i,
       staging = scene.staging;
@@ -466,13 +484,16 @@ export function compileSeries(input: unknown): CompiledSeries {
     const lines: Array<{ text: string; who?: string; say?: string }> = [
       {
         text: scene.narration,
-        who: staging?.speaker ?? (child || host ? cast?.[0]?.id : undefined),
+        who: staging?.speaker ?? staging?.world?.routine?.lead ??
+          ((silent && pack.world) || child || host ? cast?.[0]?.id : undefined),
       },
       ...(staging?.additionalLines ?? []).map((l) => ({
         who: l.speaker,
         text: l.text,
       })),
     ];
+    if ((staging?.world?.routine?.dialogueBeats?.length ?? 0) > lines.length)
+      fail(at + "/staging/world/routine/dialogueBeats", "Use at most one beat per spoken line, starting with narration.");
     let lesson: LessonBoard | undefined;
     let holdLine = 0;
     if (
@@ -1122,6 +1143,14 @@ export function compileSeries(input: unknown): CompiledSeries {
       compose.transition = direction.transition;
     }
     if (!direction) previousShot = undefined;
+    if (quiet) delete compose.motionFlow;
+    const protect = !!(staging?.locked || staging?.compose || staging?.reaction ||
+      staging?.direction || direction || stickCamera || stick?.cut || editBeat || (i === 0 && pack.opening));
+    if (auto) sources.set(id, { type: scene.type, headline: scene.headline, protect });
+    if (flow && !protect) {
+      automatic.add(id);
+      compose.motionFlow = flow;
+    }
     const cut = {
       id,
       slug,
@@ -1198,6 +1227,31 @@ export function compileSeries(input: unknown): CompiledSeries {
     ? allScenes.filter((_, i) => !essay.omitted.has(i))
     : allScenes;
   if (essay) defaults.push(...essay.omitted.values());
+  // Work on the final order. A locked or hand-directed scene owns both edges.
+  if (flow && !pack.world && !pack.cafe) {
+    let previous = 0;
+    for (const [i, scene] of scenes.entries()) {
+      const spec = scene.compose;
+      if (!spec || !automatic.has(scene.id) || spec.transition) {
+        previous = 0;
+        continue;
+      }
+      const words = scene.lines.reduce((n, l) => n + l.text.trim().split(/\s+/).length, 0);
+      const duration = scene.hold ?? Math.max(1, words / 3);
+      if (i === 0) spec.fadeIn ??= 0;
+      if (previous) {
+        const cut = flowCut(flow, i, previous, duration);
+        spec.transition = cut.kind === "cut"
+          ? "cut"
+          : {
+              type: cut.kind === "zoom" ? "zoom-through" : cut.kind === "wipe" ? "wipe" : "match",
+              dur: cut.seconds,
+              continuous: true,
+            };
+      }
+      previous = duration;
+    }
+  }
   const episode = validated(episodeSchema, {
     version: 1,
     kind: "series-episode",
@@ -1272,7 +1326,8 @@ export function compileSeries(input: unknown): CompiledSeries {
     ),
     language: board.language,
     score: {
-      musicVolume: board.music === "none" ? 0 : mixes.Balanced.musicVolume,
+      ...(routines.length ? { bpm:routineGrid(routines[0]!).bpm, soundtrack:pack.world?.soundtrack } : {}),
+      musicVolume: board.music === "none" ? 0 : pack.world?.soundtrack ? .75 : mixes.Balanced.musicVolume,
       sfxVolume: board.sfx === "off" ? 0 : 0.62,
     },
   });
@@ -1289,6 +1344,28 @@ export function compileSeries(input: unknown): CompiledSeries {
     episode.scenes[0] = validated(sceneSchema, episode.scenes[0], "/scenes/0");
   }
   if (pack.promo) stagePromo(episode, pack.promo, fail);
+  if (auto) {
+    const shots = directSeries(episode, sources);
+    episode.scenes.forEach((scene, i) => {
+      const shot = shots[i]!;
+      if (shot.keep) return;
+      scene.director = shot;
+      // Preserve action close-ups, explicit lenses and all choreography.
+      const source = board.scenes[Number(scene.id.slice(1)) - 1]?.staging;
+      const world = scene.world;
+      if (world && (!source?.world?.camera || source.world.camera === "auto") &&
+          !world.routine && !world.storytime && !world.physics && !world.handling &&
+          !world.actors?.some(a => a.to !== undefined) && scene.lines.length) {
+        shot.angle = shot.beat === "opening" || shot.beat === "close" ? "wide" : "speaker";
+      }
+      const cafe = scene.cafe;
+      if (cafe && (!source?.cafe?.camera || source.cafe.camera === "auto") &&
+          !cafe.card && !cafe.actions?.length && cafe.count === undefined && cafe.camera !== "guest") {
+        shot.angle = shot.beat === "opening" || shot.beat === "close" ? "wide" :
+          cast?.[1]?.id === scene.lines[0]?.who ? "right" : "left";
+      }
+    });
+  }
   for (const [i, scene] of episode.scenes.entries()) {
     if (!scene.direction) continue;
     try {

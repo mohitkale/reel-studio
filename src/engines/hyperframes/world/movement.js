@@ -125,7 +125,7 @@ function gripGoal(h,a,time,receiver,sharedY){
   return pose;
 }
 
-if(typeof module!=="undefined") module.exports={travelPose,gripGoal,socket,storyMotion};
+if(typeof module!=="undefined") module.exports={travelPose,gripGoal,socket,storyMotion,chainJoint,reachHand};
 function footPose(pose,s) {
   const {stride,jump,duck,kick,h,contact}=pose;
   const f=stride?.feet[s===1?1:0];

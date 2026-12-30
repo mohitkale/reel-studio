@@ -31,6 +31,8 @@ import {
   seriesRootScript,
 } from "./project";
 import type { SeriesEpisode, SeriesScene, SeriesTimeline } from "./schema";
+import { directorSound } from "./visual-director";
+import { routineLineStarts } from "@/video/routine";
 import { scenePauses } from "./skit-pause";
 
 type SceneTiming = SeriesTimeline["scenes"][number];
@@ -59,12 +61,14 @@ export function draftSceneTiming(scene: SeriesScene): SceneTiming {
     typeof scene.data.turnGap === "number" ? scene.data.turnGap : 0.3;
   // a freeze that pauses the voice adds its silence after its line (M7.2)
   const pauses = scenePauses(scene);
+  const starts = routineLineStarts(scene.world?.routine);
   const lines = scene.lines.map((line, n) => {
     if (n > 0)
       t +=
         (line.who !== scene.lines[n - 1]!.who
           ? turn + (scene.opening ? 0 : gap * 0.5)
           : gap) + (pauses.get(n - 1) ?? 0);
+    t = Math.max(t, starts[n] ?? 0);
     const words = (line.say ?? line.text)
       .split(scene.cafe || scene.world ? /[\s-]+/ : /\s+/)
       .filter(Boolean).length;
@@ -148,6 +152,7 @@ export function sceneAudioKey(
   const heard = {
     ...(episode.world ? {
       world: episode.world,
+      ...(scene.world?.routine ? { routineAudio: 2 } : {}),
       physicsVersion: 5, // Score actual grip contacts, drops and active recoveries.
       shots: episode.scenes.map(s => [s.id, s.world, s.lead, s.tail, s.hold, s.lines]),
     } : {}),
@@ -178,7 +183,9 @@ export function sceneAudioKey(
     gap: scene.data.gap,
     turnGap: scene.data.turnGap,
     mood: scene.mood,
-    sfx: scene.sfx,
+    sfx: directorSound(scene),
+    ...(scene.director?.musicBed ? { musicBed: true } : {}),
+    ...(scene.director?.sound && !scene.sfx.length ? { directorMix: 1 } : {}),
     voice: episode.voice,
     cast: (episode.cast ?? [])
       .filter((c) => speakers.has(c.id))
@@ -367,16 +374,18 @@ ${seriesRootScript(cfg)}
         fit();
         window.addEventListener("resize", fit);
         var DUR = ${timing.dur};
+        var lastSeek = 0;
         window.PREVIEW = {
           dur: DUR,
           seek: function (t) {
             t = Math.max(0, Math.min(DUR - 0.001, t));
+            lastSeek = t;
             for (var k in window.__timelines) window.__timelines[k].seek(t, false);
           },
         };
         window.PREVIEW.seek(0);
         // a font that arrives late re-measures text: draw the frame again
-        if (document.fonts) document.fonts.ready.then(function () { window.PREVIEW.seek(0); });
+        if (document.fonts) document.fonts.ready.then(function () { window.PREVIEW.seek(lastSeek); });
         parent.postMessage({ type: "series-preview-ready", scene: ${JSON.stringify(scene.id)} }, "*");
       })();
     </script>

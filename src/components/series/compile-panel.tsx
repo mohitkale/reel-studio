@@ -1,12 +1,16 @@
 "use client";
 
 import * as React from "react";
+import { z } from "zod";
+import { DirectorList } from "@/components/director-list";
+import { MotionFlowControl } from "@/components/motion-flow";
+import { motionFlowSchema } from "@/video/motion-flow";
 import { Variations } from "./variations";
 import { Remix } from "./remix";
 import { CharacterImport } from "./character-import";
 import { ArtBrowser } from "./art-browser";
 import { DirectionPanel } from "./direction-panel";
-import { stickExamples } from "@/series/stick-examples";
+import { isRoutineExample, stickExamples } from "@/series/stick-examples";
 import { StickEditor } from "./stick-editor";
 import { PhysicsEditor } from "./physics-editor";
 import { WorldEditor } from "./world-editor";
@@ -27,6 +31,19 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import type { runSeriesCompile } from "@/library/series-compile";
 type Report = Awaited<ReturnType<typeof runSeriesCompile>>;
+
+// Parse only the fields this control owns. Keep unfinished authoring JSON intact.
+const stageMotion = z.looseObject({ reduced: z.boolean().optional() });
+const flowSource = z.looseObject({
+  version: z.literal(1),
+  motionFlow: motionFlowSchema.optional(),
+  reduceMotion: z.boolean().optional(),
+  pack: z.looseObject({
+    id: z.string(),
+    world: stageMotion.optional(),
+    cafe: stageMotion.optional(),
+  }),
+});
 
 export function CompilePanel({
   id,
@@ -147,6 +164,13 @@ export function CompilePanel({
       setBusy(false);
     }
   }
+  const board = React.useMemo(() => {
+    try {
+      return flowSource.safeParse(JSON.parse(input)).data;
+    } catch {
+      return undefined;
+    }
+  }, [input]);
   const sceneKeys = React.useMemo(() => {
     if (
       !id ||
@@ -178,7 +202,8 @@ export function CompilePanel({
           <optgroup label="Stickman and illustrated stories">
             {stickExamples.map((t) => (
               <option key={t.id} value={t.id}>
-                {t.id==="extra-foam" || t.id==="special-delivery" || t.id==="they-need-the-box" ? "Storytime" :
+                {isRoutineExample(t.id) ? "Dance & action" :
+                  t.id==="extra-foam" || t.id==="special-delivery" || t.id==="they-need-the-box" ? "Storytime" :
                   "world" in t.board.pack ? "Illustrated world" : "cafe" in t.board.pack ? "Illustrated café" : "Stickman · " + t.board.pack.stickLook} · {t.board.title}
               </option>
             ))}
@@ -195,11 +220,29 @@ export function CompilePanel({
           ))}
         </NativeSelect>
       )}
+      {board && !board.pack.sitePromo && !board.pack.promo && board.pack.id !== "cinematic-edits" && (
+        <div className="flex flex-wrap items-center gap-2">
+          <MotionFlowControl
+            wholeVideo
+            value={board.motionFlow}
+            disabled={busy}
+            reason={board.reduceMotion || board.pack.motion === "reduced" || board.pack.world?.reduced ||
+              board.pack.cafe?.reduced ? "Reduced motion" : undefined}
+            onChange={(motionFlow) => editStoryboard(JSON.stringify({ ...board, motionFlow }, null, 2))}
+          />
+          <span className="text-muted-foreground text-xs">
+            {board.motionFlow === "auto" ? "Plan framing, camera moves, cuts and sound around the story." :
+              board.motionFlow === "smooth" ? "Ease into changes and hold the subject in frame." :
+              board.motionFlow === "punchy" ? "Use brisk cuts and short accents." :
+                "Use the pack’s original timing."} Locked scenes keep their direction.
+          </span>
+        </div>
+      )}
       <SitePromoEditor input={input} busy={busy} saved={!!id} onEdit={editStoryboard} />
       <MarketingEditor input={input} busy={busy} saved={!!id} onEdit={editStoryboard} />
       <StickEditor input={input} busy={busy} onEdit={editStoryboard} />
       <CafeEditor input={input} busy={busy} onEdit={editStoryboard} />
-      <WorldEditor input={input} busy={busy} onEdit={editStoryboard} />
+      <WorldEditor episodeId={id} input={input} busy={busy} onEdit={editStoryboard} />
       <PhysicsEditor input={input} busy={busy} onEdit={editStoryboard} />
       <PromoControls
         id={id}
@@ -296,6 +339,20 @@ export function CompilePanel({
               </li>
             ))}
           </ul>
+          {report.director && <DirectorList rows={report.director} />}
+          {board?.motionFlow && !report.director && !report.motionFlow?.length && (
+            <p className="text-muted-foreground text-sm">
+              No automatic movement applied. Check reduced motion, locked scenes and custom shot direction.
+            </p>
+          )}
+          {report.motionFlow && (
+            <details className="my-2 text-sm">
+              <summary className="cursor-pointer">Motion flow · {report.motionFlow.length} scenes</summary>
+              {report.motionFlow.map((row) => (
+                <p key={row.scene}>{row.scene} · {row.flow} · {row.move}</p>
+              ))}
+            </details>
+          )}
           {report.promo && (
             <details>
               <summary>Demo timing, required fields and reactions</summary>
@@ -320,6 +377,14 @@ export function CompilePanel({
               </pre>
             </details>
           )}
+          {report.routines?.map(r=>(
+            <details key={r.scene} className="rounded-md border p-3">
+              <summary>{r.scene} · {r.beats} beats at {r.bpm} BPM · {r.seconds.toFixed(2)} s</summary>
+              <ol className="grid max-h-60 gap-1 overflow-auto text-sm tabular-nums">
+                {r.moves.map(m=><li key={m.at}>{m.seconds.toFixed(2)} s · {m.step} · {m.beats} beats · {m.hold}</li>)}
+              </ol>
+            </details>
+          ))}
           {report.cafeShots && (
             <details>
               <summary>{report.illustratedStage === "world" ? "Illustrated world" : "Illustrated café"} · {report.cafeShots.length} planned shots</summary>

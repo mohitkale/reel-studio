@@ -12,6 +12,16 @@ opening comparisons and a blank next episode with saved speaker settings.
 The Series preview includes timing, line audition, caption placement, media
 replacement, framing, cut suggestions and access to MP4 export and download.
 
+The video and Series editors offer [Motion flow](SERIES.md#motion-flow-and-cut-review),
+frame stepping, preview speed and replay around a cut. **Auto director**
+plans framing, camera movement, transitions and sound for the whole video.
+The editors expose a shot list, repetition warnings and scene navigation.
+Series also supports restoring individual scenes and refreshing expanded
+creator reels. Auto director can illustrate simple title cards and supply
+a quiet backing track for recipe episodes without an authored score.
+Storyboard v1, script settings and the existing MCP authoring tools carry
+the motion setting. Both video and Series dry runs can return the shot list.
+
 New episode and the outline planning API accept a target in seconds.
 
 Script sequels link the original to the show and inherit timing and export preferences.
@@ -102,6 +112,8 @@ SER01 includes [pose tracks, local choreography, conversation editing, art direc
 SER01 also includes [local physics and reactions](SERIES.md#physics-and-reactions) in Stickman and object motion in Recipe Explainer.
 
 SER01 supports [illustrated worlds](SERIES.md#illustrated-worlds) with front, profile and rear views, physical grips and releases, automatic finger poses, handoff close-ups, linked props, walking and running collisions, crowd avoidance, stumbles and active ragdoll recovery in the Series form, CLI and MCP tools.
+
+SER01 also supports [dance and cinematic action](SERIES.md#dance-and-cinematic-action) in illustrated worlds and full-body Storytime. The Series editor, Storyboard v1 and MCP share presets, partner holds, per-actor steps, beat markers, camera cuts and seeded effects. Routine cameras support full-height phone framing and a split overview. Umbrella deflections and clothing marks can follow the action across cuts. One More Turn and The Last White Kurta have silent and voiced versions. The voiced starters include local cast dialogue, beat-based music and sound effects. Episode media import accepts a local score for a silent routine. The Series dry run reports move, cut, contact and estimated dialogue timing.
 
 SER01 includes [Storytime cartoons](SERIES.md#storytime-cartoons) with reusable character sheets, multi-character full-body animation, timed expressions, one-handed and two-handed grips with finger pressure, Matter.js contact and handoffs, adjustable mass, bounce and release timing for mugs and boxes, up to six independently directed animals with articulated bodies per full shot, illustrated keyframes and three starters in the Series form, CLI and MCP. Storytime supports recorded cuts, timed mouth shapes, presentation gestures, camera moves, phone framing, watermarks and end cards.
 

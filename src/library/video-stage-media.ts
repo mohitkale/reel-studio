@@ -121,10 +121,16 @@ export async function resolveVideoStageMedia(
   if (result.take)
     result.take.audioUrl = (await resolve(result.take.audioUrl))!;
   result.sfxAssets = {};
-  if (result.script.sfxEnabled)
-    for (const cue of parseSfxState(result.script.sfxJson).cues) {
-      const clip = getSfxClip(cue.sfxId);
+  if (result.script.sfxEnabled) {
+    const state = parseSfxState(result.script.sfxJson);
+    const ids = new Set(state.cues.map(cue => cue.sfxId));
+    const tokens = result.script.brandTokens;
+    if (state.enabled && tokens.motionFlow === "auto" && !tokens.reduceMotion)
+      for (const id of ["soft-hit", "swipe", "pop"] as const) ids.add(id);
+    for (const id of ids) {
+      const clip = getSfxClip(id);
       if (clip) result.sfxAssets[clip.url] = (await resolve(clip.url))!;
     }
+  }
   return { snapshot: result, assets };
 }

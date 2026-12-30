@@ -126,6 +126,8 @@ export interface TemplateProps {
 export type ReelProps = {
   /** Explicit opt-in; absent preserves saved M1/M2 composition behavior. */
   sequenceDirection?: SequenceConfig;
+  /** Whole-sequence shot for an isolated editor preview. */
+  previewShot?: import("./visual-director").DirectorShot;
   /** Current full-story copy for an isolated scene preview; never frozen quotations. */
   storySource?: string;
   /** Versioned engine-neutral graph prototype; absent preserves legacy visuals. */

@@ -1,3 +1,4 @@
+import { directorSound } from "./visual-director";
 import { episodeSchema } from "./schema";
 
 export function openingChoices(script: string, alternative: string, speed: number) {
@@ -21,9 +22,9 @@ export function reelAdvice(raw: unknown) {
   if (!ep) return [];
   const { scenes, score } = ep;
   const notes: string[] = [];
-  const music = score.musicVolume > 0 && (score.soundtrack || score.moments.some((m) => m.type !== "mute" && m.gain > 0) ||
+  const music = score.musicVolume > 0 && (score.soundtrack || scenes.some((s) => s.world?.routine || s.director?.musicBed) || score.moments.some((m) => m.type !== "mute" && m.gain > 0) ||
     scenes.some(({ mood }) => mood && (mood.pad > 0 || mood.level > 0)));
-  const effects = score.sfxVolume > 0 && scenes.some((s) => s.sfx.length);
+  const effects = score.sfxVolume > 0 && scenes.some((s) => directorSound(s).length);
   if (!music && !effects && !ep.brand?.intro && !ep.brand?.outro)
     notes.push("No backing music or effects. Keep it quiet or raise Music groove and the music volume.");
   const repeated = new Set<string>();
@@ -38,7 +39,7 @@ export function reelAdvice(raw: unknown) {
         notes.push(where + " still has a placeholder. Give it a headline.");
       if (card.title.trim().toLowerCase() === line)
         notes.push(where + " repeats the entire narration as a headline. Try showing the result.");
-      if (!card.illustration && parts.length === 1) cards++;
+      if (!card.illustration && !scene.director?.illustration && parts.length === 1) cards++;
     }
     if (line && repeated.has(line)) notes.push(where + " repeats an earlier line. Check the cut.");
     repeated.add(line);

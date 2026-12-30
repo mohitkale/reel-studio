@@ -23,6 +23,7 @@ import {
 import type { SpeechWord } from "@/lib/speech-words";
 import { parseWav, pcmToWav } from "@/lib/wav";
 import type { SeriesEpisode, SeriesScene, SeriesTimeline } from "./schema";
+import { routineLineStarts } from "@/video/routine";
 import { scenePauses } from "./skit-pause";
 import { breathSeconds, narrationPhrases } from "./narration";
 import { envelopeMouth, visemeTrack } from "./visemes";
@@ -350,12 +351,14 @@ export async function voiceEpisode(
     // (one flowing take, or a take per line); a change of speaker is a short turn gap.
     // A freeze that pauses the voice (a label's `pause`) ends a run and adds its silence.
     const pauses = scenePauses(scene);
+    const starts = routineLineStarts(scene.world?.routine);
     const runs: Array<Array<[number, SeriesScene["lines"][number]]>> = [];
     scene.lines.forEach((line, n) => {
       const last = runs[runs.length - 1];
       if (
         last &&
         voiceKey(last[0]![1]) === voiceKey(line) &&
+        starts[n] === undefined &&
         !pauses.has(n - 1)
       )
         last.push([n, line]);
@@ -370,6 +373,8 @@ export async function voiceEpisode(
         cur += pauses.get(n0) ?? 0;
         if (voiceKey(last) !== voiceKey(run[0]![1])) cur += turnGap;
       }
+      const cue = starts[run[0]![0]];
+      if (cue !== undefined) cur = Math.max(cur, s0 + cue);
       const selection = lineVoice(episode, run[0]![1].who);
       const cloud = isCloudVoice(selection);
       const speak = cloud ? tts : synthFor(run[0]![1]);

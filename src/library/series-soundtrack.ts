@@ -160,9 +160,10 @@ export function seriesTrackMix(
 ) {
   const loop = resolveSeriesTrack(episode, root);
   if (!loop) return;
-  let offset = (Math.round(start * rate) * frameBytes) % loop.length;
+  const intro = episode.scenes[0]?.world?.routine?.offset ?? 0;
+  let offset = (Math.round(Math.max(0,start-intro) * rate) * frameBytes) % loop.length;
   const pcm = Buffer.alloc(Math.round(seconds * rate) * frameBytes);
-  for (let i = 0; i < pcm.length;) {
+  for (let i = Math.round(Math.max(0,intro-start)*rate)*frameBytes; i < pcm.length;) {
     i += loop.copy(pcm, i, offset);
     offset = 0;
   }

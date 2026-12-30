@@ -1,4 +1,7 @@
 "use client";
+import { directReel } from "@/video/visual-director";
+import { DirectorList } from "@/components/director-list";
+import { MotionFlowControl } from "@/components/motion-flow";
 import { usePresenterTrack } from "@/hooks/presenter";
 import { ProductProofPanel } from "./product-proof-panel";
 import { EditorialReviewPanel } from "./editorial-review-panel";
@@ -72,6 +75,7 @@ import { estimateTimeline } from "@/lib/preview-timeline";
 import { resolveReelTimeline } from "@/lib/reel-timeline";
 import { resolveSpokenText } from "@/lib/spoken-text";
 import { resolveReelSfxCues } from "@/lib/sfx-cues";
+import { getSfxClip } from "@/lib/sfx-library";
 import { resolveSpokenWordWindows } from "@/lib/spoken-word-windows";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -171,6 +175,7 @@ export function EditorClient({
     null,
   );
   const playerRef = React.useRef<EnginePlayerHandle>(null);
+  const pendingShot = React.useRef<number | undefined>(undefined);
   const pendingAnimatic = React.useRef(false);
   const previewCardRef = React.useRef<HTMLDivElement>(null);
 
@@ -271,14 +276,14 @@ export function EditorClient({
   // never invalidate it). Auto-pick the most recent *usable* take; a take whose
   // script changed falls back to estimated, silent timing instead of producing a
   // broken, desynced timeline.
-  const sceneTexts = scenes.map((s) => ({
+  const sceneTexts = React.useMemo(() => scenes.map((s) => ({
     id: s.id,
     text: resolveSpokenText(s),
-  }));
-  const allTakes = script?.takes ?? [];
-  const usableTakes = allTakes.filter(
+  })), [scenes]);
+  const allTakes = React.useMemo(() => script?.takes ?? [], [script?.takes]);
+  const usableTakes = React.useMemo(() => allTakes.filter(
     (t) => resolveReelTimeline(sceneTexts, t, t.fps).takeUsable,
-  );
+  ), [allTakes, sceneTexts]);
   const effectiveTakeId = takeCleared
     ? null
     : selectedTakeId && usableTakes.some((t) => t.id === selectedTakeId)
@@ -287,9 +292,13 @@ export function EditorClient({
 
   const selectedTake = allTakes.find((t) => t.id === effectiveTakeId) ?? null;
   const fps = selectedTake?.fps ?? script?.fps ?? 30;
-  const resolved = resolveReelTimeline(sceneTexts, selectedTake, fps);
+  const resolved = React.useMemo(() => resolveReelTimeline(sceneTexts, selectedTake, fps),
+    [sceneTexts, selectedTake, fps]);
   const takeUsable = resolved.takeUsable;
   const timeline = resolved.timeline;
+  const autoDirector = script?.brandTokens.motionFlow === "auto" && !script.brandTokens.reduceMotion;
+  const director = React.useMemo(() => autoDirector ? directReel(reelScenes, timeline, fps) : undefined,
+    [autoDirector, reelScenes, timeline, fps]);
   const totalFrames = resolved.totalFrames;
   const audioUrl =
     takeUsable && selectedTake ? selectedTake.audioUrl : undefined;
@@ -297,6 +306,7 @@ export function EditorClient({
   const sfxCues = React.useMemo(
     () =>
       resolveReelSfxCues({
+        autoDirector,
         sfxEnabled: script?.sfxEnabled ?? true,
         sfxJson: script?.sfxJson ?? null,
         scenes: script?.scenes,
@@ -315,6 +325,7 @@ export function EditorClient({
       }),
     [
       script?.sfxEnabled,
+      autoDirector,
       script?.sfxJson,
       script?.scenes,
       script?.videoEngine,
@@ -326,6 +337,23 @@ export function EditorClient({
       fps,
     ],
   );
+
+  // Show only accents that made it through cue priority and spacing checks.
+  const directorRows = React.useMemo(() => {
+    if (!director) return undefined;
+    const labels = new Map(reelScenes.map(s => [s.id, s.text]));
+    const audible = new Set(sfxCues.filter(c => c.volume > 0).map(c => c.startFrame + "|" + c.url));
+    return director.map((shot, i) => {
+      const { sceneId: id, startFrame } = timeline[i]!;
+      const label = labels.get(id) || id;
+      const clip = shot.sound && getSfxClip(shot.sound);
+      if (clip) {
+        const frame = startFrame + Math.round(shot.land * fps) - Math.round(clip.peakOffsetSeconds * fps);
+        if (!audible.has(frame + "|" + clip.url)) return { id, label, shot: { ...shot, sound: undefined } };
+      }
+      return { id, label, shot };
+    });
+  }, [director, reelScenes, timeline, sfxCues, fps]);
 
   function selectTake(id: string) {
     setSelectedTakeId(id);
@@ -500,6 +528,7 @@ export function EditorClient({
       <EditorialReviewPanel script={script} onSelect={selectScene} />
       <ProductProofPanel script={script} />
       <FilmContactSheet
+        director={director}
         script={script}
         scenes={reelScenes}
         timeline={timeline}
@@ -625,6 +654,19 @@ export function EditorClient({
           sourceKey={JSON.stringify([script, effectiveTakeId])}
           onSelectScene={selectScene}
         />
+        {directorRows && (
+          <DirectorList
+            rows={directorRows}
+            onSelect={(id) => {
+              if (previewMode !== "reel") {
+                pendingShot.current = (timeline.find(b => b.sceneId === id)?.startFrame ?? 0) + coverFr;
+                setPreviewMode("reel");
+              }
+              playerRef.current?.pause();
+              selectScene(id);
+            }}
+          />
+        )}
         <details className="w-full rounded-lg border p-3">
           <summary className="cursor-pointer text-sm font-medium">
             Customize video
@@ -699,6 +741,13 @@ export function EditorClient({
                 />
               </div>
             </HintTooltip>
+            <MotionFlowControl
+              wholeVideo
+              value={script.brandTokens.motionFlow}
+              disabled={setVisualStyle.isPending}
+              reason={script.lookLocked ? "Look locked" : script.brandTokens.reduceMotion ? "Reduced motion" : undefined}
+              onChange={(motionFlow) => setVisualStyle.mutate({ motionFlow: motionFlow ?? null })}
+            />
             <FactoryDialog
               scriptId={script.id}
               voiceTakeId={effectiveTakeId ?? undefined}
@@ -1074,6 +1123,7 @@ export function EditorClient({
                       }}
                       videoEngine={videoEngine}
                       scenes={[selectedReelScene]}
+                      previewShot={sceneBeat && director?.[timeline.indexOf(sceneBeat)]}
                       storySource={semanticStorySource(scenes)}
                       timeline={[
                         {
@@ -1126,6 +1176,10 @@ export function EditorClient({
                   <EnginePlayer
                     ref={playerRef}
                     onReady={() => {
+                      if (pendingShot.current !== undefined) {
+                        playerRef.current?.seekTo(pendingShot.current);
+                        pendingShot.current = undefined;
+                      }
                       if (!pendingAnimatic.current) return;
                       pendingAnimatic.current = false;
                       playerRef.current?.seekTo(0);
