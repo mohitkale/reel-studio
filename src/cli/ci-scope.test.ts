@@ -1,5 +1,23 @@
 import { expect, it } from "vitest";
-import { prScope } from "../../scripts/ci-scope";
+import { fullLabelScope, prScope } from "../../scripts/ci-scope";
+
+it("keeps one full gate when ci:full follows a workflow PR opening", () => {
+  const files = [".github/workflows/cache-maintenance.yml", "README.md"];
+  expect(prScope(files, false).quality).toBe(true);
+  expect(prScope(files, true)).toEqual(prScope(files, false));
+  expect(fullLabelScope(files)).toEqual({ redundant: true });
+});
+
+it("upgrades a light PR on ci:full and retains every applicable check", () => {
+  const files = ["docs/setup.md", "tests/visual/series/example.png"];
+  expect(prScope(files, false).quality).toBe(false);
+  expect(fullLabelScope(files)).toEqual({
+    quality: true,
+    website: true,
+    visual: true,
+    phonemizer: false,
+  });
+});
 
 it("keeps ordinary PRs fast and honors ci:full independently of paths", () => {
   expect(prScope(["README.md"], false)).toEqual({
@@ -32,6 +50,7 @@ it.each([
   ".github/workflows/quality-checks.yml",
 ])("requires both platforms for %s", (file) => {
   expect(prScope([file], false).quality).toBe(true);
+  expect(fullLabelScope([file])).toEqual({ redundant: true });
 });
 
 it.each([

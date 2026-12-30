@@ -126,7 +126,10 @@ applicable Quality, Website, Series visual and Phonemizer job on that revision.
 Only jobs excluded by [the PR path rules](scripts/ci-scope.ts) may skip.
 The full Linux and Windows checks run on `main`, nightly, for tags through
 Release and on PRs that touch risky paths (including browser tests) or carry
-`ci:full`. Other labels leave running checks alone.
+`ci:full`. GitHub can deliver labels separately from PR creation. A `ci:full`
+event checks the changed paths first. If they already require Quality, the
+revision run owns the only `gate`. Otherwise the label requests full verification
+including all applicable path checks. Labels never cancel the revision run.
 
 Full verification includes native builds, process cancellation checks and
 separate unit and integration jobs on Linux and Windows. Linux integration

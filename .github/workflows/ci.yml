@@ -3,8 +3,9 @@ on:
   pull_request:
     types: [opened, synchronize, reopened, labeled]
 concurrency:
-  # Other labels must neither cancel verification nor create a skipped gate.
-  group: ci-${{ github.event.pull_request.number }}${{ github.event.action == 'labeled' && github.event.label.name != 'ci:full' && '-labels' || '' }}
+  # GitHub can deliver labels separately just after opening a PR. Never let
+  # one cancel the revision run or another label's full-check request.
+  group: ci-${{ github.event.pull_request.number }}-${{ github.event.action == 'labeled' && github.event.label.id || 'revision' }}
   cancel-in-progress: true
 permissions:
   contents: read
@@ -15,6 +16,7 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 3
     outputs:
+      redundant: ${{ steps.scope.outputs.redundant }}
       quality: ${{ steps.scope.outputs.quality }}
       website: ${{ steps.scope.outputs.website }}
       visual: ${{ steps.scope.outputs.visual }}
@@ -29,6 +31,7 @@ jobs:
           node-version-file: .nvmrc
       - id: scope
         env:
+          FULL_LABEL_EVENT: ${{ github.event.action == 'labeled' && github.event.label.name == 'ci:full' }}
           FULL_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'ci:full') }}
         shell: bash
         run: |
@@ -36,7 +39,8 @@ jobs:
             node scripts/ci-scope.ts | tee -a "$GITHUB_OUTPUT"
 
   fast:
-    if: github.event.action != 'labeled' || github.event.label.name == 'ci:full'
+    needs: scope
+    if: needs.scope.outputs.redundant != 'true'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
@@ -101,9 +105,18 @@ jobs:
     uses: ./.github/workflows/phonemizer-source.yml
 
   required:
-    name: ${{ github.event.action == 'labeled' && github.event.label.name != 'ci:full' && 'ignored label' || 'gate' }}
+    # Only a successful path decision can dismiss a ci:full event. A failed
+    # or missing decision must still produce a failing gate.
+    name: >-
+      ${{ github.event.action == 'labeled' &&
+        (github.event.label.name != 'ci:full' ||
+          (needs.scope.result == 'success' && needs.scope.outputs.redundant == 'true')) &&
+        'ignored label' || 'gate' }}
     needs: [scope, fast, quality, website, visual, phonemizer]
-    if: always() && (github.event.action != 'labeled' || github.event.label.name == 'ci:full')
+    if: >-
+      always() && (github.event.action != 'labeled' ||
+        (github.event.label.name == 'ci:full' &&
+          (needs.scope.result != 'success' || needs.scope.outputs.redundant != 'true')))
     runs-on: ubuntu-latest
     timeout-minutes: 2
     permissions: {}
