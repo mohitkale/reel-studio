@@ -1,6 +1,7 @@
 // @vitest-environment jsdom
 import { runInNewContext } from "node:vm";
 import { expect,it } from "vitest";
+import { worldPlan } from "@/engines/hyperframes/world/performance";
 import { cafePage } from "@/engines/hyperframes/double-coffee/page";
 import { compileSeries } from "./compile";
 import { draftTimeline } from "./draft";
@@ -47,6 +48,26 @@ it("keeps Storytime marks through cuts and reconstructs seeded splashes on rever
   expect(seek(29.5)).toContain("#be46e3");
   expect(seek(1)).not.toContain("#be46e3");
   expect(seek(25.25)).toBe(splash);
+});
+
+it("places a zero-flight burst on a turning shirt and keeps the patch after the spin",()=>{
+  const source=structuredClone(holi);
+  Object.assign(source.scenes[0]!.staging.world.routine,{effects:[
+    {at:18,kind:"powder",from:"rina",target:"dev",flight:0,stain:true,color:"#bc5577"},
+  ]});
+  const {episode}=compileSeries(source);
+  const point=worldPlan(episode,draftTimeline(episode)).shots[0]!.emissions![0]!;
+  const seek=player(source,"16:9");
+  seek(8.62); // between the front and profile drawings
+  expect(document.getElementById("storyCast")!.innerHTML).not.toContain("#bc5577");
+  seek(9);
+  const dot=document.querySelector("#routineNear ellipse")!;
+  // One particle can be 0.12 * 204 px from the burst centre before gravity.
+  expect(Math.abs(Number(dot.getAttribute("cx"))-point.tx)).toBeLessThan(25);
+  const patch="translate("+point.markX+" "+point.markY+")";
+  expect(document.getElementById("storyCast")!.innerHTML).toContain(patch);
+  seek(10);
+  expect(document.getElementById("storyCast")!.innerHTML).toContain(patch);
 });
 
 it("retains the blocking prop without particles",()=>{

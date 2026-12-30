@@ -22,7 +22,7 @@ function storyEnsemble(shot,sec){
       const d=a.dance;
       f.dance=d;
       f.key={...f.key,face:d.step==="impact"?"shock":d.step==="cheer"||d.step==="laugh"?"joy":f.key.face,
-        view:Math.abs(d.profile)>.68?"profile":d.face>0?"three-quarter":"front"};
+        view:"three-quarter"};
       f.pose=[...f.pose];
       f.pose[1]=0;
     }

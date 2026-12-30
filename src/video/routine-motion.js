@@ -62,6 +62,7 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
     const swing=quiet?+(u>=.5):smooth((u-.14)/.72);
     const air=quiet?0:Math.sin(pi*swing)**2;
     const crossing=step==="cross-body" && !quiet;
+    const gaze=crossing?face*(1-2*smooth((p-.29)/.42)):face;
     const depth=role.depth+(crossing && !follower?155*Math.sin(p*pi)**2:0);
     const k=role.scale, ground=880-depth;
     const swingFoot=foot.swing;
@@ -156,7 +157,7 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
       const grasp=front?during("umbrella"):0;
       fingers.push({fan:.16+amount*(.45+.21*side*sway),hold:grasp,thumb:grasp,curl:[grasp,grasp,grasp,grasp]});
     }
-    return {actor:role.actor,pose,k,face,hand,fingers,depth,active,move,step,age,index:m,
+    return {actor:role.actor,pose,k,face,gaze,hand,fingers,depth,active,move,step,age,index:m,
       rear,profile,project,weight,foot:swingFoot,cloth:quiet?0:accent*(7*sway+6*profile+9*lunge),
       dip,umbrella:during("umbrella"),spin:quiet?0:age*135,flourish,grip:0,contact:0};
   });

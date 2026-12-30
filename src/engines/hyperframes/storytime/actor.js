@@ -140,12 +140,8 @@ function storyActor(f,s,actor){
       <g transform="scale(${1/portraitScale})">${d.marks}</g>
     </g>`;
     const turn=Math.abs(d.profile);
-    const gaze=turn>.1?far:d.face;
-    const headArt=`<g transform="translate(${f.x} 0) scale(${gaze} 1) translate(${-f.x} 0)">
-      ${face}
-    </g>`;
     const arm=side=>storyFreeArm(f,p,side);
-    return (turn>.22?arm(far):"")+clothes+(turn>.22?"":arm(far))+headArt+arm(-far)+storyAccent(f);
+    return (turn>.22?arm(far):"")+clothes+(turn>.22?"":arm(far))+face+arm(-far)+storyAccent(f);
   }
   if(!holding) {
     const arm=side=>presentArm(f,p,side,s.present);

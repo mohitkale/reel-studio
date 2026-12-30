@@ -75,13 +75,14 @@ function routineEffects(plan,origins,beat,bodies,quiet){
       return ((x^(x>>>16))>>>0)/4294967296;
     };
     if(target && e.stain && age>=0){
-      target.marks+=`<g fill="${color}" opacity=".87" stroke="none" transform="translate(${(rand(1)-.5)*72} ${-34-rand(2)*63})">
+      const {markX,markY}=origins[i];
+      target.marks+=`<g fill="${color}" opacity=".87" stroke="none" transform="translate(${markX} ${markY})">
         <path d="M-14-9Q-7-31 6-16Q32-18 19-2Q32 19 7 12L0 27L-5 8Q-37 11-14-9Z"/>
         <circle cx="19" cy="-21" r="6"/><circle cx="-19" cy="17" r="4"/></g>`;
     }
     if(quiet || beat<e.launch || age>2)continue;
     const {x,y,tx,ty,depth}=origins[i];
-    const u=clamp((beat-e.launch)/Math.max(.001,e.at-e.launch));
+    const u=age>=0?1:clamp((beat-e.launch)/Math.max(.001,e.at-e.launch));
     const arc=e.kind==="balloon"?168:e.kind==="trail"?55:27;
     const position=v=>[mix(x,tx,v),mix(y,ty,v)-4*arc*v*(1-v)];
     const [px,py]=position(u);
@@ -121,12 +122,14 @@ function routineHead(rig,d){
   const behind=smooth((.13-d.rear)/.46);
   const front=el(id+"Front"),profile=el(id+"Profile"),rear=el(id+"Back");
   for(const item of [front,profile,rear])item.setAttribute("display","inline");
-  front.setAttribute("opacity",1-smooth((turn-.45)/.46));
-  profile.setAttribute("opacity",smooth((turn-.45)/.46));
+  const sideView=smooth((turn-.45)/.46);
+  front.setAttribute("opacity",(1-sideView)*(1-behind));
+  profile.setAttribute("opacity",sideView*(1-behind));
   rear.setAttribute("opacity",behind);
   move(id+"Profile",0,0,0,side,1);
-  move(id+"Face",d.face*13+d.profile*38,0,0,1-.2*turn,1);
-  for(const s of [-1,1])move(id+"Iris"+s,d.face*9-s*3,3);
+  move(id+"Face",d.gaze*13+d.profile*38,0,0,1-.2*turn,1);
+  for(const s of [-1,1])move(id+"Iris"+s,d.gaze*9-s*3,3);
+  el(id+"SideEye").setAttribute("transform",el(id+"Eye1").getAttribute("transform"));
   el(id+"SideMouth").innerHTML=el(id+"Jaw").innerHTML;
   const shirt=el(id+"Shirt");
   shirt.innerHTML=(d.rear<0?wardrobeBack:wardrobe)(member.design,member.color)+d.marks;

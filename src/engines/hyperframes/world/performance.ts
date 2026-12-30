@@ -176,7 +176,7 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
       return lastPose.find(body=>body.actor===key)!.pose;
     }
     // Anchor emissions and impacts at the actual joint positions once.
-    const emissions=routine?.effects.map(e=>{
+    const emissions=routine?.effects.map((e,index)=>{
       const sample=(at:number,id:string)=>dancePose(routine,at,!!settings.reduced,chainJoint,reachHand,socket).find(d=>d.actor===id)!;
       const from=sample(e.launch,e.from);
       const dest=sample(e.at,e.target??e.from);
@@ -185,11 +185,19 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
       const x=from.pose[i]!,y=from.pose[i+1]!;
       const sign=Math.sign(dest.pose[0]!-x)||from.face;
       const hand=e.hit==="hand" || !e.target;
+      // Choose one local patch, then project it through the same costume
+      // transform as the drawing. A stain stays on that patch after the hit.
+      const theta=(routine.seed+index*137.508)*Math.PI/180;
+      const markX=e.stain?32*Math.cos(theta):0;
+      const markY=e.stain?-64+29*Math.sin(theta):-66;
+      const turn=(dest.pose[3]!+(full?0:.27*dest.cloth))*Math.PI/180;
+      const projected=markX*(full?.68+.32*dest.project:.72+.28*dest.project);
       const tx=e.hit==="miss"?dest.pose[0]!+sign*218*dest.k:
-        e.hit==="umbrella" || hand ? dest.pose[j]! : dest.pose[0]!;
+        e.hit==="umbrella" || hand ? dest.pose[j]! :
+          dest.pose[0]!+dest.k*(projected*Math.cos(turn)-markY*Math.sin(turn));
       const ty=e.hit==="miss"?866:e.hit==="umbrella"?dest.pose[j+1]!-208*dest.k:
-        hand?dest.pose[j+1]!:dest.pose[1]!-66*dest.k;
-      return {x,y,tx,ty,depth:from.depth};
+        hand?dest.pose[j+1]!:dest.pose[1]!+dest.k*(projected*Math.sin(turn)+markY*Math.cos(turn));
+      return {x,y,tx,ty,depth:from.depth,markX,markY};
     });
     if(routine){
       const last=routine.moves.at(-1)!;
