@@ -47,10 +47,16 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
     const turn=["spin","double-turn","underarm"].includes(step);
     const rot=turn && !quiet ? smooth((p-.09)/.82)*pi*(step==="double-turn"?4:2)*direction : 0;
     const rear=Math.cos(rot), profile=Math.sin(rot);
+    // Spot the landing. The eyes stay on the partner as the torso winds
+    // up, then lead the body around to the next count.
+    const headTurn=rot-.54*Math.sin(rot);
     const project=1-.64*profile**2;
     const dip=step==="dip"?(quiet?.55:smooth(p*1.6)*(1-smooth((p-.78)/.22))):0;
     const supported=dip*(plan.paired && index===0?.47:1);
-    const kneel=during("kneel");
+    // Set the front shoe, tuck the trailing leg, then lower onto the
+    // rear knee. Reverse that order on the rise.
+    const kneePhase=step!=="kneel"?0:quiet?1:Math.min(p,1-p)*2;
+    const kneel=smooth((kneePhase-.23)/.46);
     const lunge=during("slide");
     const recoil=during("impact")*(quiet?.4:1-smooth((p-.42)/.58));
     const dodge=during("dodge");
@@ -63,17 +69,23 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
     const air=quiet?0:Math.sin(pi*swing)**2;
     const crossing=step==="cross-body" && !quiet;
     const gaze=crossing?face*(1-2*smooth((p-.29)/.42)):face;
-    const depth=role.depth+(crossing && !follower?155*Math.sin(p*pi)**2:0);
-    const k=role.scale, ground=880-depth;
+    const k=role.scale;
     const swingFoot=foot.swing;
     const ankles=[-1,1].map(s=>{
       const loose=s===swingFoot;
       const mark=s>0?foot.left:foot.right;
-      const x=loose?lerp(foot.start,mark,swing):mark;
-      const lift=loose?air*foot.lift:0;
+      const front=s===face;
+      const stepOut=smooth((kneePhase-(front?0:.2))/.23);
+      const reach=front?81:44;
+      const x=(loose?lerp(foot.start,mark,swing):mark)+s*reach*stepOut*k;
+      const lift=(loose?air*foot.lift:0)+18*Math.sin(stepOut*pi)**2;
       const roll=loose?air*(25-48*swing)*face:0;
-      return {x,y:ground-k*(32+lift),roll};
+      const landing=(s>0?foot.leftLane:foot.rightLane)??0;
+      const lane=crossing && !follower ? loose?lerp(foot.lane??0,landing,swing):landing : 0;
+      return {x,y:880-role.depth-lane-k*(32+lift),roll,lane,lift};
     });
+    const depth=role.depth+(ankles[0].lane+ankles[1].lane)/2;
+    const ground=880-depth;
     let hipShift=weight*14, lean=0, drop=0, spread=0, nod=0;
     if(dance){
       switch(plan.style){
@@ -100,7 +112,7 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
     lean=lean*accent+face*((follower?-1:1)*supported*51+close*9+gather*17-28*dodge+21*lunge+13*kneel-29*recoil+10*settle+12*plotLaugh());
     function plotLaugh(){return laughing*(.65+.35*pulse);}
     drop=drop*accent+95*kneel+61*dodge+54*lunge+33*gather+29*dip+22*recoil+11*plotLaugh();
-    const x=(ankles[0].x+ankles[1].x)/2+k*hipShift;
+    const x=(ankles[0].x+ankles[1].x)/2+k*(hipShift-face*18.5*kneel);
     const pelvis=31*project;
     const shoulder=76*(role.build??1)*project*(1-(index===0?.36:0)*close);
     // Solve hip height against both ankle circles, before bending either knee.
@@ -143,7 +155,7 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
       if(step==="impact" || step==="dodge" || step==="slide"){dx=side*118;dy=front?-87:42;}
       if(step==="anticipate" || step==="recover" || step==="laugh"){dx=side*(step==="laugh"?-20:50);dy=59+24*pulse;}
       if(step==="dip" || step==="cheer" || flourish){dx=side*97;dy=side===direction?-114:-68+23*pulse;}
-      if(kneel){dx=side*103;dy=49;}
+      if(kneel){dx=side*(front?108:45);dy=front?43:106;}
       const [sx,sy]=socket(pose,side,k,1);
       const amount=flourish || accent;
       const wx=sx+k*lerp(side*33,dx,amount),wy=sy+k*lerp(147,dy,amount);
@@ -158,7 +170,10 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
       fingers.push({fan:.16+amount*(.45+.21*side*sway),hold:grasp,thumb:grasp,curl:[grasp,grasp,grasp,grasp]});
     }
     return {actor:role.actor,pose,k,face,gaze,hand,fingers,depth,active,move,step,age,index:m,
-      rear,profile,project,weight,foot:swingFoot,cloth:quiet?0:accent*(7*sway+6*profile+9*lunge),
+      headProfile:Math.sin(headTurn),headRear:Math.cos(headTurn),kneel,
+      lifts:ankles.map(a=>a.lift),
+      rear,profile,project,weight,foot:swingFoot,cloth:quiet?0:accent*(
+        7*Math.sin(pi*local-.42)*direction+8*Math.sin(rot-.48)*unit(Math.abs(rot)*2)+9*lunge),
       dip,umbrella:during("umbrella"),spin:quiet?0:age*135,flourish,grip:0,contact:0};
   });
   // Give crossing performers a separate lane. Only move the upstage
@@ -175,52 +190,101 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
     a.depth+=rise;
     for(const j of [1,5,8,10,13,15,18,20,23,25])a.pose[j]-=rise;
   }
+  // Blend the elbow's bend as well as the wrist. Switching inverse
+  // kinematics branches for a tiny grip weight would pop the whole sleeve.
+  function guide(body,s,x,y,angle,amount){
+    if(amount<=0)return;
+    const {pose,k}=body;
+    const j=s<0?7:17;
+    const [ax,ay]=socket(pose,s,k,1);
+    const dx=pose[j+2]-ax,dy=pose[j+3]-ay;
+    const length=Math.hypot(dx,dy);
+    const height=Math.sqrt(Math.max(0,(83*k)**2-length**2/4));
+    const bend=((pose[j]-ax)*dy-(pose[j+1]-ay)*dx)/Math.max(.001,length*height);
+    const wrist=pose[j+4];
+    const turn=angle-360*Math.round((angle-wrist)/360);
+    reachHand(pose,s,k,1,x,y,turn,amount);
+    if(amount<1)pose.splice(j,2,...chainJoint(ax,ay,pose[j+2],pose[j+3],83*k,
+      lerp(Math.min(1,Math.max(-1,bend)),-s,smooth(amount))));
+  }
+  // Meet the offered palm with the receiving hand. The shared point
+  // must be inside both reach circles, including for a much shorter actor.
+  for(const giver of sample){
+    if(!giver.active || giver.step!=="offer")continue;
+    const id=plan.effects.find(e=>e.from===giver.actor && e.target &&
+      e.at>=giver.move.at && e.at<giver.move.at+giver.move.beats)?.target;
+    const guest=sample.find(b=>b.active && b.kneel && (!id || b.actor===id));
+    if(!guest || giver.move.hold!=="free")continue;
+    const first=socket(giver.pose,giver.hand,giver.k,1);
+    const second=socket(guest.pose,guest.hand,guest.k,1);
+    const distance=Math.hypot(first[0]-second[0],first[1]-second[1]);
+    const reach=smooth((160*(giver.k+guest.k)-distance)/44);
+    const weight=reach*guest.kneel*smooth(giver.age/.5)*smooth((giver.move.beats-giver.age)/.5);
+    if(!weight)continue;
+    const ratio=giver.k/(guest.k+giver.k);
+    const x=lerp(first[0],second[0],ratio);
+    const y=lerp(first[1],second[1],ratio)+Math.min(26,(164*(giver.k+guest.k)-distance)*.3);
+    for(const body of [giver,guest]){
+      const s=body.hand;
+      guide(body,s,x-s*18*body.k,y+(body===guest?10:-4)*body.k,-s*88,weight);
+      const fingers=body.fingers[s<0?0:1];
+      fingers.fan=lerp(fingers.fan,.34,weight);
+      fingers.curl=[.23,.26,.32,.45].map(v=>v*weight);
+    }
+  }
   if(plan.paired){
     const [a,b]=sample, {hold,beats,step}=a.move;
     if(hold!=="free"){
       const side=Math.sign(b.pose[0]-a.pose[0])||1;
       const u=a.age/beats;
       const carries=m=>m && m.hold!=="free" && m.hold!=="change" &&
-        m.step!=="cross-body" && step!=="cross-body" && hold!=="change";
+        m.step!=="cross-body" && step!=="cross-body" && hold!=="change" &&
+        m.parts[0].hand===a.move.parts[0].hand && m.parts[1].hand===a.move.parts[1].hand;
       const reach=(carries(plan.moves[a.index-1])?1:smooth(a.age/.52))*
         (carries(plan.moves[a.index+1])?1:smooth((beats-a.age)/.52))*
         (step==="cross-body"?1-smooth((.32-Math.abs(u-.5))/.16):1);
       const lift=step==="underarm" && !quiet?Math.sin(pi*u)**2:0;
-      const change=hold==="change"?smooth((u-.41)/.18):0;
-      const join=(s,other,amount,level)=>{
-        const A=socket(a.pose,s,a.k,1),B=socket(b.pose,other,b.k,1);
+      const change=hold==="change"?smooth((u-.36)/.2):0;
+      const identity=a.move.parts[0].hand??side;
+      const other=a.move.parts[1].hand??-side;
+      const level=(hold==="support"?-12:32)-158*lift;
+      // Use a single meeting point for the follower throughout a change.
+      // Bring the second hand in before letting the first one go.
+      const join=()=>{
+        const start=socket(a.pose,identity,a.k,1),end=socket(a.pose,-identity,a.k,1);
+        const A=start.map((v,i)=>lerp(v,end[i],change)),B=socket(b.pose,other,b.k,1);
         const distance=Math.hypot(A[0]-B[0],A[1]-B[1]);
         const room=165*(a.k+b.k);
         // Join within the intersection of reach circles. Fade out before the
         // circles separate, including when the partners pass each other.
-        const strength=reach*amount*smooth((room-distance)/35);
+        const strength=reach*smooth((room-distance)/35);
         if(!strength)return;
         const f=a.k/(a.k+b.k);
         const x=lerp(A[0],B[0],f),y=lerp(A[1],B[1],f);
         const reachY=(joint,k)=>Math.sqrt(Math.max(0,(165*k)**2-(x-joint[0])**2));
         const dyA=reachY(A,a.k),dyB=reachY(B,b.k);
         const target=Math.min(A[1]+dyA,B[1]+dyB,Math.max(A[1]-dyA,B[1]-dyB,y+level));
-        for(const [body,socketSide,sign] of [[a,s,side],[b,other,-side]]){
+        const arriving=hold==="change"?smooth((u-.28)/.24):0;
+        const leaving=hold==="change"?smooth((u-.52)/.17):0;
+        for(const [body,socketSide,sign,amount] of [[a,identity,side,1-leaving],[a,-identity,side,arriving],[b,other,-side,1]]){
+          if(!amount)continue;
           const angle=Math.atan2(-sign*65,target-body.pose[1]+105*body.k)*180/pi;
-          reachHand(body.pose,socketSide,body.k,1,x,target,angle,strength);
+          const grip=strength*amount;
+          guide(body,socketSide,x,target,angle,grip);
           const fingers=body.fingers[socketSide>0?1:0];
-          fingers.hold=strength;fingers.thumb=strength;
-          fingers.curl=[.45,.58,.67,.75].map(v=>v*strength);
-          body.grip=Math.max(strength,body.grip);body.contact=socketSide;
+          fingers.hold=grip;fingers.thumb=grip;
+          fingers.curl=[.45,.58,.67,.75].map(v=>v*grip);
+          if(grip>body.grip){body.grip=grip;body.contact=socketSide;}
         }
       };
-      const identity=a.move.parts[0].hand??side;
-      const other=a.move.parts[1].hand??-side;
-      const level=hold==="support"?-12:32-158*lift;
-      join(identity,other,1-change,level);
-      if(change)join(-identity,other,change,level);
+      join();
       if(hold==="closed" || hold==="support"){
         // Counterbalance with the outside arm. The lead's inside hand
         // transfers from the joined wrist to the follower's back in a dip.
         const support=hold==="support";
         for(const [body,s] of [[a,-identity],[b,-other]]){
           const x=body.pose[0]+s*body.k*(support?137:76);
-          reachHand(body.pose,s,body.k,1,x,body.pose[1]-(support?182:34)*body.k,s*53,reach);
+          guide(body,s,x,body.pose[1]-(support?182:34)*body.k,s*53,reach*accent);
         }
         if(support && b.dip && identity===side){
           const angle=b.pose[3]*pi/180;
@@ -228,7 +292,7 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
           const y=b.pose[1]-b.k*(59*Math.cos(angle)+side*56*Math.sin(angle));
           const [sx,sy]=socket(a.pose,identity,a.k,1);
           const weight=reach*smooth(b.dip)*smooth((166*a.k-Math.hypot(x-sx,y-sy))/22);
-          reachHand(a.pose,identity,a.k,1,x,y,side*-64,weight);
+          guide(a,identity,x,y,side*-64,weight);
           const fingers=a.fingers[identity>0?1:0];
           fingers.curl=fingers.curl.map(v=>lerp(v,.14,weight));
           fingers.fan=lerp(fingers.fan,.65,weight);

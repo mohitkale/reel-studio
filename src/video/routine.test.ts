@@ -79,6 +79,37 @@ describe("shared stage motion",()=>{
     }
     expect(during[0]!.pose[25]).toBeLessThan(before[0]!.pose[25]!);
   });
+  it("locks the planted shoe in both axes as the lead crosses behind the follower",()=>{
+    const plan=routinePlan({...duo,moves:[{step:"cross-body"}]},cast);
+    const a=pose(plan,2.16)[0]!,b=pose(plan,2.71)[0]!;
+    const j=a.foot>0?14:24;
+    expect(a.depth).toBeGreaterThan(0);
+    expect(b.depth).toBeGreaterThan(a.depth);
+    expect(b.pose[j]).toBeCloseTo(a.pose[j]!,5);
+    expect(b.pose[j+1]).toBeCloseTo(a.pose[j+1]!,5);
+  });
+  it("plants a rear knee and meets the offered colour within a palm width on either side",()=>{
+    for(const side of [-1,1]){
+      const plan=routinePlan({style:"action",lead:"one",moves:[
+        {step:"kneel",parts:[{actor:"two",step:"offer"}]},
+      ]},[{actor:"one",scale:1.08,x:960-135*side},{actor:"two",scale:.65,x:960+135*side}]);
+      const [a,b]=pose(plan,4);
+      const knee=side>0?13:23,hand=side>0?19:9,other=side>0?9:19;
+      expect(Math.abs(880-a!.pose[knee]!-36*a!.k)).toBeLessThan(4);
+      const dx=a!.pose[hand]!+side*18*a!.k-b!.pose[other]!+side*18*b!.k;
+      expect(Math.hypot(dx,a!.pose[hand+1]!-b!.pose[other+1]!)).toBeLessThan(20);
+    }
+  });
+  it("keeps the receiving wrist continuous and the lead elbows within reach on a hand change",()=>{
+    const plan=routinePlan({...duo,moves:[{step:"underarm",hold:"change"}]},cast);
+    const before=pose(plan,4.15999),after=pose(plan,4.16001);
+    expect(Math.abs(before[1]!.pose[9]!-after[1]!.pose[9]!)).toBeLessThan(.02);
+    expect(before[0]!.fingers.every(f=>f.hold>.75)).toBe(true);
+    for(const j of [7,17]){
+      const p=after[0]!.pose;
+      expect(Math.hypot(p[j]!-p[j+2]!,p[j+1]!-p[j+3]!)).toBeLessThanOrEqual(83*after[0]!.k+.01);
+    }
+  });
   it("uses distinct arm, leg and posture channels with joint reach within 0.01 px",()=>{
     const poses=new Set<string>();
     for(const style of styles){

@@ -24,18 +24,18 @@ function storyLeg(pose,side,local,accent,weight){
   const [kx,ky]=local(i+5,pose[2]),[ax,ay]=local(i+7,pose[2]);
   const leg=`M${hip} -9L${kx} ${ky}L${ax} ${ay}`;
   const near=side<0;
-  const toe=pose.pivot!==undefined?1+1.5*pose.pivot:near?1-2*weight:1;
+  const toe=near?1-2*weight:1;
   return `<g stroke-width="6">
     <path d="${leg}" stroke-width="76"/>
     <path d="${leg}" stroke-width="64" stroke="${near?"#515473":"#363955"}"/>
     <path d="M${kx-17} ${ky+9}L${ax-17} ${ay-20}" stroke-width="7" stroke="#9596bf" opacity=".32"/>
     <g transform="translate(${ax} ${ay}) rotate(${local.sign*(pose[i+9]-pose[2])})">
-      <path d="M-29-18H26V12H-29Z" fill="#fff4dd"/>
+      ${pose.pivot?routineShoe(pose.pivot,side,accent):`<path d="M-29-18H26V12H-29Z" fill="#fff4dd"/>
       <path d="M-32-6Q-15-12 8-6L28-10Q64 1 57 26H-33Z" transform="translate(${(toe-1)*12} 0)" fill="${accent}"/>
       <g transform="translate(${(toe-1)*12} 0)">
         <path d="M-34 15H58V28H-34Z" fill="#fff4dd"/>
         <path d="M10 2l7-8m6 10 7-8" stroke="#fff4dd" stroke-width="5"/>
-      </g>
+      </g>`}
     </g>
   </g>`;
 }

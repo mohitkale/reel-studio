@@ -39,6 +39,28 @@ function routineCamera(clock,bodies,width,height,captioned){
   return {x:dx+shake*Math.sin(47*clock.beat),y:dy+shake*Math.cos(37*clock.beat),z,safe};
 }
 
+// A shared perspective shoe for both full-body rigs. Keep the ankle
+// where it was planted and let the toe turn around it.
+function routineShoe(pivot,side,accent){
+  const yaw=clamp(.5+.5*(pivot.profile+pivot.rear*(side*.43+.45*pivot.gaze)))*2-1;
+  const toe=yaw*25;
+  const shine=.5+.5*pivot.rear;
+  return `<g stroke-width="5">
+    <path d="M-28-14Q0-8 28-14L${33+toe} 4Q${43+toe} 9 ${37+toe} 26H${-35+toe}Q${-40+toe} 16 ${-33+toe} 5Z" fill="${accent}"/>
+    <path d="M${-35+toe} 19q35 5 72 0v12h-72Z" fill="#fff3d6"/>
+    <path d="M${toe-13} 4h26m-23 8h20" stroke="#fff8df" stroke-width="4" opacity="${shine}"/>
+    <path d="M-9-5h18v10H-9Z" fill="#fff8df" stroke="none" opacity="${1-shine}"/>
+  </g>`;
+}
+function soleShadows(bodies){
+  return bodies.filter(b=>b.active && !b.falling).map(b=>[14,24].map((j,i)=>{
+    const load=1-clamp(b.lifts[i]/55);
+    return `<ellipse cx="${b.pose[j]}" cy="${b.pose[j+1]+(32+b.lifts[i])*b.k}"
+      rx="${(45+19*load)*b.k}" ry="${(7+4*load)*b.k}" fill="#552e48"
+      opacity="${.08+.34*load}" stroke="none"/>`;
+  }).join("")).join("");
+}
+
 function umbrellaArt(body){
   if(!body.umbrella)return "";
   const i=body.hand>0?19:9,p=body.pose;
@@ -118,16 +140,16 @@ function routineEffects(plan,origins,beat,bodies,quiet){
 
 function routineHead(rig,d){
   const {id,member}=rig;
-  const side=d.profile<0?-1:1, turn=Math.abs(d.profile);
-  const behind=smooth((.13-d.rear)/.46);
+  const side=d.profile<0?-1:1, turn=Math.abs(d.headProfile);
+  const behind=smooth((.13-d.headRear)/.46);
   const front=el(id+"Front"),profile=el(id+"Profile"),rear=el(id+"Back");
   for(const item of [front,profile,rear])item.setAttribute("display","inline");
   const sideView=smooth((turn-.45)/.46);
   front.setAttribute("opacity",(1-sideView)*(1-behind));
   profile.setAttribute("opacity",sideView*(1-behind));
   rear.setAttribute("opacity",behind);
-  move(id+"Profile",0,0,0,side,1);
-  move(id+"Face",d.gaze*13+d.profile*38,0,0,1-.2*turn,1);
+  move(id+"Profile",0,0,0,d.headProfile<0?-1:1,1);
+  move(id+"Face",d.gaze*13+d.headProfile*38,0,0,1-.2*turn,1);
   for(const s of [-1,1])move(id+"Iris"+s,d.gaze*9-s*3,3);
   el(id+"SideEye").setAttribute("transform",el(id+"Eye1").getAttribute("transform"));
   el(id+"SideMouth").innerHTML=el(id+"Jaw").innerHTML;
@@ -135,7 +157,7 @@ function routineHead(rig,d){
   shirt.innerHTML=(d.rear<0?wardrobeBack:wardrobe)(member.design,member.color)+d.marks;
   move(id+"Shirt",0,0,d.cloth*.27,.72+.28*d.project,1);
   const far=el(id+"Arm"+side),near=el(id+"Arm"+(-side));
-  if(turn>.22)shirt.before(far);else el(id+"Head").before(far);
+  if(Math.abs(d.profile)>.22)shirt.before(far);else el(id+"Head").before(far);
   el(id+"Torso").append(near);
   el(id+"Leg"+(-side)).before(el(id+"Leg"+side));
   move(id+"Shadow",d.pose[0],880-d.depth,0,d.k,d.k);
@@ -168,10 +190,10 @@ function drawRoutine(shot){
     if(fall){
       const blend=smooth((fall.steady??0)/.65);
       d.pose=d.pose.map((v,i)=>mix(fall.pose[i]??v,v,blend));
-      d.profile=0;d.rear=1;d.depth=0;
+      d.falling=true;d.profile=d.headProfile=0;d.rear=d.headRear=1;d.depth=0;
     }
     d.pose.digits=d.fingers;
-    d.pose.pivot=d.profile;
+    d.pose.pivot={profile:d.profile,rear:d.rear,gaze:d.gaze};
     for(const hand of d.fingers)hand.reverse=d.rear<0;
   }
   const fx=routineEffects(plan,shot.emissions,clock.beat,sample,reduced);
@@ -205,7 +227,8 @@ function drawRoutine(shot){
   }
   t=audioTime;
   el("routineNear").innerHTML=fx.front;
-  el("routineFar").innerHTML=shot.storytime?"":fx.back;
+  const floor=soleShadows(sample)+fx.back;
+  el("routineFar").innerHTML=shot.storytime?"":floor;
   if(shot.storytime){
     const stage=el("storytime");
     const set=shot.environment+"-"+shot.storytime.set+"-"+shot.outdoor;
@@ -215,7 +238,7 @@ function drawRoutine(shot){
         ${shot.outdoor?scenery(shot.environment):storyWideRoom(shot.storytime.set)}
         <use href="#crowd"/><use href="#passing"/><use href="#cast"/><use href="#foreground"/><g id="storyBack"/><g id="storyCast" stroke="#302036" stroke-width="10"/>`;
     }
-    el("storyBack").innerHTML=fx.back;
+    el("storyBack").innerHTML=floor;
     el("storyCast").innerHTML=storyEnsemble({...shot,actors:cast},clock.seconds);
   }else{
     if(place!==shot.environment){

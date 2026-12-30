@@ -135,9 +135,9 @@ function storyFeatures(frame,actor,sheet,palette){
     ${storyMouth(f,!f.sheet && line?.speaker===actor.id)}`;
   const d=frame.dance;
   if(!d)return features(frame);
-  const yaw=d.profile+.4*d.gaze*d.rear**2;
+  const yaw=d.headProfile+.4*d.gaze*d.headRear**2;
   const extent=Math.abs(yaw),side=yaw<0?-1:1;
-  const visible=smooth((d.rear+.2)/.45);
+  const visible=smooth((d.headRear+.2)/.45);
   if(!visible)return "";
   const amount=extent<.4?smooth(extent/.4):smooth((extent-.4)/.6);
   const from=extent<.4?"front":"three-quarter";

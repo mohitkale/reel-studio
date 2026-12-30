@@ -15,6 +15,9 @@ export function footwork(style:Routine["style"], step:Phrase["step"], beats:numb
   const salsa = style==="salsa" && !traveling && dancing;
   const width = (turning?28:52)*scale;
   const marks = [-1,1].map(s=>from+s*52*scale);
+  // A cross-body lead steps upstage. Give each shoe its own depth
+  // contact so the supporting foot never drifts with the pelvis.
+  const lanes = [0,0];
   return Array.from({length:steps},(_,i)=>{
     const count = i%8;
     const settle = salsa && count%4===3;
@@ -22,6 +25,7 @@ export function footwork(style:Routine["style"], step:Phrase["step"], beats:numb
       (mirror?-1:1)*(turning && !traveling ? -1 : (salsa?i-Math.floor(i/4):i)%2 ? -1 : 1);
     const foot = swing<0?0:1;
     const start = marks[foot]!;
+    const lane = lanes[foot]!;
     const phase = count<4 ? 1 : -1;
     const side = mirror?-1:1;
     let distance = 0, lift = 32;
@@ -45,9 +49,11 @@ export function footwork(style:Routine["style"], step:Phrase["step"], beats:numb
     if (swing) {
       const last = i>=steps-2 || (salsa && i>=steps-3);
       const progress = last ? 1 : (i+1)/(steps-1);
+      if(step==="cross-body")lanes[foot]=last?0:150*Math.sin(Math.PI*progress)**2;
       marks[foot] = from+(to-from)*progress+swing*(last?52*scale:width)+(last || traveling?0:distance*scale);
     }
-    return {swing,start,left:marks[1]!,right:marks[0]!,lift:turning?18:lift};
+    return {swing,start,left:marks[1]!,right:marks[0]!,lift:turning?18:lift,
+      ...(step==="cross-body"?{lane,leftLane:lanes[1]!,rightLane:lanes[0]!}:{})};
   });
 }
 

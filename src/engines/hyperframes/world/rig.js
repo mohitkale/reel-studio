@@ -62,8 +62,8 @@ function leg(id,s,f,accent){
   const rear=el(id).dataset.view==="back";
   el(id+"Leg"+s).innerHTML=`<path d="${d}" stroke-width="59"/>
     <path d="${d}" stroke="${pants}" stroke-width="46"/>
-    <g transform="translate(${x} ${y}) rotate(${roll})${f.pivot?` translate(${f.pivot*18} 0) scale(${1-.3*Math.abs(f.pivot)} 1)`:""}">
-      ${rear?`<rect x="-30" y="-13" width="60" height="42" rx="10" fill="${accent}"/>
+    <g transform="translate(${x} ${y}) rotate(${roll})">
+      ${f.pivot?routineShoe(f.pivot,s,accent):rear?`<rect x="-30" y="-13" width="60" height="42" rx="10" fill="${accent}"/>
       <path d="M-31 21H31V31H-31Z" fill="#ffeed2"/><path d="M-14 2H14" stroke="#fff3d6"/>`:`
       <path d="M-27-13L19-13Q29-1 47 2Q65 6 58 28H-30Z" fill="${accent}"/>
       <path d="M-29 18H60V31H-29Z" fill="#fff3d6" stroke-width="6"/>

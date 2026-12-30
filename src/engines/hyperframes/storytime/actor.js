@@ -132,10 +132,17 @@ function storyActor(f,s,actor){
   if(f.dance){
     const d=f.dance, far=d.profile<0?-1:1;
     const x=783+f.lean, width=.68+.32*d.project;
-    const hem=actor.sheet?.outfit==="kurta"?138:31;
+    const long=actor.sheet?.outfit==="kurta";
+    const hem=long?138-71*d.kneel:31;
+    const seam=d.cloth*3;
+    const trim=long?`<path d="M${seam-190} ${hem-18}q180 28 380 0" stroke="${p.accent}" stroke-width="9"/>
+      <path d="M${seam+121} ${hem-6}l15 -47 16 43" stroke-width="6"/>
+      <path d="M-114 44l${seam-18} ${hem-60}M-48 52l${seam-2} ${hem-68}" opacity=".19"/>`:"";
     const clothes=`<g transform="translate(${x} 977) scale(${width} 1)">
-      <path d="M-192-116H190L${196+d.cloth*3} ${hem}Q0 ${hem+22}-199 ${hem}Z" fill="${p.cloth}"/>
-      <path d="M-192 ${hem-18}Q0 ${hem+1}192 ${hem-18}" stroke="${p.accent}" stroke-width="9"/>
+      <g transform="scale(${p.build} 1)">
+        <path d="M-192-116H190L${196+seam} ${hem}Q${seam} ${hem+28} ${seam-199} ${hem}Z" fill="${p.cloth}"/>
+        ${trim}
+      </g>
       <g transform="translate(${-x} -977)">${costume}</g>
       <g transform="scale(${1/portraitScale})">${d.marks}</g>
     </g>`;
