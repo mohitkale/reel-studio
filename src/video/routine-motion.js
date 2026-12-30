@@ -84,8 +84,19 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
     const crossing=step==="cross-body" && !quiet;
     const gaze=crossing?face*(1-2*smooth((p-.29)/.42)):face;
     const k=role.scale;
+    const gliding=step==="slide" && part.x!==part.to;
+    const travel=Math.sign(part.to-part.x);
+    const glide=quiet?+(p>=.5):smooth((p-.06)/.86);
     const swingFoot=foot.swing;
     const ankles=[-1,1].map(s=>{
+      if(gliding){
+        // Push off with the trailing foot, coast, and gather the feet
+        // under the hips. Keep the soles on the floor for the whole slide.
+        const length=Math.abs(part.to-part.x);
+        const lag=Math.min(72*k,length*.32)*Math.sin(pi*glide)**2;
+        const advance=Math.max(0,Math.min(length,length*glide+(s===travel?.44:-1)*lag));
+        return {x:part.x+s*52*k+travel*advance,y:880-role.depth-32*k,roll:0,lift:0,lane:0};
+      }
       const loose=s===swingFoot;
       const mark=s>0?foot.left:foot.right;
       const front=s===face;
@@ -95,7 +106,8 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
       const lift=(loose?air*foot.lift:0)+18*Math.sin(stepOut*pi)**2;
       const roll=loose?air*(25-48*swing)*face:0;
       const landing=(s>0?foot.leftLane:foot.rightLane)??0;
-      const lane=crossing && !follower ? loose?lerp(foot.lane??0,landing,swing):landing : 0;
+      const inDepth=(crossing && !follower) || (step==="basic" && !quiet);
+      const lane=inDepth ? loose?lerp(foot.lane??0,landing,swing):landing : 0;
       return {x,y:880-role.depth-lane-k*(32+lift),roll,lane,lift};
     });
     const depth=role.depth+(ankles[0].lane+ankles[1].lane)/2;
@@ -123,7 +135,8 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
     const close=move.hold==="change" && index<2?accent*smooth((p-.22)/.22):0;
     const brace=move.hold==="support" && index<2?accent:0;
     hipShift=hipShift*accent+face*(dodge*29-lunge*17-12*recoil+close*24+brace*(26+(index===0?14*dip:0)));
-    lean=lean*accent+face*((follower?-1:1)*supported*51+close*9+gather*17-28*dodge+21*lunge+13*kneel-29*recoil+10*settle+12*plotLaugh());
+    lean=lean*accent+face*((follower?-1:1)*supported*51+close*9+gather*17-28*dodge+13*kneel-29*recoil+10*settle+12*plotLaugh());
+    lean+=(gliding?travel:face)*lunge*(21-30*smooth((p-.6)/.28));
     function plotLaugh(){return laughing*(.65+.35*pulse);}
     drop=drop*accent+95*kneel+61*dodge+54*lunge+33*gather+29*dip+22*recoil+11*plotLaugh();
     const x=(ankles[0].x+ankles[1].x)/2+k*(hipShift-face*18.5*kneel);
@@ -186,7 +199,8 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
     return {actor:role.actor,pose,k,face,gaze,hand,fingers,depth,active,move,step,age,index:m,
       headProfile:Math.sin(headTurn),headRear:Math.cos(headTurn),kneel,accent,
       lifts:ankles.map(a=>a.lift),
-      followX:lerp(part.x,part.to,lerp(p,smooth(p),.35)),floor:880-role.depth,
+      followX:lerp(part.x,part.to,gliding?glide:lerp(p,smooth(p),.35)),floor:880-role.depth,
+      lookY:0,gliding,
       rear,profile,project,weight,foot:swingFoot,cloth:quiet?0:accent*(
         7*Math.sin(pi*local-.42)*direction+8*Math.sin(rot-.48)*unit(Math.abs(rot)*2)+9*lunge),
       dip,umbrella:step==="umbrella" && quiet?1:during("umbrella"),
@@ -205,6 +219,19 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
     const rise=Math.min(258,lane)-a.depth;
     a.depth+=rise;
     for(const j of [1,5,8,10,13,15,18,20,23,25])a.pose[j]-=rise;
+  }
+  // Engage a partner at their actual eye height. Spectators follow
+  // the lead. Look to the offered hand as the receiving knee comes down.
+  for(const [i,body] of sample.entries()){
+    const giver=body.kneel?sample.find(b=>b.active && b.step==="offer"):undefined;
+    const other=giver??(i===0?sample[1]:sample[0]);
+    if(!other?.active || quiet)continue;
+    const eyes=other.pose[5];
+    const hand=other.pose[other.hand>0?20:10];
+    const angle=Math.atan2(lerp(eyes,hand,body.kneel)-body.pose[5],
+      Math.max(95,Math.abs(other.pose[4]-body.pose[4])));
+    body.lookY=Math.max(-1,Math.min(1,angle*1.7));
+    body.pose[6]+=body.lookY*body.gaze*5;
   }
   // Blend the elbow's bend as well as the wrist. Switching inverse
   // kinematics branches for a tiny grip weight would pop the whole sleeve.

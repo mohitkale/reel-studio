@@ -7,6 +7,7 @@ import { dancePose, routineClock } from "./routine-motion.js";
 import { routinePlan, type RoutinePlan } from "./routine-plan";
 import { compileSeries } from "@/series/compile";
 import { draftTimeline } from "@/series/draft";
+import { SERIES_FRAMES, type SeriesFrame } from "@/series/aspect";
 import { worldPlan } from "@/engines/hyperframes/world/performance";
 import shortcut from "../../examples/series/storyboards/the-shortcut.json";
 import push from "../../examples/series/storyboards/one-small-push.json";
@@ -183,9 +184,54 @@ describe("shared stage motion",()=>{
 
 function routineLens(){
   return runInNewContext(["double-coffee/shared","world/movement","world/routine"]
-    .map(file=>readFileSync("src/engines/hyperframes/"+file+".js","utf8")).join("\n")+"\n;routineCamera") as (clock:ReturnType<typeof routineClock>,bodies:ReturnType<typeof pose>,w:number,h:number,captions:boolean)=>
+    .map(file=>readFileSync("src/engines/hyperframes/"+file+".js","utf8")).join("\n")+"\n;routineCamera") as (clock:ReturnType<typeof routineClock>,bodies:ReturnType<typeof pose>,w:number,h:number,captions:boolean,split?:boolean,frame?:SeriesFrame["safe"])=>
       {x:number;y:number;z:number;safe:number};
 }
+
+it("frames the high canopy and both shoes inside the Series phone and square safe areas",()=>{
+  const lens=routineLens();
+  const plan=routinePlan({style:"action",lead:"one",moves:[{step:"umbrella"}],
+    effects:[{kind:"jet",at:3,from:"two",target:"one",hit:"umbrella"}],
+    camera:[{at:0,shot:"track"}]},cast);
+  const bodies=pose(plan,3);
+  const lead=bodies[0]!;
+  for(const aspect of ["9:16","1:1","16:9"] as const){
+    const frame=SERIES_FRAMES[aspect];
+    const {x,y,z,safe}=lens(routineClock(plan,1.5),bodies,frame.w,frame.h,true,false,frame.safe);
+    const p=lead.pose,k=lead.k;
+    const theta=lead.tilt*Math.PI/180;
+    const i=lead.hand>0?19:9;
+    const crownX=p[i]!+226*k*Math.sin(theta),crownY=p[i+1]!-226*k*Math.cos(theta);
+    expect(x+z*(crownX-202*k)).toBeGreaterThanOrEqual(frame.safe.l);
+    expect(x+z*(crownX+202*k)).toBeLessThanOrEqual(frame.safe.r);
+    expect(y+z*(crownY-85*k)).toBeGreaterThanOrEqual(frame.safe.t);
+    expect(safe).toBeLessThan(frame.safe.b);
+    for(const shoe of [15,25])expect(y+z*(p[shoe]!+34*k)).toBeLessThan(safe);
+  }
+});
+
+it("pushes off and brakes a slide with the soles on the floor and finishes on the requested mark",()=>{
+  const plan=routinePlan({style:"action",lead:"one",moves:[
+    {step:"slide",beats:6,parts:[{actor:"one",to:1170}]},{step:"rest"},
+  ]},[cast[0]!]);
+  const a=pose(plan,1)[0]!,b=pose(plan,4)[0]!,end=pose(plan,6)[0]!;
+  expect(b.pose[0]!).toBeGreaterThan(a.pose[0]!);
+  for(const body of [a,b,end]){
+    expect(body.lifts).toEqual([0,0]);
+    for(const j of [15,25])expect(body.pose[j]!+32*body.k).toBeCloseTo(880,5);
+  }
+  expect(end.pose[0]).toBeCloseTo(1170,5);
+});
+
+it("steps in opposite depths on the salsa basic and returns to neutral for the settle",()=>{
+  const plan=routinePlan(duo,cast);
+  const [lead,follow]=pose(plan,1);
+  expect(lead!.depth).toBeLessThan(0);
+  expect(follow!.depth).toBeGreaterThan(0);
+  expect(lead!.lookY).toBeGreaterThan(0);
+  expect(follow!.lookY).toBeLessThan(0);
+  expect(pose(plan,3.5).map(b=>b.depth)).toEqual([0,0]);
+});
 
 it("keeps the feet insert fixed on the floor while the shoe rises",()=>{
   const lens=routineLens();

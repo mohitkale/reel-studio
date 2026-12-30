@@ -183,7 +183,7 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
       const from=sample(e.launch,e.from);
       const dest=sample(e.at,e.target??e.from);
       const i=(e.hand?e.hand==="left"?1:-1:from.hand)>0?19:9;
-      const j=dest.hand>0?19:9;
+      const j=e.kind==="trail" && !e.target?i:dest.hand>0?19:9;
       const x=from.pose[i]!,y=from.pose[i+1]!;
       const trace=e.kind==="trail" && !e.target && routine.quality!=="off" && !settings.reduced?
         Array.from({length:routine.quality==="light"?5:9},(_,j)=>{

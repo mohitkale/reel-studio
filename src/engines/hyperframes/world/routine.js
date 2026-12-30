@@ -1,11 +1,13 @@
 // Composition time belongs to speech and captions. Only choreography, props,
 // effects and the lens sample the retimed visual clock.
-function routineCamera(clock,bodies,width,height,captioned,split=false,brand=false){
+function routineCamera(clock,bodies,width,height,captioned,split=false,frame){
   const c=clock.cue, shot=c?.shot??"wide";
-  const tall=height>width, top=tall?112:38;
-  const safe=height-(tall?(brand?(captioned?690:438):captioned?375:156):captioned?216:48);
+  const tall=height>width;
+  const top=frame?.t??38, edge=frame?Math.max(frame.l,width-frame.r):44;
+  const safe=frame?frame.b-(captioned?(tall?212:width===height?136:60):0):
+    height-(captioned?216:48);
   const base=Math.min(width/1920,safe/926,1);
-  const master={x:(width-1920*base)/2,y:(safe-926*base)/2,z:base,safe};
+  const master={x:(width-1920*base)/2,y:(top+safe-926*base)/2,z:base,safe};
   if(shot==="wide" && !split){
     const jolt=(c?.shake??0)*12*(1-smooth((clock.audio-(c?.at??0))/Math.max(.25,(c?.end??2)-(c?.at??0))))**2;
     return {...master,x:master.x+jolt*Math.sin(47*clock.beat),y:master.y+jolt*Math.cos(37*clock.beat)};
@@ -55,20 +57,20 @@ function routineCamera(clock,bodies,width,height,captioned,split=false,brand=fal
   const envelope=shot==="feet"?spread+365*scale:shot==="hands"?268*scale:
     shot==="reaction"?424*scale:spread+474*scale;
   const span=shot==="feet"?310:shot==="hands"?265:shot==="reaction"?430:772;
-  const z=Math.min(limit,(width-88)/Math.max(1,right-left,envelope),
+  const z=Math.min(limit,(width-2*edge)/Math.max(1,right-left,envelope),
     room/Math.max(1,low-high,span*scale));
   const safety=(value,start,end)=>Math.max(start,Math.min(end,value));
   const shake=(c?.shake??0)*14*(1-u)**2;
   const aimX=width/2-cx*z+shake*Math.sin(47*clock.beat);
   const aimY=top+room/2-cy*z+shake*Math.cos(37*clock.beat);
   const bound=(value,size,extent)=>extent>size?safety(value,size-extent,0):value;
-  const x=safety(bound(aimX,width,1920*z),44-left*z,width-44-right*z);
+  const x=safety(bound(aimX,width,1920*z),edge-left*z,width-edge-right*z);
   const y=safety(bound(aimY,height,1080*z),top-high*z,safe-low*z);
   if(shot!=="whip" && shot!=="push-in")return {x,y,z,safe};
   const travel=shot==="whip"?smooth((u-.15)/.7):u;
   const before=clock.previous;
   const start=before && !["whip","push-in"].includes(before.shot)
-    ?routineCamera({...clock,cue:before,previous:undefined},bodies,width,height,captioned,split,brand):master;
+    ?routineCamera({...clock,cue:before,previous:undefined},bodies,width,height,captioned,split,frame):master;
   return {x:mix(start.x,x,travel),y:mix(start.y,y,travel),z:mix(start.z,z,travel),safe};
 }
 
@@ -239,7 +241,7 @@ function routineHead(rig,d){
   rear.setAttribute("opacity",behind);
   move(id+"Profile",0,0,0,d.headProfile<0?-1:1,1);
   move(id+"Face",d.gaze*13+d.headProfile*38,0,0,1-.2*turn,1);
-  for(const s of [-1,1])move(id+"Iris"+s,d.gaze*9-s*3,3);
+  for(const s of [-1,1])move(id+"Iris"+s,d.gaze*9-s*3,3+11*d.lookY);
   el(id+"SideEye").setAttribute("transform",el(id+"Eye1").getAttribute("transform"));
   el(id+"SideMouth").innerHTML=el(id+"Jaw").innerHTML;
   const shirt=el(id+"Shirt");
@@ -309,6 +311,7 @@ function clearRoutine(){
   el("routineSet").innerHTML=el("routineLight").innerHTML="";
   delete el("routineSet").dataset.location;
   el("caption").style.removeProperty("top");
+  if(data.square)el("world").ownerSVGElement.setAttribute("viewBox","0 0 1920 1080");
   for(const {id,member,node} of rigs.values()){
     for(const key of ["Front","Profile","Back"])el(id+key).removeAttribute("opacity");
     el(id+"Profile").removeAttribute("transform");
@@ -397,8 +400,9 @@ function drawRoutine(shot){
   }
   const tall=data.vertical && data.settings.portrait==="fill";
   const split=data.vertical && !tall;
-  if(tall)el("caption").style.top=data.settings.credit?"1365px":"1650px";
-  const camera=routineCamera(clock,sample,data.vertical?1080:1920,tall?1920:split?1056:1080,
-    !split && shot.lines.some(l=>l.caption),split && !reduced,!!data.settings.credit);
+  if(tall)el("caption").style.top=(data.safe.b-104)+"px";
+  if(data.square)el("world").ownerSVGElement.setAttribute("viewBox","0 0 1080 1080");
+  const camera=routineCamera(clock,sample,data.vertical || data.square?1080:1920,tall?1920:split?1056:1080,
+    !split && shot.lines.some(l=>l.caption),split && !reduced,split?undefined:data.safe);
   move("camera",camera.x,camera.y,0,camera.z);
 }

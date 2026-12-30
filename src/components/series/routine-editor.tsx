@@ -107,12 +107,14 @@ function BeatStrip({r,at,seek,name,actors}:{r:Routine;at:number;seek:(n:number)=
     {plan?.roles.map(({actor:id,delay},i)=>{
       if(delay>position)return <p key={id}>{name(id)} · enters on beat {delay}</p>;
       const current=plan.moves.findLast(m=>m.at<=position-delay)!;
-      const {step,feet:marks}=current.parts[i]!;
+      const {step,feet:marks,x,to}=current.parts[i]!;
+      const note=step==="slide" && x!==to?"Glide":
+        step==="kneel" && x===to?"Kneel":undefined;
       const interval=marks.length>Math.ceil(current.beats)?current.beats/marks.length:1;
       return <div key={id} className="grid gap-1 text-xs">{name(id)} · {step}
         <div className={row}>{marks.map(({swing},j)=><button type="button" key={j}
           className={"rounded border px-2 py-1 "+(j===Math.min(marks.length-1,Math.floor((position-delay-current.at)/interval))?"bg-primary text-primary-foreground":"")}
-          onClick={()=>seek(current.at+delay+j*interval)}>{j+1} {swing>0?"L":swing<0?"R":"·"}</button>)}</div>
+          onClick={()=>seek(current.at+delay+j*interval)}>{j+1} {note??(swing>0?"L":swing<0?"R":"·")}</button>)}</div>
       </div>;
     })}
     <p className="text-xs text-muted-foreground">Cues start at beat 0. L or R steps while the opposite foot supports. A dot holds both feet.</p>
@@ -189,7 +191,7 @@ export function RoutineEditor({episodeId,cast,shot,world,locked,format,music,sil
       <NumberField label="BPM" min={60} max={180} value={bpm} set={bpm=>update({bpm})}/>
       <NumberField label="First beat (s)" max={30} value={r.offset??0} set={offset=>update({offset})}/>
       <NumberField label="Loops" min={1} max={16} step={1} value={r.loops??1} set={loops=>update({loops})}/>
-      <Choice label="Frame" items={["16:9","9:16","1:1"]} value={format} set={format=>change({},world,{format})}/>
+      <fieldset disabled={locked}><Choice label="Frame" items={["16:9","9:16","1:1"]} value={format} set={format=>change({},world,{format})}/></fieldset>
       {!shot.storytime && <label>9:16 phone layout
         <NativeSelect disabled={locked} value={world.portrait??"split"} onChange={e=>
           change({},{...world,portrait:e.target.value==="fill"?"fill":"split"})}>

@@ -8,20 +8,22 @@ export function footwork(style:Routine["style"], step:Phrase["step"], beats:numb
   from:number, to:number, scale:number) {
   // Insert passing steps for a long override instead of stretching a shin
   // across the stage to finish a one-count dash.
-  const steps = Math.max(Math.ceil(beats),Math.ceil(Math.abs(to-from)/(74*scale))+1);
+  const steps = step==="slide"?Math.ceil(beats):
+    Math.max(Math.ceil(beats),Math.ceil(Math.abs(to-from)/(74*scale))+1);
   const turning = ["spin","underarm","double-turn"].includes(step);
   const dancing = ["basic","side","open-break","approach","cross-body"].includes(step);
   const traveling = Math.abs(to-from) > .01;
   const salsa = style==="salsa" && !traveling && dancing;
   const width = (turning?28:52)*scale;
   const marks = [-1,1].map(s=>from+s*52*scale);
+  const basic=salsa && step==="basic";
   // A cross-body lead steps upstage. Give each shoe its own depth
   // contact so the supporting foot never drifts with the pelvis.
   const lanes = [0,0];
   return Array.from({length:steps},(_,i)=>{
     const count = i%8;
     const settle = salsa && count%4===3;
-    const swing = settle || (!traveling && !dancing && !turning) ? 0 :
+    const swing = step==="slide" || settle || (!traveling && !dancing && !turning) ? 0 :
       (mirror?-1:1)*(turning && !traveling ? -1 : (salsa?i-Math.floor(i/4):i)%2 ? -1 : 1);
     const foot = swing<0?0:1;
     const start = marks[foot]!;
@@ -43,17 +45,20 @@ export function footwork(style:Routine["style"], step:Phrase["step"], beats:numb
         lift=35+22*Math.sin(i*2); distance=swing*37*Math.cos(i*1.8);
       } else {
         distance = count%4===0 ? side*phase*(step==="side"?64:step==="open-break"?-62:41) : 0;
-        lift = step==="basic"?23:34;
+        // Leave clearance above the floor even on a forward break,
+        // where the destination projects lower in the drawing.
+        lift = step==="basic" && salsa?38:34;
       }
     }
     if (swing) {
       const last = i>=steps-2 || (salsa && i>=steps-3);
       const progress = last ? 1 : (i+1)/(steps-1);
       if(step==="cross-body")lanes[foot]=last?0:150*Math.sin(Math.PI*progress)**2;
+      if(basic)lanes[foot]=!last && count%4===0?-23*phase*side*scale:0;
       marks[foot] = from+(to-from)*progress+swing*(last?52*scale:width)+(last || traveling?0:distance*scale);
     }
     return {swing,start,left:marks[1]!,right:marks[0]!,lift:turning?18:lift,
-      ...(step==="cross-body"?{lane,leftLane:lanes[1]!,rightLane:lanes[0]!}:{})};
+      ...(step==="cross-body" || basic?{lane,leftLane:lanes[1]!,rightLane:lanes[0]!}:{})};
   });
 }
 

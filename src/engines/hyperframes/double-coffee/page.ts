@@ -14,13 +14,13 @@ export function cafePage(
   episode: SeriesEpisode, timeline: SeriesTimeline, aspect: SeriesAspect,
   options: { scale?: number; audio?: boolean; preview?: { offset: number; length: number } } = {},
 ) {
-  const { w, h } = SERIES_FRAMES[aspect];
+  const { w, h, safe } = SERIES_FRAMES[aspect];
   const vertical = aspect === "9:16", square = aspect === "1:1";
   const scale = Math.min(1, options.scale || 1);
   const width = 2*Math.round(w*scale/2), height = 2*Math.round(h*scale/2);
   const length = options.preview?.length ?? timeline.total;
   const data = {
-    ...illustratedPlan(episode,timeline), visRate: VIS_RATE, vertical, square,
+    ...illustratedPlan(episode,timeline), visRate: VIS_RATE, vertical, square, safe,
     offset: options.preview?.offset ?? 0, length,
   };
   const world = !!episode.world;

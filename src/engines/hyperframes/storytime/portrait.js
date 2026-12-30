@@ -4,7 +4,8 @@ function storyEyes(f,sheet){
   const {face,look}=f.key;
   const alert=face==="shock", flat=face==="flat", calm=face==="content";
   const closed=calm||face==="joy"||face==="squint"||f.blink;
-  const [gx,gy]=({viewer:[-2,0],away:[-19,-2],up:[8,-20],prop:[14,16]})[look??"prop"];
+  const [gx,gy]=f.dance && (!look || look==="prop")?[12,f.dance.lookY*15]:
+    ({viewer:[-2,0],away:[-19,-2],up:[8,-20],prop:[14,16]})[look??"prop"];
   const profile=f.key.view==="profile", front=f.key.view==="front";
   return (profile?[1]:[-1,1]).map(side=>{
     const left=side<0;
