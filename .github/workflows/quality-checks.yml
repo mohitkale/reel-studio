@@ -4,7 +4,7 @@ on:
     outputs:
       verified:
         description: Commit verified by this workflow
-        value: ${{ jobs.verified.result == 'success' && github.sha || '' }}
+        value: ${{ jobs.verified.result == 'success' && jobs.browser-report.result == 'success' && github.sha || '' }}
 permissions:
   contents: read
 
@@ -151,6 +151,7 @@ jobs:
     name: browser (${{ matrix.group }}, ubuntu-latest)
     outputs:
       creation: ${{ steps.done.outputs.creation }}
+      keyboard: ${{ steps.done.outputs.keyboard }}
       studio: ${{ steps.done.outputs.studio }}
     strategy:
       fail-fast: false
@@ -162,6 +163,9 @@ jobs:
           - group: studio
             port: 3287
             writer: 3299
+          - group: keyboard
+            port: 3387
+            writer: 3399
     runs-on: ubuntu-latest
     timeout-minutes: 40
     env:
@@ -192,6 +196,10 @@ jobs:
         with:
           path: .next/cache
           key: ${{ steps.compiler.outputs.cache-primary-key }}
+      - name: Collect the full suite without filters or a server
+        run: npm run test:e2e -- --list --reporter=json
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/inventory.json
       - name: Run browser journeys
         id: journeys
         run: npm run test:e2e
@@ -202,6 +210,14 @@ jobs:
           E2E_SERVER: start
           E2E_REUSE_BUILD: "1"
           CI: "true"
+      - name: Require every assigned test exactly once
+        id: done
+        if: success() && steps.journeys.outcome == 'success'
+        env:
+          E2E_GROUP: ${{ matrix.group }}
+        run: |
+          test -s "test-results/reports/blobs/$E2E_GROUP.zip"
+          node --import tsx scripts/verify-e2e-coverage.ts
       - name: Keep browser reports even after a test failure
         if: always() && steps.journeys.outcome != 'skipped'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -216,12 +232,9 @@ jobs:
         with:
           name: e2e-traces-${{ matrix.group }}-${{ github.run_attempt }}
           path: test-results/${{ matrix.group }}
-      - id: done
-        if: success() && steps.journeys.outcome == 'success'
-        run: echo "${{ matrix.group }}=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
 
   browser-report:
-    # Start as soon as both browser jobs finish, alongside slower platform checks.
+    # Merge in parallel with the platform verdict. Both are required by workflow_call.
     needs: browser
     if: always() && !cancelled()
     runs-on: ubuntu-latest
@@ -230,26 +243,42 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - uses: ./.github/actions/setup-cached-node
-      - run: npm ci --prefer-offline --ignore-scripts
-      - name: Collect the full suite without filters or a server
-        run: npm run test:e2e -- --list --reporter=json
-        env:
-          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/inventory.json
+          sparse-checkout-cone-mode: false
+          sparse-checkout: |
+            /.nvmrc
+            /package-lock.json
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .nvmrc
+      - name: Install just the locked Playwright CLI and core for report merging
+        run: |
+          mkdir report-cli
+          jq -e '
+            .packages["node_modules/playwright"] as $cli |
+            .packages["node_modules/playwright-core"] as $core |
+            select(.lockfileVersion == 3 and $cli.integrity and $core.integrity and
+              $cli.dependencies["playwright-core"] == $core.version) |
+            {lockfileVersion, packages: {
+              "": {dependencies: {playwright: $cli.version}},
+              "node_modules/playwright": $cli, "node_modules/playwright-core": $core
+            }}
+          ' package-lock.json > report-cli/package-lock.json
+          jq '.packages[""]' report-cli/package-lock.json > report-cli/package.json
+          npm ci --prefix report-cli --ignore-scripts --no-audit --no-fund
       - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
         with:
           pattern: e2e-results-${{ github.sha }}-*
           path: test-results/reports
           merge-multiple: true
       - name: Merge available browser reports
-        run: npx --no-install playwright merge-reports --reporter=html test-results/reports/blobs
+        run: node report-cli/node_modules/playwright/cli.js merge-reports --reporter=html test-results/reports/blobs
         env:
           PLAYWRIGHT_HTML_OPEN: never
-      - name: Require both groups and every collected test exactly once
+      - name: Require all browser reports
         run: |
           test -s test-results/reports/blobs/creation.zip
+          test -s test-results/reports/blobs/keyboard.zip
           test -s test-results/reports/blobs/studio.zip
-          node --import tsx scripts/verify-e2e-coverage.ts
       - name: Keep the merged browser report
         if: always()
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
@@ -259,7 +288,7 @@ jobs:
           if-no-files-found: error
 
   verified:
-    needs: [process-cancellation, checks, browser, browser-report]
+    needs: [process-cancellation, checks, browser]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 2
@@ -276,6 +305,8 @@ jobs:
             $process.outputs.linux == $sha and $process.outputs.windows == $sha and
             .checks.outputs.linux == $sha and .checks.outputs.windows == $sha and
             .checks.outputs.integration == $sha and
-            .browser.result == "success" and .["browser-report"].result == "success" and
-            .browser.outputs.creation == $sha and .browser.outputs.studio == $sha
+            .browser.result == "success" and
+            (.browser.outputs.creation | test("^" + $sha + ":creation,keyboard,studio:[0-9a-f]{64}$")) and
+            .browser.outputs.creation == .browser.outputs.keyboard and
+            .browser.outputs.creation == .browser.outputs.studio
           ' <<< "$JOBS"

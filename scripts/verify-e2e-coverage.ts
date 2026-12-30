@@ -1,8 +1,14 @@
-import { readFileSync } from "node:fs";
+import { createHash } from "node:crypto";
+import { appendFileSync, readFileSync } from "node:fs";
 import { pathToFileURL } from "node:url";
 import { z } from "zod";
 
-import { browserGroups, type BrowserGroup } from "./e2e-groups";
+import {
+  browserGroup,
+  browserGroups,
+  groupNames,
+  type BrowserGroup,
+} from "./e2e-groups";
 
 // Read the installed Playwright JSON reporter's public fields. Reject multiple
 // projects/repetitions per spec instead of silently counting the first one.
@@ -64,35 +70,50 @@ function checkResult(spec: Spec) {
   throw new Error(`${spec.file} / ${spec.title}: unexpected ${result.status}`);
 }
 
+// Each runner lists the complete suite without E2E_GROUP. Only equal inventories
+// and the complete set of group outputs may pass the workflow's final check.
 export function verifyCoverage(
   inventory: unknown,
-  reports: Record<BrowserGroup, unknown>,
+  group: BrowserGroup,
+  report: unknown,
 ) {
+  const ids = new Set<string>();
   const expected = new Map<string, Spec>();
+  const populated = new Set<BrowserGroup>();
+  const manifest: string[][] = [];
   for (const spec of specs(inventory)) {
-    if (expected.has(spec.id))
-      throw new Error(`Duplicate inventory ID ${spec.id}`);
+    if (ids.has(spec.id)) throw new Error(`Duplicate inventory ID ${spec.id}`);
+    ids.add(spec.id);
     if (spec.tests[0].expectedStatus !== "passed")
       throw new Error(`Unexpected static skip or failure in ${spec.file}`);
-    expected.set(spec.id, spec);
+    const owners = groupNames.filter((name) =>
+      browserGroups[name].includes(spec.file),
+    );
+    if (owners.length !== 1)
+      throw new Error(`Expected one browser group for ${spec.file}`);
+    const [owner] = owners;
+    populated.add(owner);
+    manifest.push([spec.id, spec.file, spec.title, owner]);
+    if (owner === group) expected.set(spec.id, spec);
   }
-  const count = expected.size;
-  for (const group of ["creation", "studio"] as const) {
-    const actual = specs(reports[group]);
-    if (!actual.length) throw new Error(`Empty browser group: ${group}`);
-    for (const spec of actual) {
-      const original = expected.get(spec.id);
-      if (
-        !original ||
-        original.file !== spec.file ||
-        original.title !== spec.title
-      )
-        throw new Error(`Duplicate or unknown test in ${group}: ${spec.id}`);
-      if (!browserGroups[group].includes(spec.file))
-        throw new Error(`Wrong browser group for ${spec.file}: ${group}`);
-      checkResult(spec);
-      expected.delete(spec.id);
-    }
+  for (const name of groupNames) {
+    if (!populated.has(name)) throw new Error(`Empty browser group: ${name}`);
+  }
+
+  const actual = specs(report);
+  if (!actual.length) throw new Error(`Empty browser report: ${group}`);
+  for (const spec of actual) {
+    if (!browserGroups[group].includes(spec.file))
+      throw new Error(`Wrong browser group for ${spec.file}: ${group}`);
+    const original = expected.get(spec.id);
+    if (
+      !original ||
+      original.file !== spec.file ||
+      original.title !== spec.title
+    )
+      throw new Error(`Duplicate or unknown test in ${group}: ${spec.id}`);
+    checkResult(spec);
+    expected.delete(spec.id);
   }
   if (expected.size) {
     const missing = Array.from(
@@ -101,15 +122,23 @@ export function verifyCoverage(
     );
     throw new Error(`Missing browser tests: ${missing.join(", ")}`);
   }
-  return count;
+  manifest.sort(([a], [b]) => a.localeCompare(b));
+  return createHash("sha256").update(JSON.stringify(manifest)).digest("hex");
 }
 
 if (import.meta.url === pathToFileURL(process.argv[1] ?? "").href) {
+  const group = browserGroup(process.env.E2E_GROUP);
+  const { GITHUB_OUTPUT, GITHUB_SHA } = process.env;
+  if (!group || !GITHUB_OUTPUT || !GITHUB_SHA)
+    throw new Error("Missing CI inputs");
   const read = (name: string): unknown =>
     JSON.parse(readFileSync(`test-results/${name}.json`, "utf8"));
-  const count = verifyCoverage(read("inventory"), {
-    creation: read("reports/creation"),
-    studio: read("reports/studio"),
-  });
-  console.log(`Verified ${count} distinct browser test IDs across both jobs.`);
+  const digest = verifyCoverage(
+    read("inventory"),
+    group,
+    read(`reports/${group}`),
+  );
+  const proof = `${GITHUB_SHA}:${groupNames.join(",")}:${digest}`;
+  appendFileSync(GITHUB_OUTPUT, `${group}=${proof}\n`);
+  console.log(`Verified ${group} against the full browser inventory ${digest}`);
 }

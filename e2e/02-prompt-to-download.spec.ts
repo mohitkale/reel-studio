@@ -10,6 +10,13 @@ import {
 // Journey 2: prompt, generation view, result, change the look, download. The
 // way in is keyboard only, and every stop shows a visible focus indicator.
 test("prompt to a changed, downloaded video by keyboard", async ({ page }) => {
+  // The isolated keyboard runner has no preceding onboarding journey.
+  if (process.env.E2E_GROUP === "keyboard") {
+    const mode = await page.request.post("/api/ui-mode", {
+      data: { mode: "simple", onboarded: true, reviewBeforeMaking: false },
+    });
+    expect(mode.ok()).toBe(true);
+  }
   await useFakeWriter(page);
   await page.goto("/");
   await expect(

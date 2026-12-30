@@ -135,24 +135,29 @@ SQLite worker. Every build compiles the app. Full video matrices are manual.
 The [Node setup action](.github/actions/setup-cached-node/action.yml) keys npm
 downloads and the Next.js compiler cache on a copy of the lockfile that omits
 only the two matching app versions. Dependency versions and integrity hashes
-remain in the key. Every install uses the original lockfile. Windows and one
-Linux job save compiler inputs immediately after a successful build so later
-test failures do not discard them. Cold builds follow the same steps.
+remain in the key. Every app install uses the original lockfile. Windows and
+one Linux job save compiler inputs immediately after a successful build so
+later test failures do not discard them. Cold builds follow the same steps.
 
-CI splits the [browser files](scripts/e2e-groups.ts) by elapsed time.
+CI splits the [browser files](scripts/e2e-groups.ts) across three Linux jobs.
 Each Linux job has its own checkout, build, migrated database, writer, voice
-fixture, ports and exports. Both use one Playwright worker and zero retries.
-The `creation` job starts empty for onboarding, then runs the keyboard and batch
-journeys. The `studio` job configures its writer and makes a real pasted export
-before accessibility and automation inspect that result. Local `npm run test:e2e`
-still runs the whole suite in one installation.
+fixture, ports and exports, with one Playwright worker and zero retries.
 
-Assign each new spec file to one group. The report job compares both results
-with an unfiltered Playwright inventory at the same commit. Missing, duplicate,
-unexecuted or unexpectedly skipped tests fail verification. Only the podcast
-journey can skip when the local voice model is absent. Inspect the merged
-`playwright-report` artifact, individual `e2e-results` and failing groups'
-`e2e-traces` for diagnosis.
+- `creation` starts empty for onboarding, then covers batch, navigation and series.
+- `keyboard` sets up Simple mode and the writer before the full prompt, edit,
+  render and download journey.
+- `studio` prepares the writer and a real pasted export for accessibility and
+  automation, then covers podcast, live retry and the remaining creator tools.
+
+Local `npm run test:e2e` still runs the whole suite in one installation. Assign
+each new spec file to one group. Every job lists the full suite, checks the
+partition and requires exactly one execution of each assigned test. The gate
+requires all three jobs to agree on the revision, groups and complete inventory.
+Only the podcast journey can skip when the local voice model is absent.
+
+Report merging runs alongside verification using the Playwright CLI and core
+from the same lockfile. Both must succeed. Inspect the merged `playwright-report`
+artifact, individual `e2e-results` and failing groups' `e2e-traces` for diagnosis.
 See [agent rules](AGENTS.md#local-work-and-github-ci).
 
 ## Architecture and extensions
