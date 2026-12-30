@@ -35,21 +35,33 @@ jobs:
     outputs:
       linux: ${{ steps.done.outputs.Linux_checks }}
       windows: ${{ steps.done.outputs.Windows_checks }}
-      integration: ${{ steps.done.outputs.Windows_integration }}
-    name: ${{ matrix.lane }} (${{ matrix.os }})
+      linux_unit: ${{ steps.done.outputs.Linux_unit }}
+      windows_unit: ${{ steps.done.outputs.Windows_unit }}
+      linux_integration: ${{ steps.done.outputs.Linux_integration }}
+      windows_integration_1: ${{ steps.done.outputs.Windows_integration1 }}
+      windows_integration_2: ${{ steps.done.outputs.Windows_integration2 }}
+    name: ${{ matrix.lane }}${{ matrix.shard && format(' {0}/2', matrix.shard) || '' }} (${{ matrix.os }})
     strategy:
       fail-fast: false
       matrix:
         include:
           - os: ubuntu-latest
             lane: checks
-            integration: true
           - os: windows-latest
             lane: checks
             build: true
+          - os: ubuntu-latest
+            lane: unit
+          - os: windows-latest
+            lane: unit
+          - os: ubuntu-latest
+            lane: integration
           - os: windows-latest
             lane: integration
-            integration: true
+            shard: 1
+          - os: windows-latest
+            lane: integration
+            shard: 2
     runs-on: ${{ matrix.os }}
     timeout-minutes: 40
     env:
@@ -64,10 +76,10 @@ jobs:
       - id: node
         uses: ./.github/actions/setup-cached-node
       - name: Install Linux FFmpeg with mirror fallback
-        if: runner.os == 'Linux'
+        if: runner.os == 'Linux' && matrix.lane != 'unit'
         run: bash scripts/install-ci-ffmpeg.sh
       - name: Install pinned Windows FFmpeg
-        if: runner.os == 'Windows'
+        if: runner.os == 'Windows' && matrix.lane != 'unit'
         shell: pwsh
         run: |
           $archive = Join-Path $env:RUNNER_TEMP 'ffmpeg-9.0.2.zip'
@@ -85,25 +97,29 @@ jobs:
           if (-not (Test-Path (Join-Path $bin 'ffprobe.exe'))) { throw 'FFprobe is missing' }
           $bin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
       - run: ffmpeg -version
+        if: matrix.lane != 'unit'
       - run: ffprobe -version
+        if: matrix.lane != 'unit'
       - run: npm ci --prefer-offline
       - run: npm run typecheck
         if: matrix.lane == 'checks'
       - run: npm run lint
         if: matrix.lane == 'checks'
       - name: Run unit tests
-        if: matrix.lane == 'checks'
+        id: unit
+        if: matrix.lane == 'unit'
         run: npm run test:unit
       - name: Feature parity (docs/FEATURES.md matches routes, pages and MCP tools)
         if: matrix.lane == 'checks'
         run: npm run test:parity
       - name: Run integration tests
-        if: matrix.integration
-        # Limit disk contention between Windows SQLite fixtures. Vitest sets
-        # the platform-specific integration test timeout in vitest.config.mts.
-        run: npm run test:int -- --maxWorkers=${{ runner.os == 'Windows' && 1 || 2 }}
+        id: integration
+        if: matrix.lane == 'integration'
+        # Vitest partitions the same project by file. Isolate Windows SQLite
+        # fixtures on separate runners and keep the existing per-worker limits.
+        run: npm run test:int -- --maxWorkers=${{ runner.os == 'Windows' && 1 || 2 }} ${{ matrix.shard && format('--shard={0}/2', matrix.shard) || '' }}
       - name: Keep synthetic reel frames and approved cover crops
-        if: matrix.integration && runner.os == 'Linux' && github.event_name == 'pull_request'
+        if: matrix.lane == 'integration' && runner.os == 'Linux' && github.event_name == 'pull_request'
         uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
         with:
           name: script-reel-frames
@@ -122,6 +138,7 @@ jobs:
       - run: npm run test:phonemizer
         if: matrix.lane == 'checks'
       - run: npm run release:check
+        id: release
         if: matrix.lane == 'checks'
       # Only reuse compiler inputs. Build the app and run the journeys every time.
       - name: Restore Next.js compiler cache
@@ -134,6 +151,7 @@ jobs:
           restore-keys: |
             next-${{ runner.os }}-${{ runner.arch }}-${{ steps.node.outputs.node-version }}-${{ hashFiles('.nvmrc', '.artifacts/ci-lock.json', 'next.config.ts', 'tsconfig.json', 'postcss.config.*') }}-
       - run: npm run build
+        id: build
         if: matrix.build
         env:
           DATABASE_URL: file:./ci.db
@@ -144,8 +162,15 @@ jobs:
           path: .next/cache
           key: ${{ steps.compiler.outputs.cache-primary-key }}
       - id: done
+        if: >-
+          success() && (
+            (matrix.lane == 'unit' && steps.unit.outcome == 'success') ||
+            (matrix.lane == 'integration' && steps.integration.outcome == 'success') ||
+            (matrix.lane == 'checks' && steps.release.outcome == 'success' &&
+              (runner.os == 'Linux' || steps.build.outcome == 'success'))
+          )
         shell: bash
-        run: echo "${RUNNER_OS}_${{ matrix.lane }}=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+        run: echo "${RUNNER_OS}_${{ matrix.lane }}${{ matrix.shard }}=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
 
   browser:
     name: browser (${{ matrix.group }}, ubuntu-latest)
@@ -304,7 +329,10 @@ jobs:
             $process.result == "success" and .checks.result == "success" and
             $process.outputs.linux == $sha and $process.outputs.windows == $sha and
             .checks.outputs.linux == $sha and .checks.outputs.windows == $sha and
-            .checks.outputs.integration == $sha and
+            .checks.outputs.linux_unit == $sha and .checks.outputs.windows_unit == $sha and
+            .checks.outputs.linux_integration == $sha and
+            .checks.outputs.windows_integration_1 == $sha and
+            .checks.outputs.windows_integration_2 == $sha and
             .browser.result == "success" and
             (.browser.outputs.creation | test("^" + $sha + ":creation,keyboard,studio:[0-9a-f]{64}$")) and
             .browser.outputs.creation == .browser.outputs.keyboard and

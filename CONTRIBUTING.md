@@ -128,9 +128,16 @@ The full Linux and Windows checks run on `main`, nightly, for tags through
 Release and on PRs that touch risky paths (including browser tests) or carry
 `ci:full`. Other labels leave running checks alone.
 
-Full verification includes native Linux and Windows builds, process cancellation
-checks on both platforms and a dedicated Windows integration runner with one
-SQLite worker. Every build compiles the app. Full video matrices are manual.
+Full verification includes native builds, process cancellation checks and
+separate unit and integration jobs on Linux and Windows. Linux integration
+uses two workers. Windows runs both Vitest shards (`1/2` and `2/2`) on separate
+runners with one worker each to isolate SQLite fixtures. The gate requires
+both shards for the same revision. Every build compiles the app. Full video
+matrices are manual.
+
+Keep CI within GitHub's free allowances. Use standard GitHub-hosted runners
+for this public repository and keep the default cache storage limit. Report
+elapsed time and total runner minutes separately from billable usage.
 
 The [Node setup action](.github/actions/setup-cached-node/action.yml) keys npm
 downloads and the Next.js compiler cache on a copy of the lockfile that omits
