@@ -16,8 +16,10 @@ function routineClock(plan, seconds, quiet=false) {
       cue.time==="slow"?u*(.32+.68*u):u-Math.sin(u*2*Math.PI)*.78/(2*Math.PI);
     beat=cue.at+v*width;
   }
-  const previous=cue?.shot==="whip"?plan.camera[plan.camera.indexOf(cue)-1]:undefined;
-  return {audio,beat,cue:quiet?undefined:cue,previous,seconds:seconds+(beat-audio)/rate};
+  const whip=cue?.shot==="whip"?plan.camera.indexOf(cue):-1;
+  const previous=whip>=0?plan.camera[whip-1]:undefined;
+  const next=whip>=0?plan.camera[whip+1]:undefined;
+  return {audio,beat,cue:quiet?undefined:cue,previous,next,paired:plan.paired,seconds:seconds+(beat-audio)/rate};
 }
 
 /** @param {import("./routine-plan").RoutinePlan} plan */
@@ -118,8 +120,10 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
       const lift=(loose?air*foot.lift:0)+18*Math.sin(stepOut*pi)**2;
       const roll=loose?air*(25-48*swing)*face:0;
       const landing=(s>0?foot.leftLane:foot.rightLane)??0;
-      const inDepth=(crossing && !follower) || (step==="basic" && !quiet);
-      const lane=inDepth ? loose?lerp(foot.lane??0,landing,swing):landing : 0;
+      // Put the follower downstage so a hat cannot hide the lead's eyes.
+      // Apply the offset to each landing, never to an already planted foot.
+      const laneScale=crossing?(follower?-.5:1):step==="basic" && !quiet?1:0;
+      const lane=(loose?lerp(foot.lane??0,landing,swing):landing)*laneScale;
       return {x,y:880-role.depth-lane-k*(32+lift),roll,lane,lift};
     });
     const depth=role.depth+(ankles[0].lane+ankles[1].lane)/2;
@@ -145,14 +149,19 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
     }
     // In a change of hands both dancers close the gap before the far arm reaches.
     const close=move.hold==="change" && index<2?accent*smooth((p-.22)/.22):0;
+    const pass=crossing && follower?Math.sin(pi*p)**4:0;
     const brace=move.hold==="support" && index<2?accent:0;
     hipShift=hipShift*accent+face*(dodge*29-lunge*17-12*recoil+close*24+brace*(26+(index===0?14*dip:0)));
-    lean=lean*accent+face*((follower?-1:1)*supported*51+close*9+gather*17-28*dodge+13*kneel-29*recoil+10*settle+12*plotLaugh());
+    lean=lean*accent+face*((follower?-1:1)*supported*51+close*5+gather*17-28*dodge+13*kneel-29*recoil+10*settle+12*plotLaugh());
     lean+=(gliding?travel:face)*lunge*(21-30*smooth((p-.6)/.28));
     lean+=hand*(14*extend-10*wind+4*follow);
     hipShift+=hand*(12*extend-17*wind);
     function plotLaugh(){return laughing*(.65+.35*pulse);}
-    drop=drop*accent+95*kneel+61*dodge+54*lunge+33*gather+29*dip+22*recoil+11*plotLaugh();
+    const breath=quiet?0:Math.sin(pi*local);
+    // Keep weight moving through long held poses, with an extra duck
+    // on the downstage pass and a small recoil when the canopy is hit.
+    drop=drop*accent+44*pass+95*kneel+(61+9*breath)*dodge+(54+8*breath)*lunge+
+      (7*breath+13*Math.abs(deflect))*during("umbrella")+33*gather+29*dip+22*recoil+11*plotLaugh();
     const x=(ankles[0].x+ankles[1].x)/2+k*(hipShift-face*18.5*kneel);
     const pelvis=31*project;
     const shoulder=76*(role.build??1)*project*(1-(index===0?.36:0)*close);
@@ -163,7 +172,7 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
       y=Math.max(y,a.y-Math.sqrt(Math.max(0,(195*k)**2-dx**2)));
     });
     const rad=lean*pi/180;
-    const headX=x+k*(258*Math.sin(rad)+8*profile+spread*accent);
+    const headX=x+k*(258*Math.sin(rad)+8*profile+spread*accent-face*(36*close+22*kneel));
     const headY=y-k*261*Math.cos(rad);
     const pose=[x,y,0,lean,headX,headY,lean*.55+nod*accent+5*plotLaugh()];
     for(const s of [-1,1]){
@@ -188,12 +197,12 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
           default: dx=side*(73+23*wave);dy=24+46*wave;
         }
       }
-      if(turn){dx=side*(51+24*rear);dy=front?-118:24;}
+      if(turn){dx=side*(76+24*rear);dy=front?-95:24;}
       if(step==="throw" || step==="offer" || step==="umbrella" || step==="block"){
         dx=front?(step==="umbrella"?80+hand*deflect*21:141)*side:side*50;
         dy=front?(step==="umbrella"?-88:step==="offer"?11:step==="throw"?-20-56*pulse:-71):80;
       }
-      if(step==="impact" || step==="dodge" || step==="slide"){dx=side*118;dy=front?-87:42;}
+      if(step==="impact" || step==="dodge" || step==="slide"){dx=side*(118+11*breath);dy=front?-87+15*breath:42-19*breath;}
       if(step==="anticipate" || step==="recover" || step==="laugh"){dx=side*(step==="laugh"?-20:50);dy=59+24*pulse;}
       if(step==="dip" || step==="cheer" || flourish){dx=side*97;dy=side===direction?-114:-68+23*pulse;}
       if(kneel){dx=side*(front?108:45);dy=front?43:106;}
@@ -310,7 +319,7 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
       const change=hold==="change"?smooth((u-.36)/.2):0;
       const identity=a.move.parts[0].hand??side;
       const other=a.move.parts[1].hand??-side;
-      const level=(hold==="support"?-12:32)-158*lift;
+      const level=(hold==="support"?-12:32)-116*lift;
       // Use a single meeting point for the follower throughout a change.
       // Bring the second hand in before letting the first one go.
       const join=()=>{
@@ -346,8 +355,18 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
         // transfers from the joined wrist to the follower's back in a dip.
         const support=hold==="support";
         for(const [body,s] of [[a,-identity],[b,-other]]){
-          const x=body.pose[0]+s*body.k*(support?137:76);
-          guide(body,s,x,body.pose[1]-(support?182:34)*body.k,s*53,reach*body.accent);
+          if(support){
+            // Anchor the free arm to the turning shoulder. A pelvis-relative
+            // target folds the forearm across the eyes during a deep dip.
+            const [sx,sy]=socket(body.pose,s,body.k,1);
+            const open=body===b?body.dip:0;
+            const dx=lerp(95,146,open),dy=lerp(-86,34,open);
+            // Preserve the open line through consecutive support moves.
+            // The reach already eases in and out at a change of holds.
+            guide(body,s,sx+s*dx*body.k,sy+dy*body.k,-s*(131-54*open),reach);
+          }else{
+            guide(body,s,body.pose[0]+s*76*body.k,body.pose[1]-34*body.k,s*53,reach*body.accent);
+          }
         }
         if(support && b.dip && identity===side){
           const angle=b.pose[3]*pi/180;

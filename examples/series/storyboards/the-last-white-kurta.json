@@ -39,9 +39,24 @@
           "crowd": { "count": 9, "mood": "excited" },
           "actors": [
             { "actor": "dev", "x": 880, "facing": "right" },
-            { "actor": "rina", "x": 255 },
-            { "actor": "om", "x": 1530 },
-            { "actor": "tuli", "x": 1780, "facing": "left" }
+            { "actor": "rina", "x": 305, "acting": [
+              { "at": 0, "pose": "show", "face": "proud" },
+              { "at": 3.5, "pose": "brace", "face": "shock" },
+              { "at": 11.5, "pose": "show", "face": "proud" },
+              { "at": 13.1, "pose": "flinch", "face": "curious" },
+              { "at": 23.5, "pose": "show", "face": "joy" }
+            ] },
+            { "actor": "om", "x": 1530, "acting": [
+              { "at": 0, "pose": "rest", "face": "proud" },
+              { "at": 13.4, "pose": "brace", "face": "shock" },
+              { "at": 15.5, "pose": "rest", "face": "uneasy" },
+              { "at": 23, "pose": "show", "face": "proud" }
+            ] },
+            { "actor": "tuli", "x": 1780, "facing": "left", "acting": [
+              { "at": 0, "pose": "listen", "face": "curious" },
+              { "at": 17.2, "pose": "show", "face": "tender" },
+              { "at": 22.5, "pose": "show", "face": "joy" }
+            ] }
           ],
           "storytime": {
             "set": "study", "framing": "full", "prop": "none",
@@ -60,33 +75,34 @@
             "moves": [
               { "step": "anticipate", "beats": 4, "parts": [{ "actor": "rina", "step": "anticipate" }] },
               { "step": "dodge", "beats": 6, "parts": [{ "actor": "rina", "step": "throw", "to": 510 }, { "actor": "dev", "to": 1080 }] },
-              { "step": "slide", "beats": 6, "parts": [{ "actor": "om", "step": "throw", "to": 1390 }, { "actor": "dev", "to": 830 }, { "actor": "rina", "step": "side", "to": 280 }] },
+              { "step": "slide", "beats": 6, "parts": [{ "actor": "om", "step": "throw", "to": 1500 }, { "actor": "dev", "to": 830 }, { "actor": "rina", "step": "side", "to": 315 }] },
               { "step": "spin", "beats": 4 },
               { "step": "umbrella", "beats": 10, "parts": [{ "actor": "om", "step": "throw" }, { "actor": "rina", "step": "throw" }] },
-              { "step": "recover", "beats": 4, "parts": [{ "actor": "om", "step": "side", "to": 1680 }, { "actor": "tuli", "step": "approach", "to": 1280 }] },
+              { "step": "recover", "beats": 4, "parts": [{ "actor": "om", "step": "side", "to": 1750 }, { "actor": "tuli", "step": "approach", "to": 1280 }] },
               { "step": "rest", "beats": 6, "parts": [{ "actor": "tuli", "step": "offer", "to": 1180 }] },
               { "step": "kneel", "beats": 8, "parts": [{ "actor": "tuli", "step": "offer", "to": 1090 }] },
-              { "step": "impact", "beats": 4, "parts": [{ "actor": "om", "step": "throw" }, { "actor": "rina", "step": "throw" }, { "actor": "tuli", "step": "cheer", "to": 1300 }] },
+              { "step": "impact", "beats": 4, "parts": [{ "actor": "om", "step": "throw" }, { "actor": "rina", "step": "throw" }, { "actor": "tuli", "step": "cheer", "to": 1200 }] },
               { "step": "laugh", "beats": 6, "parts": [{ "actor": "rina", "step": "cheer" }, { "actor": "om", "step": "laugh" }, { "actor": "tuli", "step": "laugh" }] },
-              { "step": "finish", "beats": 2 }
+              { "step": "finish", "beats": 2, "parts": [{ "actor": "tuli", "step": "finish" }] }
             ],
             "camera": [
               { "at": 0, "shot": "push-in" },
-              { "at": 4, "shot": "wide" },
+              { "at": 4, "shot": "two-shot", "actor": "rina" },
               { "at": 6, "shot": "track", "actor": "dev" },
-              { "at": 10, "shot": "track", "time": "ramp", "beats": 5 },
-              { "at": 20, "shot": "track", "time": "slow", "beats": 4 },
+              { "at": 10, "shot": "two-shot", "actor": "om", "time": "ramp", "beats": 4 },
+              { "at": 14, "shot": "track" },
+              { "at": 20, "shot": "two-shot", "actor": "om", "time": "slow", "beats": 4 },
+              { "at": 24, "shot": "track", "actor": "dev" },
               { "at": 27, "shot": "reaction", "actor": "om" },
               { "at": 30, "shot": "reaction" },
-              { "at": 34, "shot": "wide" },
+              { "at": 34, "shot": "two-shot", "actor": "tuli" },
               { "at": 38, "shot": "reaction", "actor": "tuli" },
-              { "at": 40, "shot": "track" },
+              { "at": 40, "shot": "two-shot", "actor": "tuli" },
               { "at": 43, "shot": "hands", "actor": "tuli" },
-              { "at": 46, "shot": "reaction" },
               { "at": 48, "shot": "wide", "time": "pause", "beats": 1, "shake": 0.4 },
-              { "at": 49, "shot": "track", "actor": "dev" },
+              { "at": 49, "shot": "two-shot", "actor": "tuli" },
               { "at": 52, "shot": "reaction", "actor": "dev" },
-              { "at": 58, "shot": "wide" }
+              { "at": 58, "shot": "two-shot", "actor": "tuli" }
             ],
             "effects": [
               { "at": 7, "kind": "balloon", "from": "rina", "target": "dev", "hit": "miss", "color": "#fa3287", "flight": 2 },

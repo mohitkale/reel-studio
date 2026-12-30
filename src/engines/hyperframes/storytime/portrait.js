@@ -138,19 +138,13 @@ function storyFeatures(frame,actor,sheet,palette){
   if(!d)return features(frame);
   const yaw=d.headProfile+.4*d.gaze*d.headRear**2;
   const extent=Math.abs(yaw),side=yaw<0?-1:1;
-  const visible=smooth((d.headRear+.2)/.45);
-  if(!visible)return "";
-  const amount=extent<.4?smooth(extent/.4):smooth((extent-.4)/.6);
-  const from=extent<.4?"front":"three-quarter";
-  const to=extent<.4?"three-quarter":"profile";
-  function layer(view,alpha,active){
-    if(!alpha)return "";
-    const f={...frame,key:{...frame.key,view},sheet:frame.sheet||!active};
-    return `<g transform="scale(${view==="front"?1:side} 1)" opacity="${alpha}">
-      ${features(f)}
-    </g>`;
-  }
-  return `<g opacity="${visible}">${layer(from,1-amount,amount<.5)}${layer(to,amount,amount>=.5)}</g>`;
+  // Switch cels at the silhouette change. The head pivot and gaze
+  // keep moving between drawings without superimposing two sets of eyes.
+  const view=extent<.22?"front":extent<.73?"three-quarter":"profile";
+  const shift=view==="front"?22*yaw:side*(extent-(view==="profile"?.9:.4))*30;
+  return `<g transform="translate(${shift} 0) scale(${view==="front"?1:side} 1)">
+    ${features({...frame,key:{...frame.key,view}})}
+  </g>`;
 }
 
 function storyHead(f,actor,palette){
@@ -171,7 +165,10 @@ function storyHead(f,actor,palette){
     ${sheet.hair==="braids"?[-1,1].map(side=>`<g transform="translate(${side*192} 44) rotate(${f.bounce+side*-8})">
       ${repeat(4,i=>`<ellipse cx="${i%2?8:-8}" cy="${i*46}" rx="${53-i*4}" ry="43" fill="${hair}"/>`)}
       <path d="M-36 155L39 160L32 184L-33 180Z" fill="${accent}"/></g>`).join(""):""}
-    ${storyFeatures(f,actor,sheet,palette)}
+    ${f.dance?.headRear<-.24?`<g fill="none">
+      <path d="M-149 23Q-158 94-106 131M-82 59Q-73 115-29 145M73 144Q125 120 149 54" stroke="#ffded4" opacity=".18" stroke-width="15"/>
+      <path d="M-73 177Q-40 204-20 212L-15 187L48 214L37 181" fill="${hair}" stroke-width="8"/>
+    </g>`:storyFeatures(f,actor,sheet,palette)}
     <g transform="rotate(${f.bounce*.22} 0 -190)">
       <path d="${quiff?"M-192 46Q-252-15-225-145L-268-190L-200-188L-212-252Q-144-217-75-248Q8-300 89-237Q159-270 210-216Q297-164 207-72Q128-30 62-108Q-29-54-126-88L-141 59Z":
         "M-163 45Q-232 16-225-88Q-217-193-91-228Q-16-252 28-218Q100-253 182-181Q223-165 224-92Q228-59 208-32Q145-49 99-126Q79-73-27-47L-15-81Q-67-39-131-38L-134 58Z"}" fill="${hair}"/>

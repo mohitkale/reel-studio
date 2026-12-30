@@ -152,6 +152,21 @@ describe("shared stage motion",()=>{
       expect(Math.sign(p[3]!)).toBe(side);
     }
   });
+  it("keeps the downstage hat and the free wrist clear of both faces",()=>{
+    const plan=shot(turn).routine!;
+    const [lead,partner]=pose(plan,28);
+    expect(partner!.depth).toBeLessThan(0);
+    expect(partner!.pose[5]!-lead!.pose[5]!).toBeGreaterThan(250);
+    for(const side of [1,-1]){
+      const dip=routinePlan({...duo,moves:[{step:"dip",hold:"support"}]},
+        cast.map((a,i)=>({...a,x:960+side*(i?155:-155)})));
+      for(const beat of [3,4,5,6]){
+        const follower=pose(dip,beat)[1]!;
+        const p=follower.pose,i=side>0?19:9;
+        expect(Math.hypot(p[i]!-p[4]!,p[i+1]!-p[5]!)).toBeGreaterThan(145*follower.k);
+      }
+    }
+  });
   it("retimes only visuals and rejoins at explicit contacts with a wide reduced fallback",()=>{
     for(const time of ["pause","slow","ramp"] as const){
       const plan=routinePlan({...duo,camera:[{at:1,shot:"push-in",beats:4,time}],
@@ -266,6 +281,18 @@ it("starts a whip in the current two-shot and fits the tall close-up above capti
     expect(end.x+end.z*person.pose[j]!).toBeGreaterThan(0);
     expect(end.x+end.z*person.pose[j]!).toBeLessThan(1080);
   }
+});
+
+it("lands the whip at reaction scale and keeps the dip closer than the master",()=>{
+  const lens=routineLens(), plan=shot(turn).routine!;
+  const frame=(beat:number)=>lens(routineClock(plan,beat*60/plan.bpm),pose(plan,beat),
+    1920,1080,false,false,SERIES_FRAMES["16:9"].safe);
+  expect(frame(47.99999).z).toBeCloseTo(frame(48).z,3);
+  expect(frame(60).z).toBeGreaterThan(frame(53).z*1.25);
+  // Both the back break and the rise from the dip used to pump the lens.
+  expect(frame(12.05).z).toBeCloseTo(frame(14).z,3);
+  expect(frame(60).z).toBeCloseTo(frame(62).z,3);
+  expect(frame(60).z).toBeCloseTo(frame(63.5).z,3);
 });
 
 it("fits the full-body two-shot above captions in portrait and landscape",()=>{

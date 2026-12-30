@@ -39,6 +39,47 @@ it("seeks into an insert on the world rig and preserves the speech overlay",()=>
   expect(seek(12.6)).toBe(hand);
 });
 
+it("uses a single opaque head through the double turn",()=>{
+  const seek=player(salsa,"16:9");
+  for(const t of [15.75,16.33,17.1,17.3]){
+    seek(t);
+    const head=["Front","Profile","Back"].map(view=>document.getElementById("hero1"+view)!);
+    const visible=head.filter(node=>node.getAttribute("display")!=="none");
+    expect(visible).toHaveLength(1);
+    expect(visible[0]!.hasAttribute("opacity")).toBe(false);
+  }
+});
+
+it("hides the kurta buttons on the rear drawing and restores them on the landing",()=>{
+  const seek=player(holi,"9:16");
+  const buttons=()=>document.querySelectorAll('#storyCast circle[r="9"][fill="#2e617f"]').length;
+  seek(8);
+  expect(buttons()).toBe(3);
+  seek(9);
+  expect(buttons()).toBe(0);
+  seek(10);
+  expect(buttons()).toBe(3);
+});
+
+it("shows the offered pinch and frames the first shirt mark during the powder exchange",()=>{
+  const {episode}=compileSeries(holi);
+  const scene=worldPlan(episode,draftTimeline(episode)).shots[0]!;
+  const mark=scene.emissions![scene.routine!.effects.findIndex(e=>e.at===45)]!;
+  const seek=player(holi,"9:16");
+  seek(21.9);
+  const pocket=document.getElementById("storyCast")!.innerHTML;
+  expect(pocket).toContain("#f55397");
+  expect(pocket).not.toContain("#be46e3");
+  seek(22.5);
+  const camera=document.getElementById("camera")!.getAttribute("transform")!;
+  const [,x,y,scale]=camera.match(/translate\(([^ ]+) ([^)]+)\).*scale\(([^ ]+)/)!;
+  const px=Number(x)+Number(scale)*mark.tx,py=Number(y)+Number(scale)*mark.ty;
+  expect(px).toBeGreaterThan(90);
+  expect(px).toBeLessThan(990);
+  expect(py).toBeGreaterThan(250);
+  expect(py).toBeLessThan(1400);
+});
+
 it("keeps Storytime marks through cuts and reconstructs seeded splashes on reverse seek",()=>{
   const seek=player(holi,"9:16");
   expect(document.getElementById("overview")).toBeTruthy();

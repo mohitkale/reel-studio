@@ -6,8 +6,9 @@ function routineCamera(clock,bodies,width,height,captioned,split=false,frame){
   const top=frame?.t??38, edge=frame?Math.max(frame.l,width-frame.r):44;
   const safe=frame?frame.b-(captioned?(tall?212:width===height?136:60):0):
     height-(captioned?216:48);
-  const base=Math.min(width/1920,safe/926,1);
-  const master={x:(width-1920*base)/2,y:(top+safe-926*base)/2,z:base,safe};
+  const full=width===1920 && !captioned;
+  const base=full?1:Math.min(width/1920,safe/926,1);
+  const master={x:(width-1920*base)/2,y:full?0:(top+safe-926*base)/2,z:base,safe};
   if(shot==="wide" && !split){
     const jolt=(c?.shake??0)*12*(1-smooth((clock.audio-(c?.at??0))/Math.max(.25,(c?.end??2)-(c?.at??0))))**2;
     return {...master,x:master.x+jolt*Math.sin(47*clock.beat),y:master.y+jolt*Math.cos(37*clock.beat)};
@@ -15,7 +16,13 @@ function routineCamera(clock,bodies,width,height,captioned,split=false,frame){
   const visible=bodies.filter(b=>b.active);
   const subject=visible.find(b=>b.actor===c?.actor)??visible[0];
   const u=c?smooth((clock.audio-c.at)/(c.end-c.at)):0;
-  const single=shot==="track" || shot==="reaction" || shot==="whip";
+  // Land a whip on the incoming reaction framing, avoiding a second
+  // zoom on the cut. Keep a standalone whip on its full-body target.
+  const reaction=shot==="reaction" || (shot==="whip" && clock.next?.shot==="reaction" &&
+    (clock.next.actor??visible[0].actor)===subject.actor);
+  const push=shot==="push-in";
+  const duet=full && clock.paired;
+  const single=shot==="track" || reaction || shot==="whip" || (push && !clock.paired);
   const group=single?[subject]:[subject,...visible.filter(b=>b!==subject).slice(0,1)];
   const points=[];
   let cx=0,cy=0;
@@ -26,16 +33,23 @@ function routineCamera(clock,bodies,width,height,captioned,split=false,frame){
     // Follow the path of travel, not the bounce at each individual step.
     // The actual joints constrain the crop when someone leaves that path.
     let x=b.followX,y=b.floor-356*k;
-    if(shot==="hands"){
-      const wrist=(b.contact||b.hand)>0?19:9;
-      point(wrist,85);
-      x=p[wrist];y=p[wrist+1];
+    if(shot==="hands" || push){
+      // Frame both faces, the connection and its destination on the
+      // costume. Following the wrist alone whips the lens during a turn.
+      point(4,tall && shot==="hands"?151:182);
+      if(!clock.paired || b.step==="offer" || b.kneel)point(0,53);
+      if(push){point(9,47);point(19,47);}
+      else point((b.contact||b.hand)>0?19:9,duet?12+53*b.grip:65);
+      // Move down with a dip without pumping the zoom when the
+      // performers raise and lower their arms across a phrase boundary.
+      y=b.floor-(duet?448-68*b.dip:clock.paired?409:348)*k;
     }else if(shot==="feet"){
-      point(14,82);point(24,82);
-      y=b.floor-85*k;
-    }else if(shot==="reaction"){
-      point(4,207);
-      x=mix(x,p[4],.64);y=mix(b.floor-485*k,p[5],.68);
+      const toe=full?46:82;
+      point(14,toe);point(24,toe);
+      y=b.floor+(full?13:tall?-85:-8)*k;
+    }else if(reaction){
+      point(4,171);
+      x=mix(x,p[4],.58);y=mix(b.floor-415*k,p[5]+72*k,.44);
     }else{
       point(4,202);point(14,61);point(24,61);point(9,56);point(19,56);
       if(b.umbrella){
@@ -53,14 +67,17 @@ function routineCamera(clock,bodies,width,height,captioned,split=false,frame){
   const low=Math.max(...points.map(p=>p[1]+p[2]));
   const spread=group.length>1?Math.abs(group[0].followX-group[1].followX):0;
   const room=safe-top;
-  const limit=shot==="hands"?3.48:shot==="feet"?2.85:shot==="reaction"?(tall?2.7:2.08):tall?2.18:1.42;
-  const envelope=shot==="feet"?spread+365*scale:shot==="hands"?268*scale:
-    shot==="reaction"?424*scale:spread+474*scale;
-  const span=shot==="feet"?310:shot==="hands"?265:shot==="reaction"?430:772;
+  const limit=reaction?3.24:shot==="feet"?(full?3.12:2.85):shot==="hands"?2.5:push?2:tall?2.18:1.42;
+  const shoes=full?212:tall?365:282;
+  const envelope=shot==="feet"?spread+shoes*scale:reaction?374*scale:
+    spread+(shot==="hands"?(tall?247:364):push?492:tall && shot==="two-shot"?368:474)*scale;
+  const upperBody=duet?524:clock.paired?433:506;
+  const span=shot==="feet"?(full?252:286):shot==="hands" || push?upperBody:reaction?342:772;
   const z=Math.min(limit,(width-2*edge)/Math.max(1,right-left,envelope),
     room/Math.max(1,low-high,span*scale));
   const safety=(value,start,end)=>Math.max(start,Math.min(end,value));
   const shake=(c?.shake??0)*14*(1-u)**2;
+  if(push && clock.paired)cx=mix(cx,(left+right)/2,.72);
   const aimX=width/2-cx*z+shake*Math.sin(47*clock.beat);
   const aimY=top+room/2-cy*z+shake*Math.cos(37*clock.beat);
   const bound=(value,size,extent)=>extent>size?safety(value,size-extent,0):value;
@@ -161,16 +178,24 @@ function routineEffects(plan,origins,beat,bodies,quiet,carried=[]){
     };
     if(target && e.stain && age>=0)
       target.marks+=stainArt(origin,quiet?1:.42+.58*smooth(age/.22));
-    if(quiet || age>2 || beat<e.launch-1.25)continue;
+    if(quiet || age>2)continue;
     const thrower=bodies.find(b=>b.actor===e.from);
+    // Show the pinch as soon as the palm is offered. Keep it visible
+    // across adjacent offer moves, right up to the release.
+    const role=plan.roles.findIndex(r=>r.actor===e.from);
+    const offering=e.kind==="powder" && thrower.step==="offer" &&
+      plan.moves.slice(thrower.index).every(m=>m.at+plan.roles[role].delay>e.launch || m.parts[role].step==="offer");
+    if(!offering && beat<e.launch-1.25)continue;
     const wrist=(e.hand?e.hand==="left":thrower.hand>0)?19:9;
     if(beat<e.launch){
       const ready=smooth((beat-e.launch+1.25)/.58);
       if(e.kind==="balloon")
         thrower.cargo+=balloonArt(thrower.pose[wrist],thrower.pose[wrist+1]-24*ready,color,ready,0);
-      if(e.kind==="powder" && thrower.step==="offer")
-        thrower.cargo+=`<g transform="translate(${thrower.pose[wrist]} ${thrower.pose[wrist+1]}) scale(${ready})" stroke="none" fill="${color}">
-          <path d="M-21 2Q-17-12-8-10Q5-28 12-10L23 2Z"/><circle cx="12" cy="-22" r="3"/></g>`;
+      if(offering)
+        thrower.cargo+=`<g transform="translate(${thrower.pose[wrist]} ${thrower.pose[wrist+1]-6}) scale(${thrower.k})" fill="${color}" stroke="#942650" stroke-width="2">
+          <path d="M-29 2Q-21-16-10-14Q4-34 15-12Q24-13 29 1Q1 12-29 2Z"/>
+          <path d="M-12-8l9-6" stroke="#ffb5cb" stroke-width="5"/>
+          <circle cx="16" cy="-24" r="4"/><circle cx="-21" cy="-20" r="3"/></g>`;
       continue;
     }
     const u=age>=0?1:clamp((beat-e.launch)/Math.max(.001,e.at-e.launch));
@@ -189,6 +214,16 @@ function routineEffects(plan,origins,beat,bodies,quiet,carried=[]){
     let art="";
     if(age<0 && e.kind==="balloon"){
       art=balloonArt(px,py,color,1,u*240);
+    }else if(age<0 && e.kind==="splash"){
+      // Trace the same parabola with a tapered crest. This keeps the
+      // return path legible when small drops cross a busy background.
+      const tail=position(Math.max(0,u-.18)),bend=position(Math.max(0,u-.09));
+      const path="M"+tail.join(" ")+"Q"+bend.join(" ")+" "+px+" "+py;
+      art=`<g fill="none" opacity=".9">
+        <path d="${path}" stroke="${color}" stroke-width="27"/>
+        <path d="${path}" stroke="#fff6d8" stroke-width="5"/>
+        <ellipse cx="${px}" cy="${py}" rx="21" ry="17" fill="${color}" stroke="none"/>
+      </g>`;
     }else if(e.kind==="jet" || e.kind==="trail"){
       const start=Math.min(u,Math.max(0,u-(e.kind==="trail"?.56:1)+Math.max(0,age)*2));
       const d=Array.from({length:13},(_,j)=>position(mix(start,u,j/12)).join(" ")).join("L");
@@ -232,18 +267,24 @@ function routineHead(rig,d){
   el(id+"Behind").innerHTML=stageArt(d,d.behind);
   el(id+"Cargo").innerHTML=stageArt(d,d.cargo);
   const side=d.profile<0?-1:1, turn=Math.abs(d.headProfile);
-  const behind=smooth((.13-d.headRear)/.46);
-  const front=el(id+"Front"),profile=el(id+"Profile"),rear=el(id+"Back");
-  for(const item of [front,profile,rear])item.setAttribute("display","inline");
-  const sideView=smooth((turn-.45)/.46);
-  front.setAttribute("opacity",(1-sideView)*(1-behind));
-  profile.setAttribute("opacity",sideView*(1-behind));
-  rear.setAttribute("opacity",behind);
+  // Keep one opaque drawing on the head. Dissolving independent eye
+  // and hair layers makes the scenery visible through a spinning face.
+  const view=d.headRear<-.24?"back":turn>.73?"profile":"front";
+  setView(rig,view);
   move(id+"Profile",0,0,0,d.headProfile<0?-1:1,1);
   move(id+"Face",d.gaze*13+d.headProfile*38,0,0,1-.2*turn,1);
   for(const s of [-1,1])move(id+"Iris"+s,d.gaze*9-s*3,3+11*d.lookY);
   el(id+"SideEye").setAttribute("transform",el(id+"Eye1").getAttribute("transform"));
   el(id+"SideMouth").innerHTML=el(id+"Jaw").innerHTML;
+  if(d.step==="laugh" && d.accent>.3 && line?.speaker!==member.id){
+    for(const s of [-1,1])move(id+"Eye"+s,0,0,0,1,0);
+    el(id+"Jaw").innerHTML=`<path d="M-91-82q30-48 60-2M31-84q29-46 60 2" fill="none" stroke-width="12"/>
+      <g transform="scale(1 ${.83+.17*Math.sin(d.age*2*Math.PI)})">
+        <path d="M-44-16Q0-2 44-16Q32 37 0 35Q-32 37-44-16Z" fill="#63243c"/>
+        <path d="M-35-10Q0 1 35-10L30 0Q0 11-30 0Z" fill="#fff1da" stroke="none"/>
+        <path d="M-19 21Q0 8 19 21Q0 37-19 21" fill="#f88581" stroke="none"/>
+      </g>`;
+  }
   const shirt=el(id+"Shirt");
   shirt.innerHTML=(d.rear<0?wardrobeBack:wardrobe)(member.design,member.color)+d.marks;
   move(id+"Shirt",0,0,d.cloth*.27,.72+.28*d.project,1);
@@ -254,8 +295,22 @@ function routineHead(rig,d){
   move(id+"Shadow",d.pose[0],880-d.depth,0,d.k,d.k);
 }
 
-// Extend the stage in its own coordinates so the full-height lens can
-// open to a wide master without stretching the original scenery.
+function marketPaving(){
+  // A shallow ellipse sets the pattern into the paving beyond the players.
+  return `<g transform="translate(960 1640) scale(1 .46)" stroke="#fff3cd" stroke-width="9" opacity=".64">
+    <circle r="538" fill="#ba4c58"/><circle r="493" fill="#e1975e"/>
+    ${repeat(12,i=>`<g transform="rotate(${i*30})">
+      <path d="M0-101Q-197-350 0-474Q197-350 0-101Z" fill="${i%2?"#b94b65":"#278385"}"/>
+      <path d="M0-182Q-101-327 0-405Q101-327 0-182Z" fill="none"/>
+      <circle cy="-338" r="18" fill="#ffcf64" stroke="none"/>
+      <circle cy="-516" r="9" fill="#fff3cd" stroke="none"/>
+    </g>`)}
+    <circle r="173" fill="#248087"/><circle r="130" fill="#ffb950"/>
+    ${repeat(8,i=>`<ellipse transform="rotate(${i*45})" cy="-71" rx="27" ry="50" fill="#d45262"/>`)}
+    <circle r="29" fill="#fff0b2"/>
+  </g>`;
+}
+// Extend the stage without stretching the original scenery.
 function dressRoutine(shot){
   const room=shot.storytime && !shot.outdoor;
   const location=room?"room":shot.environment;
@@ -273,9 +328,9 @@ function dressRoutine(shot){
     <linearGradient id="stageFloor" x2="0" y2="1">
       <stop stop-color="${floor}"/><stop offset="1" stop-color="#ac5660"/>
     </linearGradient>
-    <radialGradient id="stagePool" cx=".5" cy=".48" r=".68">
+    <radialGradient id="stagePool" cx=".5" cy=".5" r=".5">
       <stop stop-color="#fff6cc" stop-opacity=".26"/><stop offset=".75" stop-color="#fff0cd" stop-opacity=".07"/>
-      <stop offset="1" stop-color="#60395f" stop-opacity=".16"/>
+      <stop offset="1" stop-color="#fff0cd" stop-opacity="0"/>
     </radialGradient>
   </defs>
   <g stroke="none">
@@ -299,6 +354,7 @@ function dressRoutine(shot){
     </g>
     <path d="M0 1100L1184 2430H0Z" opacity=".09" fill="#622b50"/>
     <path d="M1920 1080L790 2300H1920Z" opacity=".14" fill="#ffedc6"/>
+    ${location==="market"?marketPaving():""}
   </g>`;
   el("routineLight").innerHTML='<rect x="-48" y="-50" width="2016" height="1210" fill="url(#stagePool)" stroke="none"/>';
 }
@@ -313,7 +369,6 @@ function clearRoutine(){
   el("caption").style.removeProperty("top");
   if(data.square)el("world").ownerSVGElement.setAttribute("viewBox","0 0 1920 1080");
   for(const {id,member,node} of rigs.values()){
-    for(const key of ["Front","Profile","Back"])el(id+key).removeAttribute("opacity");
     el(id+"Profile").removeAttribute("transform");
     el(id+"Behind").innerHTML=el(id+"Cargo").innerHTML="";
     node.dataset.view="";
@@ -373,7 +428,9 @@ function drawRoutine(shot){
   }
   t=audioTime;
   el("routineNear").innerHTML=fx.front;
-  const floor=soleShadows(sample)+fx.back;
+  // Subdue the set behind a reaction without tinting the performer.
+  const focus=clock.cue?.shot==="reaction"?'<path d="M-550-1750H2470V3100H-550Z" fill="#56405b" opacity=".26" stroke="none"/>':"";
+  const floor=focus+soleShadows(sample)+fx.back;
   el("routineFar").innerHTML=shot.storytime?"":floor;
   if(shot.storytime){
     const stage=el("storytime");

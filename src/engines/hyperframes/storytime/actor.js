@@ -5,6 +5,18 @@ function storyCostume(f,actor,p){
   const hood=actor.sheet?.outfit==="hoodie" || !actor.sheet?.outfit;
   const bib=actor.sheet?.outfit==="overalls";
   const style=actor.sheet?.outfit;
+  if(f.dance?.rear<0){
+    // A rear cel keeps the front placket, bib and buttons out of view.
+    return `<g transform="translate(${783+f.lean} 661) scale(${p.build} 1)">
+      <path d="M-205 389L-215 95Q-208-58-70-47L79-43Q207-36 215 109L211 389Z" fill="${cloth}"/>
+      <path d="M-207 382Q-153 226-174 71Q-112 220-116 382Z" fill="#542442" opacity=".22" stroke="none"/>
+      <path d="M-178 64Q-9 106 178 64M-40 93L-49 200" stroke-width="7" opacity=".3"/>
+      ${hood?`<path d="M-174-38Q-206 83-12 180Q192 125 180-34Q4-85-174-38Z" fill="${cloth}"/>
+        <path d="M-114 19Q-33 72 94 18M-3 59L-12 164" opacity=".35"/>`:""}
+      ${bib?'<path d="M-142-30L119 233M147-30L-112 233M-198 233H201V375H-198Z" stroke="#43738e" stroke-width="44" fill="#43738e"/>':""}
+      ${style==="kurta"?`<path d="M-93-29Q0 30 97-29M-186 300H191" stroke="${accent}" stroke-width="12"/>`:""}
+    </g>`;
+  }
   return `<g transform="translate(${783+f.lean} ${661+f.pose[1]*.41}) scale(${p.build} 1)">
     ${hood?`<path d="M-151 60Q-315-93-189-146Q-90-182 45-112Q224-129 202 40Z" fill="${cloth}"/>
       <path d="M-158 16Q-253-111-78-100L129-43L84 53Z" fill="#562536" opacity=".5"/>`:""}

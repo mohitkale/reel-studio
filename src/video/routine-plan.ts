@@ -17,14 +17,14 @@ export function footwork(style:Routine["style"], step:Phrase["step"], beats:numb
   const width = (turning?28:52)*scale;
   const marks = [-1,1].map(s=>from+s*52*scale);
   const basic=salsa && step==="basic";
-  // A cross-body lead steps upstage. Give each shoe its own depth
-  // contact so the supporting foot never drifts with the pelvis.
+  const outward=salsa && step==="side";
+  // Independent depth contacts keep the supporting sole planted through a pass.
   const lanes = [0,0];
   return Array.from({length:steps},(_,i)=>{
     const count = i%8;
     const settle = salsa && count%4===3;
     const swing = step==="slide" || settle || (!traveling && !dancing && !turning) ? 0 :
-      (mirror?-1:1)*(turning && !traveling ? -1 : (salsa?i-Math.floor(i/4):i)%2 ? -1 : 1);
+      (mirror?-1:1)*(outward?-1:1)*(turning && !traveling ? -1 : (salsa?i-Math.floor(i/4):i)%2 ? -1 : 1);
     const foot = swing<0?0:1;
     const start = marks[foot]!;
     const lane = lanes[foot]!;
@@ -44,7 +44,10 @@ export function footwork(style:Routine["style"], step:Phrase["step"], beats:numb
       } else if (style==="freestyle") {
         lift=35+22*Math.sin(i*2); distance=swing*37*Math.cos(i*1.8);
       } else {
-        distance = count%4===0 ? side*phase*(step==="side"?64:step==="open-break"?-62:41) : 0;
+        // Take the back break mostly in depth. A broad sideways step
+        // here also forces a feet insert to zoom out and back each count.
+        const stride=step==="side"?(outward?-64:64):step==="open-break"?-62:basic && phase<0?10:41;
+        distance = count%4===0 ? side*phase*stride : 0;
         // Leave clearance above the floor even on a forward break,
         // where the destination projects lower in the drawing.
         lift = step==="basic" && salsa?38:34;
@@ -54,8 +57,10 @@ export function footwork(style:Routine["style"], step:Phrase["step"], beats:numb
       const last = i>=steps-2 || (salsa && i>=steps-3);
       const progress = last ? 1 : (i+1)/(steps-1);
       if(step==="cross-body")lanes[foot]=last?0:150*Math.sin(Math.PI*progress)**2;
-      if(basic)lanes[foot]=!last && count%4===0?-23*phase*side*scale:0;
-      marks[foot] = from+(to-from)*progress+swing*(last?52*scale:width)+(last || traveling?0:distance*scale);
+      if(basic)lanes[foot]=!last && count%4===0?-(phase<0?31:23)*phase*side*scale:0;
+      // Accelerate through the shared sightline, then ease onto the new mark.
+      const travel = step==="cross-body"?progress*progress*(3-2*progress):progress;
+      marks[foot] = from+(to-from)*travel+swing*(last?52*scale:width)+(last || traveling?0:distance*scale);
     }
     return {swing,start,left:marks[1]!,right:marks[0]!,lift:turning?18:lift,
       ...(step==="cross-body" || basic?{lane,leftLane:lanes[1]!,rightLane:lanes[0]!}:{})};

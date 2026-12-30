@@ -33,9 +33,9 @@
         "world": {
           "crowd": { "count": 14, "mood": "excited", "react": true },
           "actors": [
-            { "actor": "iza", "x": 505 },
-            { "actor": "teo", "x": 1390 },
-            { "actor": "gus", "x": 1700, "facing": "left" }
+            { "actor": "iza", "x": 580 },
+            { "actor": "teo", "x": 1315 },
+            { "actor": "gus", "x": 1730, "facing": "left" }
           ],
           "routine": {
             "style": "salsa",
@@ -49,9 +49,9 @@
               { "step": "open-break", "beats": 4 },
               { "step": "cross-body", "beats": 8 },
               { "step": "underarm", "beats": 8, "hold": "change" },
-              { "step": "double-turn", "beats": 8, "parts": [{ "actor": "gus", "step": "spin" }] },
+              { "step": "double-turn", "beats": 8, "parts": [{ "actor": "gus", "step": "spin", "to": 1615 }] },
               { "step": "recover", "beats": 4, "parts": [{ "actor": "gus", "step": "impact" }] },
-              { "step": "laugh", "beats": 4, "parts": [{ "actor": "gus", "step": "recover" }] },
+              { "step": "laugh", "beats": 4, "parts": [{ "actor": "gus", "step": "recover", "to": 1740 }] },
               { "step": "dip", "beats": 6, "hold": "support", "parts": [{ "actor": "gus", "step": "cheer" }] },
               { "step": "finish", "beats": 2, "hold": "support" }
             ],
@@ -66,7 +66,7 @@
               { "at": 47, "shot": "whip", "actor": "gus", "beats": 1 },
               { "at": 48, "shot": "reaction", "actor": "gus", "shake": 0.35, "time": "pause" },
               { "at": 52, "shot": "wide" },
-              { "at": 56, "shot": "push-in", "beats": 6 }
+              { "at": 56, "shot": "push-in", "beats": 4 }
             ],
             "effects": [{ "at": 46, "kind": "trail", "from": "teo", "color": "#fff5bc" }]
           }
