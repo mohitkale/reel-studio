@@ -1,3 +1,4 @@
+import { motionFlowSchema } from "@/video/motion-flow";
 /**
  * Storyboard v1: the single public contract between a writer (an LLM, a coding
  * agent or a person) and Reel Studio. It is the only thing a model writes.
@@ -624,6 +625,7 @@ export const videoStoryboardSchema = z
       .default("video")
       .describe('"video" (default) for a video.'),
     format: formatSchema.default("9:16"),
+    motionFlow: motionFlowSchema.optional(),
     pack: seriesPackSchema
       .optional()
       .describe(

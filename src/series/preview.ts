@@ -371,16 +371,18 @@ ${seriesRootScript(cfg)}
         fit();
         window.addEventListener("resize", fit);
         var DUR = ${timing.dur};
+        var lastSeek = 0;
         window.PREVIEW = {
           dur: DUR,
           seek: function (t) {
             t = Math.max(0, Math.min(DUR - 0.001, t));
+            lastSeek = t;
             for (var k in window.__timelines) window.__timelines[k].seek(t, false);
           },
         };
         window.PREVIEW.seek(0);
         // a font that arrives late re-measures text: draw the frame again
-        if (document.fonts) document.fonts.ready.then(function () { window.PREVIEW.seek(0); });
+        if (document.fonts) document.fonts.ready.then(function () { window.PREVIEW.seek(lastSeek); });
         parent.postMessage({ type: "series-preview-ready", scene: ${JSON.stringify(scene.id)} }, "*");
       })();
     </script>

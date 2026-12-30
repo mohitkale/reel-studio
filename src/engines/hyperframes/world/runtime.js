@@ -119,7 +119,22 @@ function draw(seconds){
   const focus=shot.camera==="speaker" && positions.has(line?.speaker??shot.actor)
     ? line?.speaker??shot.actor:shot.focus;
   const wide=shot.camera==="wide" || shot.camera==="hands";
-  const cx=shot.camera==="action"?action:wide&&!data.vertical?960:positions.get(focus);
+  let cx=shot.camera==="action"?action:wide&&!data.vertical?960:positions.get(focus);
+  // Keep the last speaker through pauses. Sample the same pan on a direct seek.
+  if(shot.motionFlow && !reduced && shot.camera==="speaker"){
+    let who=shot.actor, from=positions.get(who)??positions.get(shot.focus);
+    let target=from, at=shot.start;
+    const span=shot.motionFlow==="smooth"?.44:.21;
+    for(const l of shot.lines){
+      if(l.at>t)break;
+      if(l.speaker===who || !positions.has(l.speaker))continue;
+      from=mix(from,target,smooth((l.at-at)/span));
+      at=l.at;
+      who=l.speaker;
+      target=positions.get(who);
+    }
+    cx=mix(from,target,smooth((t-at)/span));
+  }
   // Keep hair and toes inside the camera throughout a jump, including
   // when scrubbing straight to its apex. The wide portrait inset stays fixed.
   const tallest=Math.max(...shot.actors.map(a=>a.scale*(700+(a.action==="jump"?205:0))));

@@ -918,6 +918,28 @@ it("overlaps only visual tails, preserving beat and audio timing for native hand
   );
 });
 
+it("motion flow fits both sides of a cut and uses the same fade as the outgoing tail", () => {
+  const read = (tokens: typeof defaultBrandTokens) => {
+    const ids = ["a", "b", "c", "d", "e"];
+    const starts = [0, 60, 90, 150, 162, 222];
+    const html = buildHyperframesCompositionHtml({
+      scenes: ids.map((id) => ({ id, templateId: "hf-statement", text: id, emphasis: [] })),
+      timeline: ids.map((sceneId, i) => ({ sceneId, startFrame: starts[i]!, durationFrames: starts[i+1]! - starts[i]! })),
+      fps: 30, tokens,
+    }, { producerMode: true });
+    return new DOMParser().parseFromString(html, "text/html").querySelectorAll<HTMLElement>(".scene-handoff");
+  };
+  const smooth = read({ ...defaultBrandTokens, motionFlow: "smooth" });
+  expect(smooth[0]!.closest(".scene")?.getAttribute("data-duration")).toBe("2.190");
+  expect(smooth[1]!.dataset.blend).toBe("0.190");
+  expect(smooth[2]!.dataset.blend).toBe("0.190");
+  expect(smooth[3]!.dataset.flow).toBe("cut");
+  expect(smooth[4]!.dataset.blend).toBe("0.000");
+  const reduced = read({ ...defaultBrandTokens, motionFlow: "punchy", reduceMotion: true });
+  expect(reduced[1]!.dataset.flow).toBe("original");
+  expect(reduced[1]!.dataset.blend).toBe("0.350");
+});
+
 it("limits draft paint reductions to preview and keeps producer output identical", () => {
   const props = {
     scenes: [

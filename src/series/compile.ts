@@ -1,4 +1,5 @@
 import { cafeCamera, cafeTiming } from "./cafe";
+import { flowCut } from "@/video/motion-flow";
 import { routineGrid } from "@/video/routine";
 import { checkActors, worldCamera, worldTiming } from "./world";
 import { createSkitEdit } from "./skit-edit";
@@ -450,6 +451,10 @@ export function compileSeries(input: unknown): CompiledSeries {
   const keys = new Set<string>();
   let previousShot: ReturnType<typeof planBeat> | undefined;
   const reactions: NonNullable<CompiledSeries["reactions"]> = [];
+  const quiet = board.reduceMotion || pack.motion === "reduced" ||
+    pack.world?.reduced || pack.cafe?.reduced || (child && pack.motion !== "full");
+  const flow = quiet || pack.promo ? undefined : board.motionFlow;
+  const automatic = new Set<string>();
   const allScenes = board.scenes.map((scene, i) => {
     const at = "/scenes/" + i,
       staging = scene.staging;
@@ -1135,6 +1140,13 @@ export function compileSeries(input: unknown): CompiledSeries {
       compose.transition = direction.transition;
     }
     if (!direction) previousShot = undefined;
+    if (quiet) delete compose.motionFlow;
+    if (flow && !staging?.locked && !staging?.compose && !staging?.reaction &&
+        !staging?.direction && !direction && !stickCamera && !stick?.cut &&
+        !editBeat && !(i === 0 && pack.opening)) {
+      automatic.add(id);
+      compose.motionFlow = flow;
+    }
     const cut = {
       id,
       slug,
@@ -1211,6 +1223,31 @@ export function compileSeries(input: unknown): CompiledSeries {
     ? allScenes.filter((_, i) => !essay.omitted.has(i))
     : allScenes;
   if (essay) defaults.push(...essay.omitted.values());
+  // Work on the final order. A locked or hand-directed scene owns both edges.
+  if (flow && !pack.world && !pack.cafe) {
+    let previous = 0;
+    for (const [i, scene] of scenes.entries()) {
+      const spec = scene.compose;
+      if (!spec || !automatic.has(scene.id) || spec.transition) {
+        previous = 0;
+        continue;
+      }
+      const words = scene.lines.reduce((n, l) => n + l.text.trim().split(/\s+/).length, 0);
+      const duration = scene.hold ?? Math.max(1, words / 3);
+      if (i === 0) spec.fadeIn ??= 0;
+      if (previous) {
+        const cut = flowCut(flow, i, previous, duration);
+        spec.transition = cut.kind === "cut"
+          ? "cut"
+          : {
+              type: cut.kind === "zoom" ? "zoom-through" : cut.kind === "wipe" ? "wipe" : "match",
+              dur: cut.seconds,
+              continuous: true,
+            };
+      }
+      previous = duration;
+    }
+  }
   const episode = validated(episodeSchema, {
     version: 1,
     kind: "series-episode",

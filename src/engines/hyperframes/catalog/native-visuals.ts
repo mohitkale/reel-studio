@@ -1722,10 +1722,20 @@ ${SEMANTIC_GRAPHIC_BOOT}
       compositionRoot.querySelectorAll('.scene-handoff').forEach(function (handoff) {
         var scene = handoff.closest('.scene');
         var start = Number(scene.dataset.start || 0);
-        var duration = Number(scene.dataset.duration || 0);
-        if (handoff.dataset.firstScene !== '1') {
-          rootTimeline.fromTo(handoff, { '--handoff': 0 }, { '--handoff': 1, duration: Math.min(0.65, duration * 0.35), ease: 'none', immediateRender: false }, start);
+        var duration = Number(handoff.dataset.blend || 0);
+        var kind = handoff.dataset.flow;
+        if (handoff.dataset.firstScene === '1' || !duration) return;
+        var from = { '--handoff': 0 };
+        var to = { '--handoff': 1, duration: duration, ease: kind === 'original' ? 'none' : 'sine.inOut', immediateRender: false };
+        if (kind === 'wipe') {
+          from.clipPath = 'inset(0% 100% 0% 0%)';
+          to.clipPath = 'inset(0% 0% 0% 0%)';
+        } else if (kind === 'zoom') {
+          from.scale = 1.045;
+          to.scale = 1;
+          to.ease = 'power2.out';
         }
+        rootTimeline.fromTo(handoff, from, to, start);
       });
       // Pop captions scale in as each phrase appears (not with calm motion).
       if (compositionRoot.getAttribute('data-reduce-motion') !== '1') {

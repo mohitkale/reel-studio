@@ -188,6 +188,14 @@
           ],
           "description": "Canvas shape. \"9:16\" vertical for Reels, Shorts and TikTok; \"16:9\" landscape for YouTube; \"1:1\" square. Default \"9:16\"."
         },
+        "motionFlow": {
+          "type": "string",
+          "enum": [
+            "smooth",
+            "punchy"
+          ],
+          "description": "Time motion to the surrounding shots. Smooth eases through changes. Punchy favours quick cuts and occasional accents. Omit for the original edit. Reduced motion takes priority."
+        },
         "pack": {
           "description": "Versioned Series authoring settings. Compile this storyboard in the Series editor or with create_series_episode.",
           "type": "object",

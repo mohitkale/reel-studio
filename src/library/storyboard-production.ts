@@ -407,6 +407,7 @@ export async function produceFromStoryboard(
       savedOverrides: {
         themeId: plan.themeId,
         look: plan.look,
+        ...(storyboard.motionFlow ? { motionFlow: storyboard.motionFlow } : {}),
         // -16 LUFS, the level the studio has always mastered to. The louder
         // "social" target (-14) made music and effects fatiguing on headphones.
         audioMastering: "balanced",

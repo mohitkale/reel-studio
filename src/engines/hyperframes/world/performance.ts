@@ -409,6 +409,7 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
     const focus = full ? lead : beat.focus ?? actors.find(a=>a.to!==a.x)?.actor ??
       actors.find(a=>a.actor===actor)?.actor ?? actors[0]!.actor;
     return {
+      ...(scene.compose?.motionFlow ? { motionFlow: scene.compose.motionFlow } : {}),
       id:scene.id, start,end,actor,environment,track,actors,focus,standalone,extras,footsteps,routine,emissions,carried,outdoor:!!(routine && beat.environment),
       // Never ship raw recordings to the drawing script.
       crowd,handling,localGrip,localGuest,storytime:beat.storytime && {...beat.storytime,take:undefined},

@@ -21,7 +21,7 @@ export function reelAdvice(raw: unknown) {
   if (!ep) return [];
   const { scenes, score } = ep;
   const notes: string[] = [];
-  const music = score.musicVolume > 0 && (score.soundtrack || score.moments.some((m) => m.type !== "mute" && m.gain > 0) ||
+  const music = score.musicVolume > 0 && (score.soundtrack || scenes.some((s) => s.world?.routine) || score.moments.some((m) => m.type !== "mute" && m.gain > 0) ||
     scenes.some(({ mood }) => mood && (mood.pad > 0 || mood.level > 0)));
   const effects = score.sfxVolume > 0 && scenes.some((s) => s.sfx.length);
   if (!music && !effects && !ep.brand?.intro && !ep.brand?.outro)

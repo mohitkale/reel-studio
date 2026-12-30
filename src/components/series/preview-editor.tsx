@@ -3,6 +3,8 @@
 import * as React from "react";
 import { Headphones, ImagePlus } from "lucide-react";
 import { toast } from "sonner";
+import { MotionFlowControl } from "@/components/motion-flow";
+import { motionFlowSchema } from "@/video/motion-flow";
 import { Button } from "@/components/ui/button";
 import { Input } from "@/components/ui/input";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -111,7 +113,8 @@ function wordKey(word: string) {
   return word.normalize("NFKC").toLowerCase().replace(/^[^\p{L}\p{N}]+|[^\p{L}\p{N}]+$/gu, "");
 }
 
-export function PreviewEditor({ scene, onScene, episodeId, tools, settings, onSettings }: Edit & {
+export function PreviewEditor({ scene, onScene, episodeId, tools, settings, onSettings, motionDisabled }: Edit & {
+  motionDisabled?: string;
   tools: PreviewTools;
   settings: Fields;
   onSettings: (patch: Fields) => void;
@@ -121,6 +124,8 @@ export function PreviewEditor({ scene, onScene, episodeId, tools, settings, onSe
   const index = Math.max(0, Math.min(selected, lines.length - 1));
   const line = lines[index];
   const headline = sceneHeadline(scene);
+  const composition = scene.format === "compose" && scene.compose && typeof scene.compose === "object"
+    && !Array.isArray(scene.compose) ? scene.compose as Fields : undefined;
   const cue = tools.cues[index];
   const noCaps = Array.isArray(settings.noCaps) ? settings.noCaps : [];
   const hidden = noCaps.includes(scene.id);
@@ -138,6 +143,13 @@ export function PreviewEditor({ scene, onScene, episodeId, tools, settings, onSe
   return (
     <div className="grid min-w-0 content-start gap-2 rounded-lg border p-3 text-xs md:max-h-[54dvh] md:overflow-y-auto [&_label]:grid [&_label]:min-w-0 [&_label]:gap-1">
       <strong className="text-sm">Edit scene · {scene.id}</strong>
+      {composition && motionDisabled !== "directed" && (
+        <MotionFlowControl
+          value={motionFlowSchema.safeParse(composition.motionFlow).data}
+          reason={motionDisabled}
+          onChange={(motionFlow) => onScene({ ...scene, compose: { ...composition, motionFlow } })}
+        />
+      )}
       {headline && <label>Preview headline
         <Input value={headline.text} onChange={(e) => {
           tools.cue(index);

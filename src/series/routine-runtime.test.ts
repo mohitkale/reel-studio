@@ -27,6 +27,23 @@ function player(input:unknown,format:"9:16"|"16:9"){
   };
 }
 
+it("motion flow glides into tracking repeatably while preserving hand inserts", () => {
+  const lens = () => document.getElementById("camera")!.getAttribute("transform");
+  const original = player(salsa, "16:9");
+  original(9.1);
+  const cut = lens();
+  original(12.2);
+  const hands = lens();
+  const smooth = player({ ...salsa, motionFlow: "smooth" }, "16:9");
+  smooth(9.1);
+  const mid = lens();
+  expect(mid).not.toBe(cut);
+  smooth(12.2);
+  expect(lens()).toBe(hands);
+  smooth(9.1);
+  expect(lens()).toBe(mid);
+});
+
 it("seeks into an insert on the world rig and preserves the speech overlay",()=>{
   const seek=player({...salsa,voice:{enabled:true},captions:"auto"},"16:9");
   const caption=document.getElementById("caption")!;

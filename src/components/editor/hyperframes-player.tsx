@@ -1,9 +1,12 @@
 "use client";
 
 import * as React from "react";
+import { PreviewTransport } from "@/components/preview-transport";
+import { nextCut, reviewWindow, stepFrame } from "@/video/preview-timing";
 import { Maximize2, Minimize2, Pause, Play } from "lucide-react";
 
 import {
+  coverFrames,
   REEL_WIDTH,
   REEL_HEIGHT,
   type ReelBeat,
@@ -147,6 +150,8 @@ export const HyperFramesPlayer = React.forwardRef<
   const playingRef = React.useRef(false);
   const posterRef = React.useRef(true);
   const [playing, setPlaying] = React.useState(false);
+  const [speed, setSpeed] = React.useState(1);
+  const [review, setReview] = React.useState<ReturnType<typeof reviewWindow> | null>(null);
   const [currentTime, setCurrentTime] = React.useState(0);
   const [fullscreen, setFullscreen] = React.useState(false);
   const [ready, setReady] = React.useState(false);
@@ -219,6 +224,14 @@ export const HyperFramesPlayer = React.forwardRef<
     presenterTrack,
   ]);
 
+  React.useEffect(() => {
+    if (!ready) return;
+    iframeRef.current?.contentDocument?.querySelectorAll<HTMLMediaElement>("video,audio").forEach((media) => {
+      media.defaultPlaybackRate = speed;
+      media.playbackRate = speed;
+    });
+  }, [ready, speed, html]);
+
   const seekIframe = React.useCallback((seconds: number) => {
     const win = iframeRef.current?.contentWindow as IframeApi | null;
     win?.__reelSeek?.(seconds);
@@ -274,6 +287,7 @@ export const HyperFramesPlayer = React.forwardRef<
     ref,
     () => ({
       seekTo(frame: number) {
+        setReview(null);
         seekToTime(frame / Math.max(1, fps));
       },
       play,
@@ -292,8 +306,10 @@ export const HyperFramesPlayer = React.forwardRef<
     const tick = (now: number) => {
       const dt = (now - last) / 1000;
       last = now;
-      let next = timeRef.current + dt;
-      if (next >= durationSec) {
+      let next = timeRef.current + dt * speed;
+      if (review && next >= review.end) {
+        next = review.start;
+      } else if (next >= durationSec) {
         if (loop) {
           next = 0;
         } else {
@@ -310,10 +326,11 @@ export const HyperFramesPlayer = React.forwardRef<
     };
     raf = requestAnimationFrame(tick);
     return () => cancelAnimationFrame(raf);
-  }, [playing, durationSec, fps, loop, pause, seekIframe, seekToTime]);
+  }, [playing, durationSec, fps, loop, review, speed, pause, seekIframe, seekToTime]);
 
   React.useEffect(() => {
     setReady(false);
+    setReview(null);
     pause();
     seekToTime(0);
     posterRef.current = true;
@@ -361,6 +378,12 @@ export const HyperFramesPlayer = React.forwardRef<
     );
   }
 
+  const reviewAt = (seconds: number) => {
+    const range = reviewWindow(seconds, durationSec);
+    setReview(range);
+    seekToTime(range.start);
+    play();
+  };
   const progressPct = Math.min(100, (currentTime / durationSec) * 100);
 
   return (
@@ -450,6 +473,7 @@ export const HyperFramesPlayer = React.forwardRef<
           }}
           onChange={(e) => {
             const next = Number(e.target.value);
+            setReview(null);
             if (playingRef.current) pause();
             seekToTime(next);
           }}
@@ -473,6 +497,27 @@ export const HyperFramesPlayer = React.forwardRef<
             <Maximize2 className="size-4" />
           )}
         </Button>
+      </div>
+      <div className="flex shrink-0 flex-wrap items-center justify-center gap-x-2 bg-zinc-950 px-1 pb-1.5 text-zinc-100">
+        <PreviewTransport
+          speed={speed}
+          disabled={!ready}
+          looping={!!review}
+          onSpeed={setSpeed}
+          onStep={(direction) => {
+            pause();
+            setReview(null);
+            seekToTime(stepFrame(timeRef.current, direction, fps, durationSec));
+          }}
+          onCut={timeline.length > 1 ? () => {
+            const cover = coverFrames(fps, !!coverUrl);
+            const cuts = timeline.slice(1).map((beat) => (beat.startFrame + cover) / fps);
+            const cut = nextCut(cuts, review?.anchor ?? timeRef.current);
+            if (cut !== undefined) reviewAt(cut);
+          } : undefined}
+          onLoop={() => review ? setReview(null) : reviewAt(timeRef.current)}
+        />
+        <span className="font-mono text-[11px] text-zinc-400">{currentTime.toFixed(3)}s</span>
       </div>
     </div>
   );

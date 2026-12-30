@@ -1,3 +1,4 @@
+import { motionFlowSchema } from "@/video/motion-flow";
 import { presenterConfigSchema } from "@/video/presenter-config-schema";
 import { factoryLineageSchema } from "./factory-lineage";
 import { z } from "zod";
@@ -73,6 +74,7 @@ export const videoScriptSnapshotSchema = z.object({
     themeId: z.string().optional(),
     lookSeed: z.string().optional(),
     variety: z.enum(["low", "medium", "high"]).optional(),
+    motionFlow: motionFlowSchema.optional(),
     reduceMotion: z.boolean().optional(),
     presenter: presenterConfigSchema.optional(),
     endTag: z.boolean().optional(),

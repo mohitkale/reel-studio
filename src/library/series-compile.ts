@@ -152,6 +152,12 @@ export async function runSeriesCompile(
     const saved = byKey.get(s.slug);
     return lockedScenes.includes(s.slug) && saved ? { ...saved, id: s.id } : s;
   });
+  for (const [i, scene] of episode.scenes.entries()) {
+    // A saved lock may come from the project rather than the incoming JSON.
+    const before = episode.scenes[i - 1];
+    if (before && lockSet.has(before.slug) && !lockSet.has(scene.slug) && scene.compose?.motionFlow)
+      delete scene.compose.transition;
+  }
   const check = checkSeriesEpisode(episode);
   if (!check.ok)
     throw new SeriesCompileError(
@@ -241,7 +247,17 @@ export async function runSeriesCompile(
       }))}:{}),
     }];
   });
+  const motionFlow = episode.scenes.flatMap((scene) => {
+    const flow = scene.compose?.motionFlow;
+    if (!flow) return [];
+    const cut = scene.compose?.transition;
+    const move = illustrated ? "camera" : !cut ? "entrance" : typeof cut === "string" ? cut :
+      (cut.type === "match" ? "match if shared, otherwise cut" : cut.type) +
+      (cut.dur ? " · " + cut.dur + "s" : "");
+    return [{ scene: scene.slug, flow, move }];
+  });
   const report = {
+    ...(motionFlow.length ? { motionFlow } : {}),
     ...(routines.length?{routines}:{}),
     ...(animationReview ? { animationReview } : {}),
     ...(episode.channel ? { channel: episode.channel } : {}),

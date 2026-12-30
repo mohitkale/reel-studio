@@ -196,6 +196,18 @@ const isObject = (v: unknown): v is Json =>
   typeof v === "object" && v !== null && !Array.isArray(v);
 const asDraft = (v: unknown): Draft | null =>
   isObject(v) && Array.isArray(v.scenes) ? (v as Draft) : null;
+function motionRestriction(draft: Draft, scene: Scene) {
+  if (readDirection(draft) || draft.promo || draft.sitePromo) return "directed";
+  const authoring = isObject(draft.authoring) ? draft.authoring : undefined;
+  if (authoring && Array.isArray(authoring.lockedScenes) && authoring.lockedScenes.includes(scene.slug))
+    return "Scene locked";
+  const source = authoring && isObject(authoring.source) ? authoring.source : undefined;
+  if ((isObject(draft.world) && draft.world.reduced) || (isObject(draft.cafe) && draft.cafe.reduced) ||
+      source?.reduceMotion || (source && isObject(source.pack) && source.pack.motion === "reduced"))
+    return "Reduced motion";
+  return undefined;
+}
+
 const clone = <T,>(v: T): T => JSON.parse(JSON.stringify(v)) as T;
 const num = (v: string, fallback: number) => {
   const n = Number(v);
@@ -2530,6 +2542,7 @@ export function EpisodeWorkspace({
           editor={d && editing ? {
             episodeId: episode.id,
             scene: editing,
+            motionDisabled: motionRestriction(d, editing),
             settings: d.episode ?? {},
             onScene: (updated, restoreCaptions) => setDraft({
               ...d, scenes: d.scenes.map((s) => s === editing ? { ...s, ...updated } : s),

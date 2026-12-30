@@ -1,6 +1,9 @@
 "use client";
 
 import * as React from "react";
+import { z } from "zod";
+import { MotionFlowControl } from "@/components/motion-flow";
+import { motionFlowSchema } from "@/video/motion-flow";
 import { Variations } from "./variations";
 import { Remix } from "./remix";
 import { CharacterImport } from "./character-import";
@@ -27,6 +30,19 @@ import { Textarea } from "@/components/ui/textarea";
 import { Label } from "@/components/ui/label";
 import type { runSeriesCompile } from "@/library/series-compile";
 type Report = Awaited<ReturnType<typeof runSeriesCompile>>;
+
+// Parse only the fields this control owns. Keep unfinished authoring JSON intact.
+const stageMotion = z.looseObject({ reduced: z.boolean().optional() });
+const flowSource = z.looseObject({
+  version: z.literal(1),
+  motionFlow: motionFlowSchema.optional(),
+  reduceMotion: z.boolean().optional(),
+  pack: z.looseObject({
+    id: z.string(),
+    world: stageMotion.optional(),
+    cafe: stageMotion.optional(),
+  }),
+});
 
 export function CompilePanel({
   id,
@@ -147,6 +163,13 @@ export function CompilePanel({
       setBusy(false);
     }
   }
+  const board = React.useMemo(() => {
+    try {
+      return flowSource.safeParse(JSON.parse(input)).data;
+    } catch {
+      return undefined;
+    }
+  }, [input]);
   const sceneKeys = React.useMemo(() => {
     if (
       !id ||
@@ -195,6 +218,22 @@ export function CompilePanel({
             </option>
           ))}
         </NativeSelect>
+      )}
+      {board && !board.pack.sitePromo && !board.pack.promo && board.pack.id !== "cinematic-edits" && (
+        <div className="flex flex-wrap items-center gap-2">
+          <MotionFlowControl
+            value={board.motionFlow}
+            disabled={busy}
+            reason={board.reduceMotion || board.pack.motion === "reduced" || board.pack.world?.reduced ||
+              board.pack.cafe?.reduced ? "Reduced motion" : undefined}
+            onChange={(motionFlow) => editStoryboard(JSON.stringify({ ...board, motionFlow }, null, 2))}
+          />
+          <span className="text-muted-foreground text-xs">
+            {board.motionFlow === "smooth" ? "Ease into changes and hold the subject in frame." :
+              board.motionFlow === "punchy" ? "Use brisk cuts and short accents." :
+                "Use the pack’s original timing."} Locked scenes keep their direction.
+          </span>
+        </div>
       )}
       <SitePromoEditor input={input} busy={busy} saved={!!id} onEdit={editStoryboard} />
       <MarketingEditor input={input} busy={busy} saved={!!id} onEdit={editStoryboard} />
@@ -297,6 +336,19 @@ export function CompilePanel({
               </li>
             ))}
           </ul>
+          {board?.motionFlow && !report.motionFlow?.length && (
+            <p className="text-muted-foreground text-sm">
+              No automatic movement applied. Check reduced motion, locked scenes and custom shot direction.
+            </p>
+          )}
+          {report.motionFlow && (
+            <details className="my-2 text-sm">
+              <summary className="cursor-pointer">Motion flow · {report.motionFlow.length} scenes</summary>
+              {report.motionFlow.map((row) => (
+                <p key={row.scene}>{row.scene} · {row.flow} · {row.move}</p>
+              ))}
+            </details>
+          )}
           {report.promo && (
             <details>
               <summary>Demo timing, required fields and reactions</summary>

@@ -247,6 +247,19 @@ The command starts a temporary Studio on loopback with a separate library and sc
 
 The SDK reads the available tools and field schemas and checks every Series example, channel starter, standalone video and podcast example. It retimes a shot, checks that an unsupported camera move returns an error, and compares the twelve-shot episode with the CLI compilation. Look for `Storyboard dry runs passed` and the counts. This check does not submit a render. Follow the [directed sequence walkthrough](#direct-a-sequence-from-json) to try a saved edit and draft export.
 
+### Motion flow
+
+Call `list_options` with `{"field":"video.motionFlow"}`. Set the optional
+video field to `"smooth"` or `"punchy"` on a storyboard for `create_video`
+or `create_series_episode`. Omit it to keep the existing direction.
+Use `{"field":"compose.motionFlow"}` for an individual manual composition.
+
+For Series, send the storyboard with `dryRun: true` and `brief: true` to
+inspect the `motionFlow` rows for affected scenes. Each row names the scene,
+mode and planned movement. A match resolves to a cut when no element is
+shared. [Series timing](SERIES.md#motion-flow-and-cut-review) covers locks
+and the packs that retain their own direction.
+
 ## Storyboard resources and prompts
 
 Resources `reel://storyboard/schema`, `reel://storyboard/guide` (the writer guide),

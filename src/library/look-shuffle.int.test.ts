@@ -24,6 +24,19 @@ describe("Shuffle look", () => {
     update.mockReset();
   });
 
+  it("saves and clears motion flow without unlocking the look", async () => {
+    const look = { seed: "paper", variety: "high" };
+    findUnique.mockResolvedValue(stored(look));
+    await updateScript("s1", { motionFlow: "smooth" });
+    const saved = update.mock.calls[0]![0].data.brandOverrides;
+    expect(JSON.parse(saved)).toMatchObject({ look, motionFlow: "smooth" });
+    findUnique.mockResolvedValue({ brandOverrides: saved });
+    await updateScript("s1", { motionFlow: null });
+    expect(JSON.parse(update.mock.calls[1]![0].data.brandOverrides)).toEqual(JSON.parse(stored(look).brandOverrides));
+    findUnique.mockResolvedValue(stored({ ...look, locked: true }));
+    await expect(updateScript("s1", { motionFlow: "punchy" })).rejects.toThrow(/locked/);
+  });
+
   it("swaps the seed and keeps the variety and calm-motion switch", async () => {
     findUnique.mockResolvedValue(
       stored({ seed: "old", variety: "high", reduceMotion: true }),

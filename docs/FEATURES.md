@@ -12,6 +12,10 @@ opening comparisons and a blank next episode with saved speaker settings.
 The Series preview includes timing, line audition, caption placement, media
 replacement, framing, cut suggestions and access to MP4 export and download.
 
+The video and Series editors offer [Motion flow](SERIES.md#motion-flow-and-cut-review),
+frame stepping, preview speed and replay around a cut. Storyboard v1, script
+settings and the existing MCP authoring tools carry the motion setting.
+
 New episode and the outline planning API accept a target in seconds.
 
 Script sequels link the original to the show and inherit timing and export preferences.

@@ -29,6 +29,7 @@ are enforced by validation rather than by prompt text.
 | `variety`      | no       | `"low"`, `"medium"` (default) or `"high"`: how much the look varies from scene to scene.                                                                                                                                                                                                                                                        |
 | `seed`         | no       | A string or whole number. The same storyboard and seed give the same video; a new seed gives a different cut. Default: derived from the title (or the series).                                                                                                                                                                                  |
 | `series`       | no       | A series name. Videos with the same `series` share one look family (seed `series:<name>`, unless a `seed` is given) and their look is locked against Shuffle look.                                                                                                                                                                              |
+| `motionFlow`   | no       | `"smooth"` eases changes between shots. `"punchy"` favours quick cuts and occasional zoom accents. Omit for the original direction. Reduced motion takes priority. |
 | `reduceMotion` | no       | `true` for calmer output: no camera moves, gentler entrances.                                                                                                                                                                                                                                                                                   |
 | `sfx`          | no       | `"auto"` (default) adds low-level sound effects; `"off"` leaves them out.                                                                                                                                                                                                                                                                       |
 | `stings`       | no       | `"auto"` adds a short rising chime at the start and a falling one that ends with the last scene (needs sound effects on). Omit and a brand kit that names its own stings still plays them; `off` turns all stings off. They are saved as sound cues you can move or remove.                                                                     |
@@ -39,6 +40,13 @@ are enforced by validation rather than by prompt text.
 | `publish`      | no       | How to post it: `{ title (100), description (1500), hashtags (up to 10), thumbnailText (40) }`, every field optional. The writer fills it in the same call; the publishing kit and thumbnails use it.                                                                                                                                           |
 | `chapters`     | no       | Long videos: up to 20 `{ title, startScene }` marking where each chapter starts (0-based scene number; the first is 0). The publishing kit turns them into timestamps. Valid long storyboards with up to 12 chapters can export up to ten minutes. The renderer reuses completed sections after an interruption.                                |
 | `scenes`       | yes      | 1 to 120 scenes. About eight scenes make a 60-second video.                                                                                                                                                                                                                                                                                     |
+
+In standard reels, Motion flow checks the length on each side of a cut.
+Inserts shorter than 0.8 seconds get a clean cut. Longer shots can use a
+short dissolve or a wipe in Smooth mode. The outgoing image lasts for the
+entire blend. Neither mode shifts the voice, music or captions. A locked
+scene retains its original transitions. See [Series timing](SERIES.md#motion-flow-and-cut-review)
+for automatic compositions and illustrated cameras.
 
 ### Scene
 

@@ -57,6 +57,35 @@ settings, then download the finished file. **Next episode** starts with
 fresh lines and retains the format, local voice, caption style and mix.
 Use the same speaker names to keep the actors' voices when the turn order changes.
 
+## Motion flow and cut review
+
+In **Compact storyboard JSON**, select **Motion flow** or set
+`"motionFlow": "smooth"` or `"motionFlow": "punchy"` at the top level.
+Choose **Preview compilation** to see which scenes use it. Choose **Original**
+to remove the automatic setting.
+
+- **Smooth** eases graphic entrances and carries a shared title or icon
+  across a scene change when possible. Otherwise it cuts cleanly, with an
+  occasional wipe on longer shots.
+- **Punchy** uses shorter entrances, quick cuts and occasional zoom accents.
+- In illustrated dialogue, the camera holds the speaker through a pause.
+  Repeated café angles share one push. Compatible dance shots ease between
+  live poses while close inserts and whip moves keep their cues.
+
+Automatic timing skips locked scenes, manual compositions, directed shots,
+special promo edits and Cinematic Edits. Reduced motion takes priority.
+An expanded composition can set `compose.motionFlow` individually. Use
+**Edit scene → Motion flow** in Preview to adjust that scene’s movement.
+This preserves its existing transition. Save the episode to retain edits.
+Recompiling from a compact storyboard can replace unlocked edits.
+
+In Preview, **Cut** loops around the next scene boundary and cycles back
+to the first boundary after the last one. **Loop 2s** centres a review on
+the playhead. Click it again to resume normal playback. Use the frame arrows
+to pause and move by 1/30 of a second, including across scenes. Speed ranges
+from **0.5×** to **1.25×** and applies to preview sound too. These controls
+leave narration timing and the exported edit unchanged.
+
 ## Guided creation
 
 Open **Create** or **Series**, choose a starting point and edit the example. Select the frame

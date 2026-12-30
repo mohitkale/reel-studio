@@ -1,4 +1,5 @@
 "use client";
+import { MotionFlowControl } from "@/components/motion-flow";
 import { usePresenterTrack } from "@/hooks/presenter";
 import { ProductProofPanel } from "./product-proof-panel";
 import { EditorialReviewPanel } from "./editorial-review-panel";
@@ -699,6 +700,12 @@ export function EditorClient({
                 />
               </div>
             </HintTooltip>
+            <MotionFlowControl
+              value={script.brandTokens.motionFlow}
+              disabled={setVisualStyle.isPending}
+              reason={script.lookLocked ? "Look locked" : script.brandTokens.reduceMotion ? "Reduced motion" : undefined}
+              onChange={(motionFlow) => setVisualStyle.mutate({ motionFlow: motionFlow ?? null })}
+            />
             <FactoryDialog
               scriptId={script.id}
               voiceTakeId={effectiveTakeId ?? undefined}

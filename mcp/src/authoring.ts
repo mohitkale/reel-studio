@@ -88,7 +88,7 @@ const shortcuts: Record<string, string> = {
   CAP01: "Read field video.captions. Use Studio for manual cue edits.",
   CHP01: "Read field video.chapters for long videos.",
   MUS01: "Read video.music, video.sfx and video.beatSync separately.",
-  DIR01: "Read staging.direction, staging.shot and compose.camera separately.",
+  DIR01: "Use video.motionFlow for smooth or punchy automatic timing. Read staging.direction, staging.shot and compose.camera separately.",
   SCN02: "Read scene.type and the matching scene fields.",
   BRD01: "Use brand_series_episode to apply an existing kit.",
   AST01:
@@ -195,7 +195,7 @@ function fieldSchema(field: string) {
         pack: required(seriesPackSchema.shape),
       },
       usage:
-        "Use video.* on the root, scene.* on scenes[], pack.* on pack, staging.* on scenes[].staging, compose.* on staging.compose, and element.* or recipe.* inside compose.elements[]. Select one exact field per call. Additional fields depend on scene type and pack. Verify the complete storyboard with dryRun:true.",
+        "Use video.* on the root (including video.motionFlow), scene.* on scenes[], pack.* on pack, staging.* on scenes[].staging, compose.* on staging.compose, and element.* or recipe.* inside compose.elements[]. Select one exact field per call. Additional fields depend on scene type and pack. Verify the complete storyboard with dryRun:true.",
     };
   const shape = shapes.get(field);
   if (!shape)

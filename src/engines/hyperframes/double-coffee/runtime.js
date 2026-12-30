@@ -260,7 +260,17 @@ function playCast(shot, depth) {
 }
 function shoot(shot){
   const {start,end,camera}=shot;
-  const progress = reduced ? 0 : ease(start,end);
+  let progress = reduced ? 0 : ease(start,end);
+  if(shot.motionFlow && !reduced){
+    // A held angle across dialogue is one continuous push.
+    let first=shots.indexOf(shot), last=first;
+    const same=s=>s && s.motionFlow===shot.motionFlow && s.camera===camera &&
+      (s.actor===shot.actor || (!data.vertical && camera!=="action"));
+    while(same(shots[first-1]))first--;
+    while(same(shots[last+1]))last++;
+    const a=shots[first].start,b=shots[last].end;
+    progress=ease(a,shot.motionFlow==="smooth"?b:a+(b-a)*.64);
+  }
   const behind = last(impacts,h=>h.behind);
   const age = behind ? t-behind.at : 10;
   const shake = reduced ? 0:19*Math.cos(43*age)*Math.exp(-11*age);

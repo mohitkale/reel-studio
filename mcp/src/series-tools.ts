@@ -524,6 +524,7 @@ export function registerSeriesTools(server: McpServer): void {
           }[];
           storyChoices?: { scene: string; story?: string; reason: string }[];
           geography?: ReturnType<typeof geographyPlan>;
+          motionFlow?: unknown[];
           routines?: unknown[];
           episode: { scenes: unknown[] };
         }>("/api/series-episodes/start", compileRequestSchema.parse(body));
@@ -548,6 +549,7 @@ export function registerSeriesTools(server: McpServer): void {
                   ? { storyChoices: result.storyChoices }
                   : {}),
                 ...(result.geography ? { geography: result.geography } : {}),
+                ...(result.motionFlow ? { motionFlow: result.motionFlow } : {}),
                 ...(result.routines ? { routines: result.routines } : {}),
                 ...cinematicSummary(result.episode.scenes),
               }

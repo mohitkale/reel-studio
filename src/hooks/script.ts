@@ -343,6 +343,7 @@ export function useSetScriptVisualStyle(scriptId: string) {
     mutationFn: (vars: {
       styleId?: StyleId;
       energy?: EnergyId;
+      motionFlow?: import("@/video/motion-flow").MotionFlow | null;
       themeId?: string;
     }) => apiSend(`/api/scripts/${scriptId}`, "PATCH", vars),
     onMutate: async (vars) => {
@@ -353,9 +354,11 @@ export function useSetScriptVisualStyle(scriptId: string) {
           ...prev,
           ...(vars.styleId !== undefined ? { styleId: vars.styleId } : {}),
           ...(vars.energy !== undefined ? { energy: vars.energy } : {}),
-          ...(vars.themeId !== undefined
-            ? { brandTokens: { ...prev.brandTokens, themeId: vars.themeId } }
-            : {}),
+          brandTokens: {
+            ...prev.brandTokens,
+            ...(vars.themeId !== undefined ? { themeId: vars.themeId } : {}),
+            ...(vars.motionFlow !== undefined ? { motionFlow: vars.motionFlow ?? undefined } : {}),
+          },
         });
       }
       return { prev };

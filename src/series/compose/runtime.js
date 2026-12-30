@@ -364,6 +364,11 @@
         ? ""
         : `translate(${960 * (1 - layout)}px,${240 * (1 - layout)}px) scale(${layout}) `;
     const beats = new Set();
+    const flow = spec.motionFlow;
+    const soft = flow === "smooth";
+    const settle = (q) => 1 - (1 - q) ** 3;
+    const glide = (q) => q * q * q * (10 + q * (6 * q - 15));
+    let untimed = 0;
     const anims = els.map((x) => {
       const e = x.e,
         node = root.querySelector(`#${x.id}`);
@@ -371,8 +376,13 @@
         throw new Error(
           `COMPOSE ${ID}: element ${x.i} (${e.type}) did not mount`,
         );
-      const tIn = T(e.in, 0),
-        tOut = e.out != null ? T(e.out, DUR) : DUR + 1;
+      const tOut = e.out != null ? T(e.out, DUR) : DUR + 1;
+      const graphic = flow && ["title", "text", "counter", "code", "icon", "label", "tag", "slam", "image", "cards"].includes(e.type);
+      // Keep line anchors exact. Give simultaneous, untimed details a short cascade.
+      const delay = graphic && e.in == null && !spec.immediate
+        ? Math.min(untimed++, 3) * (soft ? 0.055 : 0.032) : 0;
+      const tIn = T(e.in, Math.min(delay, tOut * 0.1));
+      const span = Math.max(0.04, Math.min(soft ? 0.42 : 0.23, (Math.min(DUR, tOut) - tIn) * 0.3));
       node.dataset.kind = e.type;
       const back = e.back ? T(e.back, null) : null;
       const g = origin(e),
@@ -530,11 +540,11 @@
         let a = tw(
           t,
           tIn,
-          tIn + (enter === "slam" ? 0.16 : 0.5),
-          enter === "slam" ? E.in3 : E.outExpo,
+          tIn + (graphic ? span : enter === "slam" ? 0.16 : 0.5),
+          graphic ? settle : enter === "slam" ? E.in3 : E.outExpo,
         );
         // Quick reels open on the actual first beat, including at a seek to zero.
-        if (spec.immediate && tIn <= 0.001) a = 1;
+        if ((spec.immediate || (flow && spec.fadeIn === 0)) && tIn <= 0.001) a = 1;
         // Out is a deadline. A replacement can occupy this slot on the same beat.
         const o =
           t >= tOut ? 1 : tw(t, Math.max(tIn, tOut - 0.22), tOut, E.io3);
@@ -570,7 +580,11 @@
           tf += ` scale(${(1 + 0.08 * pk).toFixed(4)})`;
         node.style.filter =
           pk > 0 ? `drop-shadow(0 0 ${(40 * pk).toFixed(0)}px ${glowCol})` : "";
-        if (enter === "slide")
+        if (graphic && enter === "slide")
+          tf += ` translateX(${((1 - vis) * (soft ? 48 : 86)).toFixed(1)}px)`;
+        else if (graphic && (enter === "pop" || enter === "slam"))
+          tf += ` scale(${(1 + (1 - a) * (enter === "slam" ? (soft ? 0.12 : 0.28) : -0.1)).toFixed(3)})`;
+        else if (enter === "slide")
           tf += ` translateX(${((1 - a) * 700 + (back == null || t < back ? o * 760 : (1 - vis) * 700 - 80)).toFixed(1)}px)`;
         else if (enter === "rise")
           tf += ` translateY(${((1 - a) * 40).toFixed(1)}px)`;
@@ -777,13 +791,17 @@
         fx = cam[0].fx;
         fy = cam[0].fy;
         for (let k = 1; k < cam.length; k++) {
-          const q = tw(t, cam[k].t, cam[k].t + cam[k].dur, E.io3);
+          const q = tw(t, cam[k].t, cam[k].t + cam[k].dur, soft ? glide : E.io3);
           zoom += (cam[k].zoom - zoom) * q;
           fx += (cam[k].fx - fx) * q;
           fy += (cam[k].fy - fy) * q;
         }
       }
-      if (!spec.steadyCamera) zoom *= 1 + 0.012 * Math.sin(t * 0.5);
+      // A small, centred push settles before the cut. Don't reset a jittering
+      // pan at every scene boundary or compound an existing camera move.
+      if (flow && !spec.steadyCamera && !cam.length)
+        zoom *= 1 + (soft ? 0.024 : 0.038) * tw(t, 0, soft ? DUR : Math.min(DUR, 0.8), soft ? glide : settle);
+      if (!flow && !spec.steadyCamera) zoom *= 1 + 0.012 * Math.sin(t * 0.5);
       let sh = 0;
       shakes.forEach((s0) => {
         if (t > s0 && t < s0 + 0.25)
@@ -792,11 +810,11 @@
       const tx =
           fx -
           zoom * camAnchor[0] +
-          (spec.steadyCamera ? 0 : 6 * Math.sin(t * 0.37) + sh),
+          (spec.steadyCamera || flow ? 0 : 6 * Math.sin(t * 0.37) + sh),
         ty =
           fy -
           zoom * camAnchor[1] +
-          (spec.steadyCamera ? 0 : 4 * Math.cos(t * 0.31));
+          (spec.steadyCamera || flow ? 0 : 4 * Math.cos(t * 0.31));
       if (depth)
         depth.style.transform = `translate(${(((960 - fx) * 0.18) / zoom).toFixed(2)}px,0) scale(${(1 - (0.1 * (zoom - 1)) / zoom).toFixed(4)})`;
       world.style.transform =

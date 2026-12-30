@@ -441,9 +441,9 @@ function drawRoutine(shot){
   const reaction=plan.effects.reduce((last,e,i)=>e.at<=clock.beat && (last<0 || e.at>plan.effects[last].at)?i:last,-1);
   const hit=shot.impacts.findLast(h=>h.at<=t);
   const gag=sample.find(d=>d.step==="impact" || d.step==="laugh");
-  const cue=gag?{at:shot.start+gag.move.seconds,x:gag.pose[0]}:reaction>=0?
+  const crowdCue=gag?{at:shot.start+gag.move.seconds,x:gag.pose[0]}:reaction>=0?
     {at:shot.start+plan.effects[reaction].seconds,x:shot.emissions[reaction].tx}:hit;
-  crowd({...shot.crowd,count:shot.crowd.count-shot.extras.length},cue);
+  crowd({...shot.crowd,count:shot.crowd.count-shot.extras.length},crowdCue);
   apparatus(shot);
   handleProp(shot);
   fingerLayer(new Map());
@@ -499,7 +499,25 @@ function drawRoutine(shot){
   const split=data.vertical && !tall;
   if(tall)el("caption").style.top=(data.safe.b-104)+"px";
   if(data.square)el("world").ownerSVGElement.setAttribute("viewBox","0 0 1080 1080");
-  const camera=routineCamera(clock,sample,data.vertical || data.square?1080:1920,tall?1920:split?1056:1080,
-    !split && shot.lines.some(l=>l.caption),split && !reduced,split?undefined:data.safe);
+  const width=data.vertical || data.square?1080:1920, height=tall?1920:split?1056:1080;
+  const view=c=>routineCamera(c,sample,width,height,!split && shot.lines.some(l=>l.caption),
+    split && !reduced,split?undefined:data.safe);
+  const camera=view(clock);
+  // Use both framings of the SAME live pose. Never interpolate a recorded
+  // frame, retime the action, or soften a deliberate whip or close insert.
+  const cue=clock.cue;
+  if(shot.motionFlow && cue && !reduced){
+    const i=plan.camera.indexOf(cue), before=plan.camera[i-1];
+    const canGlide=c=>c && !c.shake && !c.time && ["wide","two-shot","track"].includes(c.shot);
+    const gap=(plan.camera[i+1]?.seconds??(shot.end-shot.start))-cue.seconds;
+    const span=Math.min(shot.motionFlow==="smooth"?.46:.22,gap*.34);
+    const elapsed=audioTime-shot.start-cue.seconds;
+    const shared=before && (before.actor===cue.actor || before.shot==="wide" || cue.shot==="wide");
+    if(shared && canGlide(before) && canGlide(cue) && span>=.14 && elapsed<span){
+      const from=view({...clock,cue:before});
+      const q=smooth(elapsed/span);
+      for(const k of ["x","y","z"])camera[k]=mix(from[k],camera[k],q);
+    }
+  }
   move("camera",camera.x,camera.y,0,camera.z);
 }

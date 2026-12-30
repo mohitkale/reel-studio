@@ -19,6 +19,17 @@ Try moving the kitten’s close-up a beat earlier. Switch the same storyboard to
 
 [More examples](#examples) · [Inside Reel Studio](#inside-reel-studio) · [AI assistants and MCP](#use-it-from-your-ai-assistant) · [Docs](docs/README.md)
 
+## Motion flow and cut review
+
+In the video editor or a [compact Series storyboard](docs/SERIES.md#motion-flow-and-cut-review),
+choose **Smooth** for gentler movement or **Punchy** for fast cuts with occasional
+accents. **Original** keeps the existing direction. You can also set
+[`motionFlow` in Storyboard v1](docs/STORYBOARD.md#video).
+
+In either preview, select **Cut** to replay the next scene change or **Loop 2s**
+to repeat the moment under the playhead. Slow down to **0.5×** and step through
+individual frames. Preview speed and looping leave the export unchanged.
+
 ## Dance and cinematic action
 
 In **Series → New episode → Compact storyboard JSON**, pick a **Dance & action**
