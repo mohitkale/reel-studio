@@ -119,11 +119,16 @@ Review visual changes using actual exported frames from existing examples or
 CI artifacts for the change. Flag missing evidence and get an explicit request
 before starting any local render.
 
-**CI:** every PR runs a fast Linux gate (secret scan, typecheck, lint, unit
-tests; documentation-only PRs skip the code steps). The full Linux and Windows
-gate with integration tests and a build runs on `main`, nightly, and on PRs
-that touch risky paths or carry the `ci:full` label. Other labels leave running
-checks alone. The Linux production build and browser journeys run together on
+**CI:** every PR runs the fast Linux checks (secret scan, docs links, changed
+Markdown and YAML formatting, typecheck, lint and unit tests). Documentation-only
+PRs skip the code steps. The required `gate` waits for the fast checks and every
+applicable Quality, Website, Series visual and Phonemizer job on that revision.
+Only jobs excluded by [the PR path rules](scripts/ci-scope.ts) may skip.
+The full Linux and Windows checks run on `main`, nightly, for tags through
+Release and on PRs that touch risky paths (including browser tests) or carry
+`ci:full`. Other labels leave running checks alone.
+
+The Linux production build and browser journeys run together on
 a separate runner. Windows integration tests use their own runner and keep
 one worker for SQLite. Wait for all four matrix jobs and the process checks
 when the full gate applies. Next.js reuses its compiler cache across runs.

@@ -300,6 +300,7 @@ or see [what changed](CHANGELOG.md).
 
 - [Report a bug or suggest an idea](https://github.com/mohitkale/reel-studio/issues/new/choose). For security issues, follow the [security policy](SECURITY.md).
 - Read the [contributing guide](CONTRIBUTING.md) to add a [scene type or theme](docs/CONTRIBUTING_SCENES.md) or [presenter](docs/CONTRIBUTING_PRESENTERS.md).
+- See [CI and verification](CONTRIBUTING.md#verify-in-proportion-to-the-change) for the checks required by the PR `gate`.
 
 ## License
 

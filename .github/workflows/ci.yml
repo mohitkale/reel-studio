@@ -1,16 +1,42 @@
 name: CI
-# Fast gate for every pull request. One job named `gate` always reports, so it
-# can be a required check. The slower Linux/Windows matrix lives in quality.yml.
 on:
   pull_request:
+    types: [opened, synchronize, reopened, labeled]
 concurrency:
-  group: ci-${{ github.event.pull_request.number }}
+  # Other labels must neither cancel verification nor create a skipped gate.
+  group: ci-${{ github.event.pull_request.number }}${{ github.event.action == 'labeled' && github.event.label.name != 'ci:full' && '-labels' || '' }}
   cancel-in-progress: true
 permissions:
   contents: read
 
 jobs:
-  gate:
+  scope:
+    if: github.event.action != 'labeled' || github.event.label.name == 'ci:full'
+    runs-on: ubuntu-latest
+    timeout-minutes: 3
+    outputs:
+      quality: ${{ steps.scope.outputs.quality }}
+      website: ${{ steps.scope.outputs.website }}
+      visual: ${{ steps.scope.outputs.visual }}
+      phonemizer: ${{ steps.scope.outputs.phonemizer }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          fetch-depth: 2
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .nvmrc
+      - id: scope
+        env:
+          FULL_LABEL: ${{ contains(github.event.pull_request.labels.*.name, 'ci:full') }}
+        shell: bash
+        run: |
+          git diff --no-renames --name-only -z HEAD^1 HEAD |
+            node scripts/ci-scope.ts | tee -a "$GITHUB_OUTPUT"
+
+  fast:
+    if: github.event.action != 'labeled' || github.event.label.name == 'ci:full'
     runs-on: ubuntu-latest
     timeout-minutes: 10
     env:
@@ -23,7 +49,7 @@ jobs:
       - name: Classify changed files
         id: changes
         run: |
-          git diff --name-only HEAD^1 HEAD > changed.txt
+          git diff --no-renames --name-only HEAD^1 HEAD > changed.txt
           if grep -qvE '(\.md$|^docs/|^LICENSE$|^\.github/ISSUE_TEMPLATE/|^\.github/pull_request_template\.md$)' changed.txt; then
             echo "code=true" >> "$GITHUB_OUTPUT"
           else
@@ -56,3 +82,47 @@ jobs:
       - name: Unit tests
         if: steps.changes.outputs.code == 'true'
         run: npm run test:unit
+
+  quality:
+    needs: scope
+    if: needs.scope.outputs.quality == 'true'
+    uses: ./.github/workflows/quality-checks.yml
+
+  website:
+    needs: scope
+    if: needs.scope.outputs.website == 'true'
+    uses: ./.github/workflows/pages-build.yml
+
+  visual:
+    needs: scope
+    if: needs.scope.outputs.visual == 'true'
+    uses: ./.github/workflows/series-visual.yml
+
+  phonemizer:
+    needs: scope
+    if: needs.scope.outputs.phonemizer == 'true'
+    uses: ./.github/workflows/phonemizer-source.yml
+
+  required:
+    name: ${{ github.event.action == 'labeled' && github.event.label.name != 'ci:full' && 'ignored label' || 'gate' }}
+    needs: [scope, fast, quality, website, visual, phonemizer]
+    if: always() && (github.event.action != 'labeled' || github.event.label.name == 'ci:full')
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - name: Require successful checks for this revision
+        env:
+          JOBS: ${{ toJSON(needs) }}
+        run: |
+          echo "$JOBS"
+          jq -e --arg sha "$GITHUB_SHA" '
+            . as $jobs |
+            .scope.result == "success" and .fast.result == "success" and
+            all(["quality", "website", "visual", "phonemizer"][];
+              . as $name | $jobs.scope.outputs[$name] as $required |
+              $jobs[$name] as $job |
+              ($required == "false" and $job.result == "skipped") or
+              ($required == "true" and $job.result == "success" and $job.outputs.verified == $sha)
+            )
+          ' <<< "$JOBS"

@@ -1,13 +1,11 @@
 name: Phonemizer source build
 on:
-  pull_request:
-    paths:
-      - vendor/phonemizer/**
-      - scripts/*phonemizer*
-      - tests/fixtures/release-v030/phonemizer-1.2.1.json
-      - .github/workflows/phonemizer-source.yml
-  workflow_dispatch:
   workflow_call:
+    outputs:
+      verified:
+        description: Commit verified by this workflow
+        value: ${{ jobs.source-build.result == 'success' && github.sha || '' }}
+  workflow_dispatch:
 permissions:
   contents: read
 jobs:

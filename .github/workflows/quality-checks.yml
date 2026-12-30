@@ -1,0 +1,184 @@
+name: Platform checks
+on:
+  workflow_call:
+    outputs:
+      verified:
+        description: Commit verified by this workflow
+        value: ${{ jobs.verified.result == 'success' && github.sha || '' }}
+permissions:
+  contents: read
+
+jobs:
+  process-cancellation:
+    outputs:
+      linux: ${{ steps.done.outputs.Linux }}
+      windows: ${{ steps.done.outputs.Windows }}
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest]
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 5
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .nvmrc
+      - run: node scripts/verify-process-tree.mjs
+      - id: done
+        shell: bash
+        run: echo "${RUNNER_OS}=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+
+  checks:
+    outputs:
+      linux: ${{ steps.done.outputs.Linux_checks }}
+      windows: ${{ steps.done.outputs.Windows_checks }}
+      integration: ${{ steps.done.outputs.Windows_integration }}
+      browser: ${{ steps.done.outputs.Linux_browser }}
+    name: ${{ matrix.lane }} (${{ matrix.os }})
+    strategy:
+      fail-fast: false
+      matrix:
+        # Keep the two existing checks names. Isolate the two longest tasks
+        # without parallelizing journeys or Windows SQLite fixtures in place.
+        include:
+          - os: ubuntu-latest
+            lane: checks
+            integration: true
+          - os: ubuntu-latest
+            lane: browser
+            build: true
+          - os: windows-latest
+            lane: checks
+            build: true
+          - os: windows-latest
+            lane: integration
+            integration: true
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 40
+    env:
+      ONNXRUNTIME_NODE_INSTALL_CUDA: skip # CPU Kokoro does not use CUDA
+      # Both integration and browser tests export videos. Ubuntu's AppArmor
+      # profile allows the system Chrome to start its sandbox for layout checks.
+      REEL_VERIFY_CHROME: ${{ matrix.os == 'ubuntu-latest' && '/usr/bin/google-chrome' || '' }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install Linux FFmpeg with mirror fallback
+        if: runner.os == 'Linux'
+        run: bash scripts/install-ci-ffmpeg.sh
+      - name: Install pinned Windows FFmpeg
+        if: runner.os == 'Windows'
+        shell: pwsh
+        run: |
+          $archive = Join-Path $env:RUNNER_TEMP 'ffmpeg-9.0.2.zip'
+          $destination = Join-Path $env:RUNNER_TEMP 'ffmpeg-9.0.2'
+          # Gyan is a Windows build provider linked from ffmpeg.org/download.html.
+          Invoke-WebRequest -Uri 'https://github.com/GyanD/codexffmpeg/releases/download/9.0.2/ffmpeg-9.0.2-essentials_build.zip' -OutFile $archive
+          $expected = '60f467265b1e312373dbcd92200c2618a74850f98d3d078e94296bb3fa2047ba'
+          if ((Get-FileHash -Path $archive -Algorithm SHA256).Hash.ToLowerInvariant() -ne $expected) {
+            throw 'FFmpeg archive checksum mismatch'
+          }
+          Expand-Archive -Path $archive -DestinationPath $destination
+          $executables = @(Get-ChildItem -Path $destination -Filter ffmpeg.exe -Recurse -File)
+          if ($executables.Count -ne 1) { throw 'Expected one FFmpeg executable' }
+          $bin = $executables[0].DirectoryName
+          if (-not (Test-Path (Join-Path $bin 'ffprobe.exe'))) { throw 'FFprobe is missing' }
+          $bin | Out-File -FilePath $env:GITHUB_PATH -Encoding utf8 -Append
+      - run: ffmpeg -version
+      - run: ffprobe -version
+      - run: npm ci --prefer-offline
+      - run: npm run typecheck
+        if: matrix.lane == 'checks'
+      - run: npm run lint
+        if: matrix.lane == 'checks'
+      - name: Run unit tests
+        if: matrix.lane == 'checks'
+        run: npm run test:unit
+      - name: Feature parity (docs/FEATURES.md matches routes, pages and MCP tools)
+        if: matrix.lane == 'checks'
+        run: npm run test:parity
+      - name: Run integration tests
+        if: matrix.integration
+        # Limit disk contention between Windows SQLite fixtures. Vitest sets
+        # the platform-specific integration test timeout in vitest.config.mts.
+        run: npm run test:int -- --maxWorkers=${{ runner.os == 'Windows' && 1 || 2 }}
+      - name: Keep synthetic reel frames and approved cover crops
+        if: matrix.integration && runner.os == 'Linux' && github.event_name == 'pull_request'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: script-reel-frames
+          path: |
+            ${{ runner.temp }}/brief-frames.jpg
+            ${{ runner.temp }}/opening.jpg
+            ${{ runner.temp }}/physics-frames.jpg
+            ${{ runner.temp }}/script-frames.jpg
+            ${{ runner.temp }}/script-cover.jpg
+            ${{ runner.temp }}/script-grid.jpg
+          if-no-files-found: error
+      - run: npm run security:scan
+        if: matrix.lane == 'checks'
+      - run: node scripts/dependency-inventory.mjs > dependency-inventory.json
+        if: matrix.lane == 'checks'
+      - run: npm run test:phonemizer
+        if: matrix.lane == 'checks'
+      - run: npm run release:check
+        if: matrix.lane == 'checks'
+      # Only reuse compiler inputs. Build the app and run the journeys every time.
+      - name: Restore Next.js compiler cache
+        if: matrix.build
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with:
+          path: .next/cache
+          key: next-${{ runner.os }}-${{ hashFiles('.nvmrc', 'package-lock.json', 'next.config.ts', 'tsconfig.json') }}-${{ hashFiles('src/**', 'prisma/schema.prisma', 'public/**') }}
+          restore-keys: |
+            next-${{ runner.os }}-${{ hashFiles('.nvmrc', 'package-lock.json', 'next.config.ts', 'tsconfig.json') }}-
+      - run: npm run build
+        if: matrix.build
+        env:
+          DATABASE_URL: file:./ci.db
+      - name: Browser tests (three journeys and accessibility, Linux)
+        if: matrix.lane == 'browser'
+        run: npm run test:e2e
+        env:
+          E2E_SERVER: start
+          E2E_REUSE_BUILD: "1"
+          CI: "true"
+      - name: Keep browser test traces
+        if: failure() && matrix.lane == 'browser'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: e2e-traces
+          path: |
+            test-results
+            playwright-report
+      - id: done
+        shell: bash
+        run: echo "${RUNNER_OS}_${{ matrix.lane }}=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+
+  verified:
+    needs: [process-cancellation, checks]
+    if: always()
+    runs-on: ubuntu-latest
+    timeout-minutes: 2
+    permissions: {}
+    steps:
+      - name: Require every platform job
+        env:
+          JOBS: ${{ toJSON(needs) }}
+        run: |
+          echo "$JOBS"
+          jq -e --arg sha "$GITHUB_SHA" '
+            .["process-cancellation"] as $process |
+            $process.result == "success" and .checks.result == "success" and
+            $process.outputs.linux == $sha and $process.outputs.windows == $sha and
+            .checks.outputs.linux == $sha and .checks.outputs.windows == $sha and
+            .checks.outputs.integration == $sha and .checks.outputs.browser == $sha
+          ' <<< "$JOBS"

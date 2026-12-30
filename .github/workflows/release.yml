@@ -46,7 +46,11 @@ jobs:
         run: npm run test:copy-fit
   publish:
     needs: [gate, phonemizer, render-smoke]
-    if: startsWith(github.ref, 'refs/tags/v')
+    if: >-
+      github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v') &&
+      needs.gate.result == 'success' && needs.gate.outputs.verified == github.sha &&
+      needs.phonemizer.result == 'success' && needs.phonemizer.outputs.verified == github.sha &&
+      needs.render-smoke.result == 'success'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     permissions:
