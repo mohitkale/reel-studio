@@ -89,6 +89,7 @@ export class StoryboardLintError extends Error {
 }
 
 export interface StoryboardPreview {
+  director?: import("@/video/visual-director").DirectorRow[];
   dryRun: true;
   hash: string;
   fixes: LintResult["fixes"];
@@ -229,8 +230,23 @@ export async function produceFromStoryboard(
   if (options.dryRun) {
     const { scenes, orientation, music, voice, captions, estimatedSeconds } =
       plan;
+    let director: StoryboardPreview["director"];
+    if (storyboard.motionFlow === "auto" && !storyboard.reduceMotion) {
+      const { directReel } = await import("@/video/visual-director");
+      const { estimateTimeline } = await import("@/lib/preview-timeline");
+      const inputs = plan.scenePlan.scenes.map((s, index) => ({
+        id: String(index + 1), templateId: s.templateId, text: s.text, spokenText: s.spokenText,
+        role: plan.roles[index], items: s.items, chart: s.chart, direction: s.direction,
+      }));
+      const { timeline } = estimateTimeline(inputs.map(s => ({ id: s.id, text: s.spokenText || s.text })), 30);
+      director = directReel(inputs, timeline, 30).map((shot, index) => ({
+        id: inputs[index]!.id, label: scenes[index]!.headline,
+        shot: plan.sfx === "off" ? { ...shot, sound: undefined } : shot,
+      }));
+    }
     return {
       dryRun: true,
+      ...(director ? { director } : {}),
       hash,
       fixes,
       warnings,
@@ -400,6 +416,7 @@ export async function produceFromStoryboard(
     },
     {
       series: storyboard.series,
+      ...(storyboard.motionFlow === "auto" ? { roles: plan.roles } : {}),
       ...(brandKitId ? { brandKitId } : {}),
       ...(chapterStarts ? { chapterStarts, chapterTargetSeconds } : {}),
       // No preset: the preset scene renderers show one hero line and drop list

@@ -6,6 +6,9 @@
  * and fade only set the scene's black fades. A scene beside no such cut is
  * left exactly as it was.
  */
+import type { CinematicShot } from "./cinematic-schema";
+import type { DirectorShot } from "@/video/visual-director";
+import { directorTransition } from "./visual-director";
 import { expandSceneRecipes } from "./compose/recipes";
 import type { SeriesAspect } from "./aspect";
 import type { SeriesScene } from "./schema";
@@ -31,10 +34,21 @@ const norm = (t: Transition | undefined) =>
   t === undefined ? undefined : typeof t === "string" ? { type: t } : t;
 
 /** The transition into a scene, if it is a compose scene that has one. */
-export function transitionInto(scene: SeriesScene | undefined) {
-  return scene?.format === "compose"
-    ? norm(scene.compose?.transition)
-    : undefined;
+export function transitionInto(scene: SeriesScene | undefined, previous?: SeriesScene): ReturnType<typeof norm> {
+  if (scene?.format !== "compose") return undefined;
+  // A restored shot owns both edges. Preserve explicit transitions on either side.
+  const manual = norm(scene.compose?.transition);
+  if (manual || (previous && !previous.director)) return manual;
+  return directorTransition(scene.director);
+}
+
+// Creator montages embed the preceding shot for random-access transitions.
+// Give both copies the same movement while retaining the beat grid.
+function montageShot(film: CinematicShot, plan?: DirectorShot): CinematicShot {
+  if (!plan || plan.keep || film.camera.movement === "custom") return film;
+  const movement = plan.camera === "pan" ? "tracking" : plan.camera === "push" ? "dolly" :
+    plan.camera === "release" ? "pullback" : "locked";
+  return { ...film, camera: { ...film.camera, movement } };
 }
 
 /** What identifies an element as "the same" in two scenes. */
@@ -67,7 +81,7 @@ function matchPair(
  * into it, and the one into the scene after it.
  */
 export function withTransition<T extends Spec | null | undefined>(
-  spec: T,
+  source: T,
   input: {
     scene: SeriesScene;
     noCaps?: readonly string[];
@@ -76,16 +90,35 @@ export function withTransition<T extends Spec | null | undefined>(
     aspect: SeriesAspect;
   },
 ): T {
-  if (!spec) return spec;
-  const into = transitionInto(input.scene);
-  const out = transitionInto(input.next);
+  if (!source) return source;
+  let spec: Spec & { director?: DirectorShot } = source;
+  const shot = input.scene.director;
+  if (shot && !shot.keep) {
+    const elements = spec.elements.map(e => {
+      if (e.type !== "cinematic" || !e.direction) return e;
+      const film = e.direction;
+      return { ...e, direction: {
+        ...film,
+        shot: montageShot(film.shot, shot),
+        ...(film.previous ? { previous: montageShot(film.previous, input.prev?.director) } : {}),
+      } };
+    });
+    spec = {
+      ...spec,
+      elements,
+      director: shot,
+      motionFlow: spec.motionFlow ?? shot.flow,
+    };
+  }
+  const into = transitionInto(input.scene, input.prev);
+  const out = transitionInto(input.next, input.scene);
   if (
     (!into || into.type === "fade") &&
     (!out || out.type === "fade") &&
     !into?.dur &&
     !out?.dur
   )
-    return spec;
+    return spec as T;
   const next: Spec = { ...spec };
   let enter: Record<string, unknown> | null = null;
   let exit: Record<string, unknown> | null = null;
@@ -134,7 +167,7 @@ export function withTransition<T extends Spec | null | undefined>(
     // a match cut is the scene after's to make: this side just cuts
     if (MOVING.has(out.type) && out.type !== "match") {
       exit = { kind: out.type, dur };
-      if (input.next?.compose?.motionFlow && out.type === "zoom-through") exit.subtle = true;
+      if ((input.next?.compose?.motionFlow || input.next?.director) && out.type === "zoom-through") exit.subtle = true;
       if (out.continuous) exit.continuous = true;
       if (out.color) exit.color = out.color;
     }

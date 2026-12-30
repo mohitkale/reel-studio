@@ -12,6 +12,7 @@ export type SceneSummary = {
   format: string;
   lines?: { text: string; say?: string; who?: string }[];
   compose?: unknown;
+  director?: unknown;
   data?: Record<string, unknown>;
   lead?: number;
   tail?: number;

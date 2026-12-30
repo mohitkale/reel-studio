@@ -31,6 +31,7 @@ import {
   seriesRootScript,
 } from "./project";
 import type { SeriesEpisode, SeriesScene, SeriesTimeline } from "./schema";
+import { directorSound } from "./visual-director";
 import { routineLineStarts } from "@/video/routine";
 import { scenePauses } from "./skit-pause";
 
@@ -182,7 +183,7 @@ export function sceneAudioKey(
     gap: scene.data.gap,
     turnGap: scene.data.turnGap,
     mood: scene.mood,
-    sfx: scene.sfx,
+    sfx: directorSound(scene),
     voice: episode.voice,
     cast: (episode.cast ?? [])
       .filter((c) => speakers.has(c.id))

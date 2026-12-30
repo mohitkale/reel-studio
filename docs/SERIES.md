@@ -60,10 +60,16 @@ Use the same speaker names to keep the actors' voices when the turn order change
 ## Motion flow and cut review
 
 In **Compact storyboard JSON**, select **Motion flow** or set
-`"motionFlow": "smooth"` or `"motionFlow": "punchy"` at the top level.
+the top-level `motionFlow` field to `"auto"`, `"smooth"` or `"punchy"`.
 Choose **Preview compilation** to see which scenes use it. Choose **Original**
 to remove the automatic setting.
 
+- **Auto director** considers the whole script. It varies repeated recipe
+  layouts, saves bigger moves for turns and reveals, and keeps detailed
+  shots still. A planned dissolve uses a shared element when available
+  and falls back to a clean cut. The director can choose a speaker or wide
+  shot for illustrated dialogue with automatic camera cues. Choreography,
+  explicit angles and illustrated sound cues keep their own timing.
 - **Smooth** eases graphic entrances and carries a shared title or icon
   across a scene change when possible. Otherwise it cuts cleanly, with an
   occasional wipe on longer shots.
@@ -71,6 +77,20 @@ to remove the automatic setting.
 - In illustrated dialogue, the camera holds the speaker through a pause.
   Repeated café angles share one push. Compatible dance shots ease between
   live poses while close inserts and whip moves keep their cues.
+
+Open **Auto director** in the compilation report to inspect each decision,
+including repeated headlines or adjacent shots with the same template.
+Try [The last seat](../examples/direction/the-last-seat.json). In Preview,
+select an entry to visit that shot. **Edit scene → Restore scene** removes
+its plan and returns both edges to the existing transitions. Recompiling
+replans unlocked scenes. Lock a scene to keep its edits across recompiles.
+
+The creator reel form offers **Auto director** for all six formats. On
+eligible expanded episodes, use **Auto-direct episode**, **Refresh direction**
+after changing the script or order, or **Remove direction**. The plan is
+stored separately on each scene. Save to keep the change. Creator montages
+retain their cut grid. Existing cues, manual cameras and muted effects take
+priority. Timing uses the estimated dialogue length and authored holds.
 
 Automatic timing skips locked scenes, manual compositions, directed shots,
 special promo edits and Cinematic Edits. Reduced motion takes priority.

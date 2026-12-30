@@ -48,6 +48,7 @@ import {
   themeRootStyle,
 } from "@/engines/hyperframes/theme-styles";
 import { getTheme } from "@/video/themes";
+import { directReel } from "@/video/visual-director";
 import { flowCut } from "@/video/motion-flow";
 import { pickTransitions } from "@/video/transitions";
 import { planLook } from "@/video/variety";
@@ -1216,6 +1217,9 @@ export function buildHyperframesCompositionHtml(
   // Use the same window to keep the old picture on screen and to bring
   // the new one in. Clip duration includes its own tail and is not a beat.
   const flow = props.tokens.reduceMotion ? undefined : props.tokens.motionFlow;
+  const direction = flow !== "auto" ? undefined :
+    timeline.length === 1 && props.previewShot && !props.scenes[0]?.locks?.scene
+      ? [props.previewShot] : directReel(props.scenes, timeline, fps);
   let accentAt = -2;
   const bySceneId = new Map(props.scenes.map((scene) => [scene.id, scene]));
   const boundaries = timeline.map((beat, i) => {
@@ -1225,6 +1229,11 @@ export function buildHyperframesCompositionHtml(
     const after = Math.min(beat.durationFrames,
       (timeline[i + 1]?.startFrame ?? Infinity) - beat.startFrame) / fps;
     if (!prev) return { kind: "cut", seconds: 0 };
+    if (flow === "auto") {
+      const plan = direction![i]!;
+      if (plan.cut !== "original") return { kind: plan.cut, seconds: plan.blend };
+      return { kind: "original", seconds: Math.min(.65, beat.durationFrames / fps * .35) };
+    }
     if (!flow || scene?.locks?.scene || previous?.locks?.scene)
       return { kind: "original", seconds: Math.min(.65, beat.durationFrames / fps * .35) };
     const role = scene?.role ?? scene?.direction?.role;
@@ -1657,12 +1666,23 @@ ${ADAPTIVE_STYLES}${CELESTIAL_STYLES}${SHOWPIECE_STYLES}${SEMANTIC_GRAPHIC_STYLE
         .map(markPhotoText)
         .map((block, index) => {
           const boundary = boundaries[index]!;
-          const directed = boundary.kind !== "original" && index > 0;
-          const handoff = `data-flow="${boundary.kind}" data-blend="${boundary.seconds.toFixed(3)}"`;
+          const shot = direction?.[index];
+          const auto = shot && !shot.keep ? shot : undefined;
+          const directed = boundary.kind !== "original" && (index > 0 || auto);
+          const transition = directed ? "cut" : transitions?.[index] ?? "cut";
+          const style = auto ? {
+            layout: auto.layout, arrange: auto.arrange, camera: "none",
+            motion: auto.beat === "turn" ? "slide" : auto.flow === "smooth" ? "drift" : "rise",
+          } : look?.scenes[index];
+          const appearance = style
+            ? ` data-layout="${style.layout}" data-arrange="${style.arrange}" data-motion="${style.motion}" data-camera="${style.camera}"` : "";
+          const lens = auto
+            ? ` data-beat="${auto.beat}" data-lens="${auto.camera}" data-land="${auto.land}" data-span="${timeline[index]!.durationFrames / fps}"` : "";
+          const handoff = `data-flow="${boundary.kind}" data-blend="${boundary.seconds.toFixed(3)}"${lens}`;
           return block.replace(
             /(<section\b[^>]*>)([\s\S]*)(<\/section>\s*)$/,
             (_, open: string, body: string, close: string) =>
-              `${transitions ? open.replace("<section ", `<section data-transition="${directed ? "cut" : transitions[index] ?? "cut"}"${look?.scenes[index] ? ` data-layout="${look.scenes[index]!.layout}" data-arrange="${look.scenes[index]!.arrange}" data-motion="${look.scenes[index]!.motion}" data-camera="${look.scenes[index]!.camera}"` : ""} `) : open}${open.includes("data-motion-recipe=") ? '<div class="ml-backplate" aria-hidden="true"></div>' : ""}<div class="scene-handoff" style="--handoff:${index === 0 || boundary.kind === "cut" ? "1" : "0"}" ${handoff} data-first-scene="${index === 0 ? "1" : "0"}">${body}</div>${close}`,
+              `${transitions || auto ? open.replace("<section ", `<section data-transition="${transition}"${appearance} `) : open}${open.includes("data-motion-recipe=") ? '<div class="ml-backplate" aria-hidden="true"></div>' : ""}<div class="scene-handoff" style="--handoff:${index === 0 || boundary.kind === "cut" ? "1" : "0"}" ${handoff} data-first-scene="${index === 0 ? "1" : "0"}">${body}</div>${close}`,
           );
         })
         .join("\n")}

@@ -1,3 +1,4 @@
+import { motionFlowSchema } from "@/video/motion-flow";
 import { z } from "zod";
 import { motionPlanSettingsSchema } from "@/production/motion-plan";
 
@@ -139,6 +140,8 @@ export type ProductionOutput = z.infer<typeof productionOutputSchema>;
 const brandSnapshotSchema = z.object({
   brandKitId: z.string().nullable(),
   tokens: z.object({
+    motionFlow: motionFlowSchema.optional(),
+    reduceMotion: z.boolean().optional(),
     background: z.string().min(1).max(120),
     backgroundAccent: z.string().min(1).max(120),
     foreground: z.string().min(1).max(120),

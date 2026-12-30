@@ -1,4 +1,4 @@
-import { motionFlowSchema } from "@/video/motion-flow";
+import { sceneFlowSchema } from "@/video/motion-flow";
 import { physicsCueSchema } from "@/video/physics";
 import { siteColor, sitePicture } from "../site-promo";
 import { siteCamera } from "../site-tour";
@@ -4604,7 +4604,7 @@ export const composeSchema = z.object({
     .max(12)
     .default([]),
   /** Optional generated movement for this scene. */
-  motionFlow: motionFlowSchema.optional(),
+  motionFlow: sceneFlowSchema.optional(),
   steadyCamera: z.boolean().optional(),
   parallax: z.boolean().optional(),
   /** The world point the camera is centred on at zoom 1. */

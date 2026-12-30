@@ -1,3 +1,4 @@
+import { seriesShotList } from "@/series/visual-director";
 import { productionFindings } from "@/series/production-review";
 import { routineGrid } from "@/video/routine";
 import { illustratedPlan } from "@/engines/hyperframes/double-coffee/illustrated";
@@ -155,8 +156,9 @@ export async function runSeriesCompile(
   for (const [i, scene] of episode.scenes.entries()) {
     // A saved lock may come from the project rather than the incoming JSON.
     const before = episode.scenes[i - 1];
-    if (before && lockSet.has(before.slug) && !lockSet.has(scene.slug) && scene.compose?.motionFlow)
-      delete scene.compose.transition;
+    if (!before || !lockSet.has(before.slug) || lockSet.has(scene.slug)) continue;
+    if (scene.compose?.motionFlow) delete scene.compose.transition;
+    if (scene.director) scene.director = { ...scene.director, cut: "original", blend: 0 };
   }
   const check = checkSeriesEpisode(episode);
   if (!check.ok)
@@ -193,9 +195,10 @@ export async function runSeriesCompile(
   };
   const timeline = draftTimeline(episode);
   const illustrated = episode.cafe || episode.world ? illustratedPlan(episode,timeline) : undefined;
+  const director = episode.scenes.some(s => s.director) ? seriesShotList(episode.scenes) : undefined;
   const soundCues = illustrated
     ? { kept: illustrated.sounds, suppressed: [] }
-    : compiled.reactions?.length ? cueReport(episode, timeline) : undefined;
+    : director || compiled.reactions?.length ? cueReport(episode, timeline) : undefined;
   const promoMedia = checkPromoFiles(
     episode,
     input.id ? seriesEpisodeDir(input.id) : undefined,
@@ -258,6 +261,7 @@ export async function runSeriesCompile(
   });
   const report = {
     ...(motionFlow.length ? { motionFlow } : {}),
+    ...(director ? { director } : {}),
     ...(routines.length?{routines}:{}),
     ...(animationReview ? { animationReview } : {}),
     ...(episode.channel ? { channel: episode.channel } : {}),

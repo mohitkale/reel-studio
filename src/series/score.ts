@@ -1,3 +1,4 @@
+import { directorSound } from "./visual-director";
 import { routineGrid } from "@/video/routine";
 import { reactionSeconds } from "./reaction";
 import { illustratedPlan } from "@/engines/hyperframes/double-coffee/illustrated";
@@ -158,7 +159,7 @@ export function cueReport(episode: SeriesEpisode, timeline: SeriesTimeline) {
   const all: ScoredCue[] = [];
   episode.scenes.forEach((scene, i) => {
     const sc = timeline.scenes[i]!;
-    for (const [n, cue] of scene.sfx.entries()) {
+    for (const [n, cue] of directorSound(scene).entries()) {
       const path = "/scenes/" + i + "/sfx/" + n;
       let local: number;
       let type: string;
@@ -463,7 +464,7 @@ export async function scoreEpisode(
     return { cues: plan.sounds.length, kept: plan.sounds.length };
   }
   return {
-    cues: episode.scenes.reduce((n, s) => n + s.sfx.length, 0),
+    cues: episode.scenes.reduce((n, s) => n + directorSound(s).length, 0),
     kept: cues.length,
   };
 }

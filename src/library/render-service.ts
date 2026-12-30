@@ -89,6 +89,7 @@ export function prepareVideoComposition(
     musicUrl: absolute(script.musicUrl),
     musicVolume: script.musicVolume,
     sfxCues: resolveReelSfxCues({
+      autoDirector: script.brandTokens.motionFlow === "auto" && !script.brandTokens.reduceMotion,
       sfxEnabled: script.sfxEnabled,
       sfxJson: script.sfxJson,
       scenes: script.scenes,

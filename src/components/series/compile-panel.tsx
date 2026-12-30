@@ -2,6 +2,7 @@
 
 import * as React from "react";
 import { z } from "zod";
+import { DirectorList } from "@/components/director-list";
 import { MotionFlowControl } from "@/components/motion-flow";
 import { motionFlowSchema } from "@/video/motion-flow";
 import { Variations } from "./variations";
@@ -222,6 +223,7 @@ export function CompilePanel({
       {board && !board.pack.sitePromo && !board.pack.promo && board.pack.id !== "cinematic-edits" && (
         <div className="flex flex-wrap items-center gap-2">
           <MotionFlowControl
+            wholeVideo
             value={board.motionFlow}
             disabled={busy}
             reason={board.reduceMotion || board.pack.motion === "reduced" || board.pack.world?.reduced ||
@@ -229,7 +231,8 @@ export function CompilePanel({
             onChange={(motionFlow) => editStoryboard(JSON.stringify({ ...board, motionFlow }, null, 2))}
           />
           <span className="text-muted-foreground text-xs">
-            {board.motionFlow === "smooth" ? "Ease into changes and hold the subject in frame." :
+            {board.motionFlow === "auto" ? "Plan framing, camera moves, cuts and sound around the story." :
+              board.motionFlow === "smooth" ? "Ease into changes and hold the subject in frame." :
               board.motionFlow === "punchy" ? "Use brisk cuts and short accents." :
                 "Use the pack’s original timing."} Locked scenes keep their direction.
           </span>
@@ -336,7 +339,8 @@ export function CompilePanel({
               </li>
             ))}
           </ul>
-          {board?.motionFlow && !report.motionFlow?.length && (
+          {report.director && <DirectorList rows={report.director} />}
+          {board?.motionFlow && !report.director && !report.motionFlow?.length && (
             <p className="text-muted-foreground text-sm">
               No automatic movement applied. Check reduced motion, locked scenes and custom shot direction.
             </p>

@@ -36,6 +36,7 @@ interface EnginePlayerProps {
   captions?: ReelProps["captions"];
   spokenWords?: ReelProps["spokenWords"];
   storySource?: ReelProps["storySource"];
+  previewShot?: ReelProps["previewShot"];
   sequenceDirection?: ReelProps["sequenceDirection"];
   autoPlay?: boolean;
   onReady?(): void;

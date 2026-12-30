@@ -16,6 +16,7 @@ import { useSetUiMode, useUiState } from "@/hooks/ui-mode";
 import type { SeriesEpisodeDetail } from "@/library/series-episodes";
 import { apiPut } from "@/lib/api-client";
 import { SAMPLE_VOICES } from "@/lib/sample-voices";
+import { directExpanded } from "@/series/visual-director";
 import { creatorFormats, creatorReel, creatorStyles, reelExample, reelLines, type CreatorFormat, type ReelInput } from "@/series/creator-reel";
 import { openingChoices } from "@/series/reel-review";
 import { energies, type Energy } from "@/series/creator-montage";
@@ -116,6 +117,7 @@ function ReelEditor({ initial, saving, setSaving }: {
           ...episode, scenes,
           episode: { ...episode.episode, noCaps: episode.episode.noCaps.filter((id) => !entries.some(({ scene }) => scene.id === id)) },
         };
+        if (input.autoDirector) placed.scenes = directExpanded(placed);
         const result = await apiPut<{ episode: SeriesEpisodeDetail }>("/api/series-episodes/" + id, { episode: placed, revision: await editorRevision(payload) });
         cache.setQueryData(["series-episode", id], result.episode);
         await cache.invalidateQueries({ queryKey: ["series-episodes"] });
@@ -173,6 +175,13 @@ function ReelEditor({ initial, saving, setSaving }: {
             {energies.map((v) => <option key={v}>{v}</option>)}
           </NativeSelect></label>
         </div>
+        <label className="flex items-start gap-2">
+            <input className="mt-1" type="checkbox" checked={!!input.autoDirector}
+              onChange={(e) => change({ autoDirector: e.target.checked })} />
+            <span>Auto director
+              <span className="text-muted-foreground block text-xs">Vary framing and time accents to your script. Review the shots in Preview.</span>
+            </span>
+        </label>
         <VoiceStep selected={voice} />
         {format !== "board" && <details className="min-w-0">
           <summary className="cursor-pointer font-medium">Replace visuals with my clips or screenshots</summary>

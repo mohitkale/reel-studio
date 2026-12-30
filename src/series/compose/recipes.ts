@@ -1427,6 +1427,7 @@ export function expandRecipe(
 
 interface SceneLike {
   id: string;
+  director?: import("@/video/visual-director").DirectorShot;
   lines: unknown[];
   compose?: { elements?: unknown[] } | null;
 }
@@ -1454,7 +1455,9 @@ export function expandSceneRecipes<C extends { elements?: unknown[] }>(
   const elements = (scene.compose.elements ?? []).flatMap((e) =>
     (e as { type?: unknown }).type === "recipe"
       ? expandRecipe(
-          e as RecipeElement,
+          scene.director && !scene.director.keep && !(e as RecipeElement).layout
+            ? { ...(e as RecipeElement), layout: scene.director.arrange === 2 ? 2 : 1 }
+            : e as RecipeElement,
           { id: scene.id, lines: scene.lines.length, noCaps: hidden },
           k++,
           aspect,

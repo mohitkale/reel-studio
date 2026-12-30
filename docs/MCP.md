@@ -250,12 +250,22 @@ The SDK reads the available tools and field schemas and checks every Series exam
 ### Motion flow
 
 Call `list_options` with `{"field":"video.motionFlow"}`. Set the optional
-video field to `"smooth"` or `"punchy"` on a storyboard for `create_video`
-or `create_series_episode`. Omit it to keep the existing direction.
-Use `{"field":"compose.motionFlow"}` for an individual manual composition.
+top-level `motionFlow` to `"auto"` for Auto director, or use `"smooth"` or
+`"punchy"` for a fixed style. Omit it to keep the existing direction.
+Individual manual compositions accept only the two fixed styles. Inspect
+those with `{"field":"compose.motionFlow"}`.
 
-For Series, send the storyboard with `dryRun: true` and `brief: true` to
-inspect the `motionFlow` rows for affected scenes. Each row names the scene,
+Use [The last seat](../examples/direction/the-last-seat.json) with
+`create_series_episode`, `dryRun: true` and `brief: true`. For `create_video`,
+omit `pack` and use `dryRun: true`. The `director` array lists scene IDs,
+labels and planned shots. Inspect `shot.beat`, `shot.camera`, `shot.cut`,
+`shot.repeated` and `shot.reason`. An optional `framing` describes a specialist
+camera. A missing shot or `shot.keep` preserves existing direction. The
+optional `shot.sound` targets `shot.land` seconds into the scene, subject to
+mix settings. Standard video timings are estimates until a take is selected.
+
+For fixed Series styles, use the same dry run to inspect the `motionFlow`
+rows for affected scenes. Each row names the scene,
 mode and planned movement. A match resolves to a cut when no element is
 shared. [Series timing](SERIES.md#motion-flow-and-cut-review) covers locks
 and the packs that retain their own direction.

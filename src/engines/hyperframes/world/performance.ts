@@ -409,11 +409,13 @@ export function worldPlan(episode: SeriesEpisode, timeline: SeriesTimeline) {
     const focus = full ? lead : beat.focus ?? actors.find(a=>a.to!==a.x)?.actor ??
       actors.find(a=>a.actor===actor)?.actor ?? actors[0]!.actor;
     return {
+      ...(scene.director ? { motionFlow: scene.director.flow } : {}),
       ...(scene.compose?.motionFlow ? { motionFlow: scene.compose.motionFlow } : {}),
       id:scene.id, start,end,actor,environment,track,actors,focus,standalone,extras,footsteps,routine,emissions,carried,outdoor:!!(routine && beat.environment),
       // Never ship raw recordings to the drawing script.
       crowd,handling,localGrip,localGuest,storytime:beat.storytime && {...beat.storytime,take:undefined},
-      camera:worldCamera(beat,index), actions:actors,
+      camera:scene.director?.angle === "wide" || scene.director?.angle === "speaker"
+        ? scene.director.angle : worldCamera(beat,index), actions:actors,
       lines:timing.lines.map(l=>({
         at:l.start,end:l.end,text:l.text,speaker:l.who ?? actor,mouth:l.vis,
         caption:!episode.episode.noCaps.includes(scene.id),

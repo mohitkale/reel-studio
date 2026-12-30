@@ -1,4 +1,5 @@
 import { cafeCamera, cafeTiming } from "./cafe";
+import { directSeries, type SeriesShotSource } from "./visual-director";
 import { flowCut } from "@/video/motion-flow";
 import { routineGrid } from "@/video/routine";
 import { checkActors, worldCamera, worldTiming } from "./world";
@@ -453,7 +454,9 @@ export function compileSeries(input: unknown): CompiledSeries {
   const reactions: NonNullable<CompiledSeries["reactions"]> = [];
   const quiet = board.reduceMotion || pack.motion === "reduced" ||
     pack.world?.reduced || pack.cafe?.reduced || (child && pack.motion !== "full");
-  const flow = quiet || pack.promo ? undefined : board.motionFlow;
+  const auto = !quiet && !pack.promo && board.motionFlow === "auto";
+  const sources = new Map<string, SeriesShotSource>();
+  const flow = quiet || pack.promo || board.motionFlow === "auto" ? undefined : board.motionFlow;
   const automatic = new Set<string>();
   const allScenes = board.scenes.map((scene, i) => {
     const at = "/scenes/" + i,
@@ -1141,9 +1144,10 @@ export function compileSeries(input: unknown): CompiledSeries {
     }
     if (!direction) previousShot = undefined;
     if (quiet) delete compose.motionFlow;
-    if (flow && !staging?.locked && !staging?.compose && !staging?.reaction &&
-        !staging?.direction && !direction && !stickCamera && !stick?.cut &&
-        !editBeat && !(i === 0 && pack.opening)) {
+    const protect = !!(staging?.locked || staging?.compose || staging?.reaction ||
+      staging?.direction || direction || stickCamera || stick?.cut || editBeat || (i === 0 && pack.opening));
+    if (auto) sources.set(id, { type: scene.type, headline: scene.headline, protect });
+    if (flow && !protect) {
       automatic.add(id);
       compose.motionFlow = flow;
     }
@@ -1340,6 +1344,28 @@ export function compileSeries(input: unknown): CompiledSeries {
     episode.scenes[0] = validated(sceneSchema, episode.scenes[0], "/scenes/0");
   }
   if (pack.promo) stagePromo(episode, pack.promo, fail);
+  if (auto) {
+    const shots = directSeries(episode, sources);
+    episode.scenes.forEach((scene, i) => {
+      const shot = shots[i]!;
+      if (shot.keep) return;
+      scene.director = shot;
+      // Preserve action close-ups, explicit lenses and all choreography.
+      const source = board.scenes[Number(scene.id.slice(1)) - 1]?.staging;
+      const world = scene.world;
+      if (world && (!source?.world?.camera || source.world.camera === "auto") &&
+          !world.routine && !world.storytime && !world.physics && !world.handling &&
+          !world.actors?.some(a => a.to !== undefined) && scene.lines.length) {
+        shot.angle = shot.beat === "opening" || shot.beat === "close" ? "wide" : "speaker";
+      }
+      const cafe = scene.cafe;
+      if (cafe && (!source?.cafe?.camera || source.cafe.camera === "auto") &&
+          !cafe.card && !cafe.actions?.length && cafe.count === undefined && cafe.camera !== "guest") {
+        shot.angle = shot.beat === "opening" || shot.beat === "close" ? "wide" :
+          cast?.[1]?.id === scene.lines[0]?.who ? "right" : "left";
+      }
+    });
+  }
   for (const [i, scene] of episode.scenes.entries()) {
     if (!scene.direction) continue;
     try {

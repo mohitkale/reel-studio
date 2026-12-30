@@ -1,0 +1,39 @@
+{
+  "version": 1,
+  "title": "The last seat",
+  "format": "9:16",
+  "motionFlow": "auto",
+  "pack": { "id": "recipe-explainer", "version": 1 },
+  "scenes": [
+    {
+      "type": "hook",
+      "headline": "One ticket left",
+      "narration": "One ticket remained for the last train home."
+    },
+    {
+      "type": "statement",
+      "headline": "The ticket belonged to Mira",
+      "narration": "Mira had saved up for this journey all year."
+    },
+    {
+      "type": "statement",
+      "headline": "But someone was waiting",
+      "narration": "But a boy on the platform was counting out his coins."
+    },
+    {
+      "type": "statement",
+      "headline": "Would she give up her seat?",
+      "narration": "She looked at the clock, then at the boy."
+    },
+    {
+      "type": "statement",
+      "headline": "Two seats by the window",
+      "narration": "The conductor unfolded a spare seat beside hers."
+    },
+    {
+      "type": "statement",
+      "headline": "The train rolled home",
+      "narration": "They watched the lights of the city slip away."
+    }
+  ]
+}

@@ -60,8 +60,10 @@ export function performancePlan(episode: SeriesEpisode, timeline: SeriesTimeline
     if (actor === "guest" && !actions.some(a => a.action === "enter"))
       events.push({ action: "enter", actor, at: start, until: end });
     return {
+      ...(scene.director ? { motionFlow: scene.director.flow } : {}),
       ...(scene.compose?.motionFlow ? { motionFlow: scene.compose.motionFlow } : {}),
-      ...beat, id: scene.id, start, end, at, actor, camera: cafeCamera(beat, actor, index),
+      ...beat, id: scene.id, start, end, at, actor, camera: scene.director?.angle && scene.director.angle !== "speaker"
+        ? scene.director.angle : cafeCamera(beat, actor, index),
       lines: timing.lines.map(l => ({
         at: l.start, end: l.end, text: l.text, speaker: speaker(l.who), mouth: l.vis,
         caption: !episode.episode.noCaps.includes(scene.id),

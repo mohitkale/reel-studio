@@ -79,6 +79,7 @@ export function resolveProductionComposition(
         : undefined,
       carouselImages: carouselImages.length ? carouselImages : undefined,
       role: scene.role,
+      locks: scene.locks,
       motion: scene.motion,
       direction: scene.direction,
       background: backgroundAsset

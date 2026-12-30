@@ -48,6 +48,7 @@ interface HyperFramesPlayerProps {
   captions?: ReelProps["captions"];
   spokenWords?: ReelProps["spokenWords"];
   storySource?: ReelProps["storySource"];
+  previewShot?: ReelProps["previewShot"];
   sequenceDirection?: ReelProps["sequenceDirection"];
   autoPlay?: boolean;
   onReady?(): void;
@@ -122,6 +123,7 @@ export const HyperFramesPlayer = React.forwardRef<
     captions,
     spokenWords,
     storySource,
+    previewShot,
     sequenceDirection,
     autoPlay,
     onReady,
@@ -186,6 +188,7 @@ export const HyperFramesPlayer = React.forwardRef<
         captions,
         spokenWords,
         storySource,
+        previewShot,
         sequenceDirection,
         tokens: resolvedTokens,
         coverUrl: toAbsoluteUrl(coverUrl),
@@ -210,6 +213,7 @@ export const HyperFramesPlayer = React.forwardRef<
     captions,
     spokenWords,
     storySource,
+    previewShot,
     sequenceDirection,
     resolvedTokens,
     coverUrl,

@@ -21,6 +21,16 @@ Try moving the kitten’s close-up a beat earlier. Switch the same storyboard to
 
 ## Motion flow and cut review
 
+Select **Customize video → Motion flow → Auto director** or set
+`"motionFlow": "auto"` in a video storyboard. The local director reads the
+whole script, varies framing, holds on detailed shots and times a few sound
+accents to the action. Open the shot list to inspect repeated visuals and
+jump to a scene. Turning off effects leaves the picture plan in place.
+
+Try [The last seat](examples/direction/the-last-seat.json) in **Series →
+Compact storyboard JSON → Preview compilation**. For a standard reel, omit
+`pack`. The creator reel form also has an **Auto director** checkbox.
+
 In the video editor or a [compact Series storyboard](docs/SERIES.md#motion-flow-and-cut-review),
 choose **Smooth** for gentler movement or **Punchy** for fast cuts with occasional
 accents. **Original** keeps the existing direction. You can also set

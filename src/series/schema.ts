@@ -18,6 +18,7 @@ import { appearanceSchema, continuitySnapshotSchema } from "./continuity";
  * and the episode's on-screen furniture (series mark, HUD counters, glows).
  */
 import { z } from "zod";
+import { directorShotSchema } from "@/video/visual-director";
 import {
   seriesEvidenceSchema,
   sceneEvidenceSchema,
@@ -154,6 +155,7 @@ export const sceneSchema = z
       .optional()
       .describe("Optional creator media with a pinned local fallback."),
     direction: shotPlanSchema.optional(),
+    director: directorShotSchema.optional(),
     /** Data a series format fills itself from (for example the sting's kicker and subtitle). */
     data: z.record(z.string(), z.unknown()).default({}),
     /** Seconds of silence before the first line and after the last. */

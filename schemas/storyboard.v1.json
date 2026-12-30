@@ -191,10 +191,11 @@
         "motionFlow": {
           "type": "string",
           "enum": [
+            "auto",
             "smooth",
             "punchy"
           ],
-          "description": "Time motion to the surrounding shots. Smooth eases through changes. Punchy favours quick cuts and occasional accents. Omit for the original edit. Reduced motion takes priority."
+          "description": "Auto director plans the story arc, layout, camera, cuts and sound accents together. Smooth and punchy set a fixed movement style. Omit for the original edit. Reduced motion takes priority."
         },
         "pack": {
           "description": "Versioned Series authoring settings. Compile this storyboard in the Series editor or with create_series_episode.",

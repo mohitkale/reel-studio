@@ -13,8 +13,13 @@ The Series preview includes timing, line audition, caption placement, media
 replacement, framing, cut suggestions and access to MP4 export and download.
 
 The video and Series editors offer [Motion flow](SERIES.md#motion-flow-and-cut-review),
-frame stepping, preview speed and replay around a cut. Storyboard v1, script
-settings and the existing MCP authoring tools carry the motion setting.
+frame stepping, preview speed and replay around a cut. **Auto director**
+plans framing, camera movement, transitions and sound for the whole video.
+The editors expose a shot list, repetition warnings and scene navigation.
+Series also supports restoring individual scenes and refreshing expanded
+creator reels. Storyboard v1, script settings and the existing MCP authoring
+tools carry the motion setting. Both video and Series dry runs can return
+the shot list.
 
 New episode and the outline planning API accept a target in seconds.
 

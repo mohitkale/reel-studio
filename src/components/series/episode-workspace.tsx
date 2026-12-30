@@ -75,6 +75,7 @@ import {
 import { Card, CardContent } from "@/components/ui/card";
 import { Badge } from "@/components/ui/badge";
 import { Input } from "@/components/ui/input";
+import { EpisodeDirector } from "./episode-director";
 import { Label } from "@/components/ui/label";
 import { Textarea } from "@/components/ui/textarea";
 import { NativeSelect } from "@/components/ui/native-select";
@@ -2527,6 +2528,9 @@ export function EpisodeWorkspace({
         </div>
       </div>
 
+      {previewing && d && (
+        <EpisodeDirector draft={d} onChange={setDraft} onSelect={setSelected} />
+      )}
       {previewing && (
         <SeriesPreviewPlayer
           targetSeconds={episode.continuation?.targetSeconds}

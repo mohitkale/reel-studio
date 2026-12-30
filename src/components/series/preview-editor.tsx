@@ -143,7 +143,16 @@ export function PreviewEditor({ scene, onScene, episodeId, tools, settings, onSe
   return (
     <div className="grid min-w-0 content-start gap-2 rounded-lg border p-3 text-xs md:max-h-[54dvh] md:overflow-y-auto [&_label]:grid [&_label]:min-w-0 [&_label]:gap-1">
       <strong className="text-sm">Edit scene · {scene.id}</strong>
-      {composition && motionDisabled !== "directed" && (
+      {composition && !!scene.director && (
+        <div className="flex flex-wrap items-center justify-between gap-1">
+          <span>Auto director active</span>
+          <Button type="button" size="sm" variant="outline" disabled={!!motionDisabled}
+            onClick={() => onScene({ ...scene, director: undefined })}>
+            Restore scene
+          </Button>
+        </div>
+      )}
+      {composition && !scene.director && motionDisabled !== "directed" && (
         <MotionFlowControl
           value={motionFlowSchema.safeParse(composition.motionFlow).data}
           reason={motionDisabled}

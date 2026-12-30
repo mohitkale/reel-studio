@@ -364,6 +364,7 @@
         ? ""
         : `translate(${960 * (1 - layout)}px,${240 * (1 - layout)}px) scale(${layout}) `;
     const beats = new Set();
+    const director = spec.director;
     const flow = spec.motionFlow;
     const soft = flow === "smooth";
     const settle = (q) => 1 - (1 - q) ** 3;
@@ -775,9 +776,8 @@
       }
     };
 
-    const hideAt = els.some(({ e }) => e.type === "cinematic")
-      ? DUR
-      : DUR - 0.01;
+    const cinematic = els.some(({ e }) => e.type === "cinematic");
+    const hideAt = cinematic ? DUR : DUR - 0.01;
     const draw = (t) => {
       fitText();
       // draw(0) also runs for future scenes. Respect the timed host above us.
@@ -799,7 +799,18 @@
       }
       // A small, centred push settles before the cut. Don't reset a jittering
       // pan at every scene boundary or compound an existing camera move.
-      if (flow && !spec.steadyCamera && !cam.length)
+      let panX = 0;
+      if (director && !spec.steadyCamera && !cam.length && !cinematic) {
+        const hit = director.beat === "opening" || director.beat === "reveal";
+        const span = hit && director.camera !== "pan" ? Math.min(DUR, director.land) : DUR;
+        const q = tw(t, 0, Math.max(span, 0.01), glide);
+        if (director.camera === "push") zoom *= 1 + 0.032 * q;
+        if (director.camera === "release") zoom *= 1 + 0.032 * (1 - q);
+        if (director.camera === "pan") {
+          zoom *= 1.034;
+          panX = (2 * q - 1) * 12;
+        }
+      } else if (!director && flow && !spec.steadyCamera && !cam.length)
         zoom *= 1 + (soft ? 0.024 : 0.038) * tw(t, 0, soft ? DUR : Math.min(DUR, 0.8), soft ? glide : settle);
       if (!flow && !spec.steadyCamera) zoom *= 1 + 0.012 * Math.sin(t * 0.5);
       let sh = 0;
@@ -808,7 +819,7 @@
           sh += Math.sin((t - s0) * 90) * 9 * (1 - (t - s0) / 0.25);
       });
       const tx =
-          fx -
+          fx + panX -
           zoom * camAnchor[0] +
           (spec.steadyCamera || flow ? 0 : 6 * Math.sin(t * 0.37) + sh),
         ty =

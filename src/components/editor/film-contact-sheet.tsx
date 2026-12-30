@@ -1,6 +1,7 @@
 "use client";
 
 import { useMemo, useState } from "react";
+import type { DirectorShot } from "@/video/visual-director";
 import type { ReelBeat, ReelScene } from "@/video/types";
 import type { ScriptDTO } from "@/lib/dto";
 import { sequenceConfigFor } from "@/video/sequence-direction";
@@ -13,6 +14,7 @@ import { Button } from "@/components/ui/button";
 /** Mount only a bounded page of real local previews, on demand. */
 export function FilmContactSheet({
   script,
+  director,
   scenes,
   timeline,
   fps,
@@ -22,6 +24,7 @@ export function FilmContactSheet({
 }: {
   script: ScriptDTO;
   scenes: ReelScene[];
+  director?: DirectorShot[];
   timeline: ReelBeat[];
   fps: number;
   measured: boolean;
@@ -95,6 +98,7 @@ export function FilmContactSheet({
                     <EnginePlayer
                       videoEngine={script.videoEngine}
                       scenes={[scene]}
+                      previewShot={beat && director?.[timeline.indexOf(beat)]}
                       timeline={[
                         { sceneId: scene.id, startFrame: 0, durationFrames },
                       ]}

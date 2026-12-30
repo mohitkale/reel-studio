@@ -88,7 +88,7 @@ const shortcuts: Record<string, string> = {
   CAP01: "Read field video.captions. Use Studio for manual cue edits.",
   CHP01: "Read field video.chapters for long videos.",
   MUS01: "Read video.music, video.sfx and video.beatSync separately.",
-  DIR01: "Use video.motionFlow for smooth or punchy automatic timing. Read staging.direction, staging.shot and compose.camera separately.",
+  DIR01: "Use video.motionFlow auto for the automatic visual director and dryRun:true to inspect the shot list. Smooth and punchy choose fixed timing. Read staging.direction, staging.shot and compose.camera separately.",
   SCN02: "Read scene.type and the matching scene fields.",
   BRD01: "Use brand_series_episode to apply an existing kit.",
   AST01:

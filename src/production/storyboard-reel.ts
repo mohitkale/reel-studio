@@ -59,6 +59,7 @@ export function storyboardToReelProps(storyboard: Storyboard): StoryboardReel {
     chart: scene.chart,
     panel: scene.panel,
     direction: scene.direction,
+    ...(storyboard.motionFlow === "auto" ? { role: plan.roles[order] } : {}),
     mood: scene.mood,
     order,
   })) as ReelScene[];
