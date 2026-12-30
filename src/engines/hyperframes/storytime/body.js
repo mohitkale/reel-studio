@@ -13,7 +13,7 @@ function storyFreeArm(f,p,side){
   const loose=`<path d="M-14-7Q-22 5-21 20Q-20 31-14 31Q-8 38-2 34Q5 38 10 33Q16 32 17 20L17 7Q15-3 12-7" fill="${p.skin}" stroke-width="5"/>
     <path d="M-11 6Q-22 12-18 22Q-15 25-9 16L-5 13M-7 26L-9 32M2 26L0 34M10 24L9 32" stroke-width="3.4"/>`;
   return storySleeve(p,sx,sy,ex,ey,wx,wy)+
-    `<g transform="translate(${wx} ${wy}) rotate(${angle}) scale(${(style?.reverse?-side:side)/portraitScale} ${1/portraitScale})">
+    `<g transform="translate(${wx} ${wy}) rotate(${angle}) scale(${(style?.reverse?-side:side)*(style?.width??1)/portraitScale} ${1/portraitScale})">
       ${relax>.8?loose:handArt(p.skin,style)}
     </g>`;
 }
@@ -97,7 +97,7 @@ function storyBody(a,shot,f,held){
     f.limbs[side]=[783+pixel(ex),977+pixel(ey),783+pixel(wx),977+pixel(wy),angle,style,relax];
   }
   const weight=fall||moving||a.strike?0:1;
-  const far=a.dance?.profile<0?-1:1;
+  const far=pose.pivot?.profile<0?-1:1;
   const legs=storyLeg(pose,far,local,f.accent,weight)+storyLeg(pose,-far,local,f.accent,weight);
   const transform=`translate(${pose[0]} ${pose[1]}) scale(${sign*k} ${k})`;
   return {transform,legs,pose,sign,jump};

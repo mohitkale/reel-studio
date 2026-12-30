@@ -41,7 +41,7 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
     const face=part.face;
     // A flight can start before the next move. Time the shoulder and
     // wrist against release, including the windup during a preceding rest.
-    const throws=!quiet && (step==="throw" || step==="rest") && move.hold==="free";
+    const throws=!quiet && (step==="throw" || step==="rest" || step==="anticipate") && move.hold==="free";
     const cue=throws?plan.effects.find(e=>e.from===role.actor &&
       (e.kind==="balloon" || e.kind==="jet") && e.launch<e.at &&
       beat>=e.launch-1.25 && beat<(e.kind==="jet"?e.at:e.launch)+.82):undefined;
@@ -50,21 +50,44 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
     const after=cue?.kind==="jet"?beat-cue.at:release;
     const wind=cue?smooth((release+1.25)/.63)*(1-smooth((release+.62)/.56)):0;
     const extend=cue?smooth((release+.62)/.62)*(1-smooth((after-.08)/.74)):0;
+    // The shoulder starts the throw. Keep the wrist cocked briefly
+    // before extending, then let it drop through the follow-through.
+    const snap=cue?smooth((release+.48)/.48)*(1-smooth((after-.13)/.67)):0;
     const follow=cue?smooth(after/.32)*(1-smooth((after-.32)/.5)):0;
     const casting=unit(wind+extend+.45*follow);
     const active=beat>=role.delay;
-    const envelope=smooth(age/.56)*smooth((move.beats-age)/.56);
+    // Give adjacent gestures a shared passing pose. Resolve this before
+    // IK so hands, flying props and the illustrated actors stay in sync.
+    const entering=p<.5;
+    const neighbor=plan.moves[m+(entering?-1:1)]?.parts[index];
+    const connected=!quiet && neighbor && ![step,neighbor.step].some(s=>["rest","fall","finish"].includes(s));
+    const transition=Math.min(move.beats/2,connected?.92:.56);
+    const envelope=smooth(Math.min(age,move.beats-age)/transition);
+    const carry=connected?1-envelope:0;
     const accent=quiet?.7:envelope;
     const pulse=quiet?0:Math.sin(2*pi*local);
     const sway=quiet?0:Math.sin(pi*local)*direction;
     const dance=["basic","side","open-break","approach","cross-body","spin","double-turn","underarm"].includes(step);
     const during=name=>step===name?accent:0;
     const turn=["spin","double-turn","underarm"].includes(step);
-    const rot=turn && !quiet ? smooth((p-.09)/.82)*pi*(step==="double-turn"?4:2)*direction : 0;
-    const rear=Math.cos(rot), profile=Math.sin(rot);
-    // Spot the landing. The eyes stay on the partner as the torso winds
-    // up, then lead the body around to the next count.
-    const headTurn=rot-.54*Math.sin(rot);
+    const turning=turn && !quiet;
+    const freeTurn=turning && move.hold==="free";
+    // Ramp angular speed in and out, maintaining momentum between spins.
+    // The hips initiate, the shoulders follow and the wrists arrive last.
+    const phase=unit((p-.065)/.87),ramp=.19;
+    const end=Math.min(phase,1-phase);
+    const travelPhase=(end<ramp?end*end/(2*ramp):end-ramp/2)/(1-ramp);
+    const speed=turning?smooth(end/ramp):0;
+    const turns=step==="double-turn"?2:1;
+    const windup=turning?Math.sin(pi*unit(p/.18))**2:0;
+    const brake=turning?Math.sin(pi*unit((p-.82)/.18))**2:0;
+    const rot=turning?direction*(2*pi*turns*(phase<.5?travelPhase:1-travelPhase)-.2*windup+.14*brake):0;
+    const twist=direction*speed*Math.min(.38,turns*plan.bpm/(move.beats*140));
+    const hipTurn=rot+twist*.68,armTurn=rot-twist;
+    const rear=Math.cos(rot),profile=Math.sin(rot);
+    // Spot each revolution, holding the gaze through the windup and
+    // bringing it round ahead of the chest for the landing.
+    const headTurn=rot-.41*Math.sin(rot)+twist*.24;
     const project=1-.64*profile**2;
     const dip=step==="dip"?(quiet?.55:smooth(p*1.6)*(1-smooth((p-.78)/.22))):0;
     const supported=dip*(plan.paired && index===0?.47:1);
@@ -92,7 +115,8 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
     const settle=during("recover");
     const laughing=during("laugh");
     const flourish=step==="finish"?(quiet?1:smooth(p*2)):0;
-    const weight=quiet?0:turn?-foot.swing*envelope:(foot.swing || feet[n-1]?.swing || 0)*(foot.swing?2*smooth((u-.18)/.55)-1:1)*envelope;
+    const pivot=turning && part.x===part.to;
+    const weight=quiet?0:pivot?-foot.swing*envelope:(foot.swing || feet[n-1]?.swing || 0)*(foot.swing?2*smooth((u-.18)/.55)-1:1)*envelope;
     const swing=quiet?+(u>=.5):smooth((u-.14)/.72);
     const air=quiet?0:Math.sin(pi*swing)**2;
     const crossing=step==="cross-body" && !quiet;
@@ -102,7 +126,17 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
     const travel=Math.sign(part.to-part.x);
     const glide=quiet?+(p>=.5):smooth((p-.06)/.86);
     const swingFoot=foot.swing;
+    const pivotWidth=52-20*speed;
     const ankles=[-1,1].map(s=>{
+      if(pivot && freeTurn && s===swingFoot){
+        // The supporting ankle is fixed. Sweep the free foot around it
+        // in depth, rising on the toe before setting the heel back down.
+        const reach=pivotWidth+52;
+        const lane=s*34*k*Math.sin(hipTurn);
+        const x=part.x+s*k*(reach*Math.cos(hipTurn)-52);
+        const lift=12*speed+23*Math.sin(hipTurn)**2;
+        return {x,y:880-role.depth-lane-(32+lift)*k,roll:s*(15*speed+9*Math.sin(hipTurn)),lift,lane};
+      }
       if(gliding){
         // Push off with the trailing foot, coast, and gather the feet
         // under the hips. Keep the soles on the floor for the whole slide.
@@ -126,7 +160,7 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
       const lane=(loose?lerp(foot.lane??0,landing,swing):landing)*laneScale;
       return {x,y:880-role.depth-lane-k*(32+lift),roll,lane,lift};
     });
-    const depth=role.depth+(ankles[0].lane+ankles[1].lane)/2;
+    const depth=role.depth+(pivot && freeTurn?0:(ankles[0].lane+ankles[1].lane)/2);
     const ground=880-depth;
     let hipShift=weight*14, lean=0, drop=0, spread=0, nod=0;
     if(dance){
@@ -162,9 +196,23 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
     // on the downstage pass and a small recoil when the canopy is hit.
     drop=drop*accent+44*pass+95*kneel+(61+9*breath)*dodge+(54+8*breath)*lunge+
       (7*breath+13*Math.abs(deflect))*during("umbrella")+33*gather+29*dip+22*recoil+11*plotLaugh();
+    if(carry){
+      const steps=[step,neighbor.step];
+      const low=steps.includes("slide") || steps.includes("dodge");
+      drop+=carry*(low?42:12);
+      if(steps.includes("dodge"))lean-=carry*face*(steps.includes("slide")?18:6);
+    }
+    if(turning){
+      drop+=26*windup+19*brake-6*speed;
+      lean+=direction*(7*windup-5*brake)+3*speed*Math.sin(hipTurn);
+      nod+=direction*(4*brake-6*windup)-4*speed*Math.sin(rot);
+      if(freeTurn)hipShift*=1-.8*speed;
+    }
     const x=(ankles[0].x+ankles[1].x)/2+k*(hipShift-face*18.5*kneel);
-    const pelvis=31*project;
-    const shoulder=76*(role.build??1)*project*(1-(index===0?.36:0)*close);
+    // Signed socket projections let the arms exchange sides behind the
+    // body. A held turn keeps the partner-facing socket within reach.
+    const pelvis=31*(pivot && freeTurn?Math.cos(hipTurn):project);
+    const shoulder=76*(role.build??1)*(freeTurn?rear:project)*(1-(index===0?.36:0)*close);
     // Solve hip height against both ankle circles, before bending either knee.
     let y=ground-(224-drop)*k;
     ankles.forEach((a,i)=>{
@@ -178,11 +226,29 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
     for(const s of [-1,1]){
       const ankle=ankles[s<0?0:1];
       const bend=lerp(.15,1,unit((drop+Math.max(0,ground-32*k-ankle.y)/k)/65));
-      const knee=chainJoint(x+s*pelvis*k,y,ankle.x,ankle.y,98*k,face*bend);
+      const kneeYaw=freeTurn?lerp(face,Math.sin(hipTurn),speed):gaze;
+      const knee=chainJoint(x+s*pelvis*k,y,ankle.x,ankle.y,98*k,kneeYaw*bend);
       pose.push(x,y,x+s*124*k,y+36*k,0,...knee,ankle.x,ankle.y,ankle.roll);
     }
     pose.push(pelvis,shoulder);
     const fingers=[];
+    // Match the two endpoints of a cut in choreography, even when
+    // the next move changes hand, facing or style of gesture.
+    function passingArm(part,side){
+      const front=side===(part.hand??part.face);
+      switch(part.step){
+        case "slide": case "dodge": case "impact":
+          return [side*109,front?-69:52];
+        case "offer":return [side*(front?139:48),front?11:78];
+        case "throw": case "block": case "umbrella":
+          return [side*(front?96:51),front?-34:76];
+        case "spin": case "underarm": case "double-turn":
+          return [side*93,front?-47:29];
+        case "laugh": case "recover": case "anticipate": case "kneel":
+          return [side*35,78];
+        default:return [side*78,24];
+      }
+    }
     for(const side of [-1,1]){
       const front=side===hand;
       let dx=side*33,dy=147;
@@ -197,7 +263,16 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
           default: dx=side*(73+23*wave);dy=24+46*wave;
         }
       }
-      if(turn){dx=side*(76+24*rear);dy=front?-95:24;}
+      if(turn){
+        // Open to gather momentum, draw in over the supporting foot
+        // and unfold on the exit. The forearm follows a smaller ellipse.
+        const gather=speed*(.7+.3*Math.cos(rot));
+        const radius=104+19*windup-39*gather+15*brake;
+        dx=freeTurn?side*radius*Math.cos(armTurn)+51*Math.sin(armTurn):
+          side*(76+24*rear+14*windup+10*brake);
+        dy=front?-84+39*gather+18*Math.sin(armTurn)*side:
+          32+31*speed-23*Math.sin(armTurn)*side;
+      }
       if(step==="throw" || step==="offer" || step==="umbrella" || step==="block"){
         dx=front?(step==="umbrella"?80+hand*deflect*21:141)*side:side*50;
         dy=front?(step==="umbrella"?-88:step==="offer"?11:step==="throw"?-20-56*pulse:-71):80;
@@ -205,33 +280,43 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
       if(step==="impact" || step==="dodge" || step==="slide"){dx=side*(118+11*breath);dy=front?-87+15*breath:42-19*breath;}
       if(step==="anticipate" || step==="recover" || step==="laugh"){dx=side*(step==="laugh"?-20:50);dy=59+24*pulse;}
       if(step==="dip" || step==="cheer" || flourish){dx=side*97;dy=side===direction?-114:-68+23*pulse;}
-      if(kneel){dx=side*(front?108:45);dy=front?43:106;}
-      const [sx,sy]=socket(pose,side,k,1);
-      let amount=flourish || accent;
-      if(casting && front){
-        dx=lerp(lerp(side*33,dx,amount),side*(45+104*extend+27*follow),casting);
-        dy=lerp(lerp(147,dy,amount),-105*wind-40*extend+45*follow,casting);
-        amount=1;
+      if(kneel){
+        dx=lerp(dx,side*(front?108:45),kneel);
+        dy=lerp(dy,front?43:106,kneel);
       }
-      const wx=sx+k*lerp(side*33,dx,amount),wy=sy+k*lerp(147,dy,amount);
-      const angle=Math.atan2(sx-wx,wy-sy)*180/pi+side*12*pulse*amount;
+      const [sx,sy]=socket(pose,side,k,1);
+      const amount=flourish || accent;
+      dx=lerp(side*33,dx,amount);
+      dy=lerp(147,dy,amount);
+      if(carry){
+        const a=passingArm(part,side),b=passingArm(neighbor,side);
+        dx+=carry*((a[0]+b[0])/2-side*33);
+        dy+=carry*((a[1]+b[1])/2-147);
+      }
+      if(casting){
+        dx=lerp(dx,side*(front?34+122*snap+17*follow:67+47*extend),casting);
+        dy=lerp(dy,front?-108*wind-45*snap+67*follow:41+35*extend,casting);
+      }
+      const wx=sx+k*dx,wy=sy+k*dy;
+      const drag=front?side*(23*wind-14*follow):0;
+      const angle=Math.atan2(-dx,dy)*180/pi+side*12*pulse*(amount+carry)+drag;
       reachHand(pose,side,k,1,wx,wy,angle);
       // Resting arms project out from the seams. Lifted elbows fold under
       // the wrists. Interpolate the bend through depth between the two.
       const j=side<0?7:17;
-      const bend=side*lerp(.62,-1,smooth((119-dy)/115)*amount);
+      const bend=side*lerp(.62,-1,smooth((119-dy)/115))*(freeTurn?Math.cos(armTurn):1);
       pose.splice(j,2,...chainJoint(sx,sy,pose[j+2],pose[j+3],83*k,bend));
       const grasp=front?Math.max(during("umbrella"),cue?.kind==="balloon"?
         smooth((release+1.25)/.58)*(1-smooth((release+.19)/.19)):0):0;
-      fingers.push({fan:.16+amount*(.45+.21*side*sway),hold:grasp,thumb:grasp,curl:[grasp,grasp,grasp,grasp]});
+      fingers.push({fan:.16+(amount+carry)*(.45+.21*side*sway)-.12*speed,hold:grasp,thumb:grasp,curl:[grasp,grasp,grasp,grasp]});
     }
     return {actor:role.actor,pose,k,face,gaze,hand,fingers,depth,active,move,step,age,index:m,
       headProfile:Math.sin(headTurn),headRear:Math.cos(headTurn),kneel,accent,
       lifts:ankles.map(a=>a.lift),
       followX:lerp(part.x,part.to,gliding?glide:lerp(p,smooth(p),.35)),floor:880-role.depth,
       lookY:0,gliding,
-      rear,profile,project,weight,foot:swingFoot,cloth:quiet?0:accent*(
-        7*Math.sin(pi*local-.42)*direction+8*Math.sin(rot-.48)*unit(Math.abs(rot)*2)+9*lunge),
+      rear,profile,project,weight,foot:swingFoot,freeTurn,hipTurn,speed,cloth:quiet?0:accent*(
+        7*Math.sin(pi*local-.42)*direction+11*Math.sin(armTurn-.48)*speed+9*lunge),
       dip,umbrella:step==="umbrella" && quiet?1:during("umbrella"),
       tilt:13*deflect,spin:quiet?0:age*135,flourish,grip:0,contact:0};
   });

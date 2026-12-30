@@ -50,6 +50,18 @@ it("uses a single opaque head through the double turn",()=>{
   }
 });
 
+it("reconstructs the turning cheek and limb layers when scrubbing backwards",()=>{
+  const seek=player(salsa,"16:9");
+  const profile=seek(15.77);
+  const cheek=document.getElementById("hero1Cheek")!;
+  const projected=cheek.getAttribute("transform");
+  expect(document.getElementById("hero1Profile")!.getAttribute("display")).toBe("inline");
+  expect(document.getElementById("hero1SideHair")!.getAttribute("display")).toBe("inline");
+  seek(16.5);
+  expect(cheek.getAttribute("transform")).not.toBe(projected);
+  expect(seek(15.77)).toBe(profile);
+});
+
 it("hides the kurta buttons on the rear drawing and restores them on the landing",()=>{
   const seek=player(holi,"9:16");
   const buttons=()=>document.querySelectorAll('#storyCast circle[r="9"][fill="#2e617f"]').length;

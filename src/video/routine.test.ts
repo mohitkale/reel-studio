@@ -14,6 +14,7 @@ import push from "../../examples/series/storyboards/one-small-push.json";
 import box from "../../examples/series/storyboards/they-need-the-box.json";
 import delivery from "../../examples/series/storyboards/special-delivery.json";
 import turn from "../../examples/series/storyboards/one-more-turn.json";
+import kurta from "../../examples/series/storyboards/the-last-white-kurta.json";
 
 const duo: Routine={style:"salsa",lead:"one",partner:"two",moves:[{step:"basic"}]};
 const cast=[{actor:"one",scale:1.05},{actor:"two",scale:.87}];
@@ -88,6 +89,40 @@ describe("shared stage motion",()=>{
     expect(b.depth).toBeGreaterThan(a.depth);
     expect(b.pose[j]).toBeCloseTo(a.pose[j]!,5);
     expect(b.pose[j+1]).toBeCloseTo(a.pose[j+1]!,5);
+  });
+  it("rotates the free foot and wrists around one planted ankle, then returns to the same mark",()=>{
+    const spin=routinePlan({style:"action",lead:"one",moves:[{step:"spin",beats:4}]},cast);
+    const start=pose(spin,0)[0]!,back=pose(spin,2)[0]!;
+    expect(back.rear).toBeCloseTo(-1);
+    expect(back.pose[9]!).toBeGreaterThan(back.pose[19]!);
+    expect(back.pose[14]!).toBeGreaterThan(back.pose[24]!);
+    expect(back.lifts[0]).toBeGreaterThan(0);
+    for(const beat of [.5,1.25,2,2.75,3.5,4]){
+      const body=pose(spin,beat)[0]!;
+      expect(body.pose.slice(24,26)).toEqual(start.pose.slice(24,26));
+      for(const side of [-1,1]){
+        const [x,y]=socket(body.pose,side,body.k,1);
+        const j=side<0?7:17;
+        expect(Math.hypot(body.pose[j]!-x,body.pose[j+1]!-y)).toBeLessThanOrEqual(83*body.k+.01);
+      }
+    }
+    expect(pose(spin,4)[0]!.pose[14]).toBeCloseTo(start.pose[14]!,5);
+    expect(pose(spin,2,true)[0]!.rear).toBe(1);
+  });
+  it("carries the dodge into the slide and keeps both sides of the throw and crossing continuous",()=>{
+    const plan=shot(kurta).routine!;
+    const dodger=pose(plan,10)[0]!;
+    expect(dodger.pose[3]!).toBeLessThan(-10);
+    expect(dodger.pose[20]!).toBeLessThan(dodger.pose[1]!-120);
+    for(const [sequence,beat] of [[plan,4],[plan,10],[plan,16],[shot(turn).routine!,32]] as const){
+      const before=pose(sequence,beat-1e-5),after=pose(sequence,beat+1e-5);
+      for(const [i,b] of before.entries()){
+        for(const j of [0,4,7,9,12,14,17,19,22,24]){
+          const p=b.pose,q=after[i]!.pose;
+          expect(Math.hypot(p[j]!-q[j]!,p[j+1]!-q[j+1]!)).toBeLessThan(.03);
+        }
+      }
+    }
   });
   it("plants a rear knee and meets the offered colour within a palm width on either side",()=>{
     for(const side of [-1,1]){

@@ -43,7 +43,7 @@ function rig(member,i){
   const node=el(id);
   actor(id,{design,tone,hair:headwear[design]});
   const head=el(id+"Head");
-  head.innerHTML=`<g id="${id}Front">${head.innerHTML}</g>`+alternateHead(id,member,tone);
+  head.innerHTML=`<g id="${id}Front" display="inline">${head.innerHTML}</g>`+alternateHead(id,member,tone);
   node.dataset.view="front";
   node.innerHTML=`<g id="${id}Behind"/><g id="${id}Hip">
     <g id="${id}Leg-1"/><g id="${id}Leg1"/>
@@ -108,7 +108,7 @@ function paintArm(id,s,tone,color,jx,jy,u,v,angle,style,shoulder=76){
       <path d="M-16-22Q21-26 26 4L29 35Q0 47-27 36L-26 7" fill="${color}"/>
       <path d="M-22 26Q0 33 24 25" stroke="#fff4ca" stroke-width="5" opacity=".83"/>
     </g>
-    <g transform="translate(${u} ${v}) rotate(${angle}) scale(${style?.reverse?-s:s} 1)">${handArt(tone,style)}</g>`;
+    <g transform="translate(${u} ${v}) rotate(${angle}) scale(${(style?.reverse?-s:s)*(style?.width??1)} 1)">${handArt(tone,style)}</g>`;
 }
 function puppet(rig,a,impact,body,held){
   const {id,member,tone,i}=rig;

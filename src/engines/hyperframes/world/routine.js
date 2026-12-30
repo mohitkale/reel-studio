@@ -269,10 +269,17 @@ function routineHead(rig,d){
   const side=d.profile<0?-1:1, turn=Math.abs(d.headProfile);
   // Keep one opaque drawing on the head. Dissolving independent eye
   // and hair layers makes the scenery visible through a spinning face.
-  const view=d.headRear<-.24?"back":turn>.73?"profile":"front";
+  const view=d.headRear<-.56?"back":turn>.79?"profile":"front";
   setView(rig,view);
-  move(id+"Profile",0,0,0,d.headProfile<0?-1:1,1);
-  move(id+"Face",d.gaze*13+d.headProfile*38,0,0,1-.2*turn,1);
+  const away=smooth((.38-d.headRear)/.99);
+  const dir=d.headProfile<0?-1:1;
+  // Project the cheek towards the silhouette, then let the near ear
+  // move across it as the head turns away. Keep the skull at full width.
+  move(id+"Profile",0,0,0,dir,1);
+  el(id+"SideHair").setAttribute("display",away>0?"inline":"none");
+  for(const group of ["Cheek","Temple"])move(id+group,away*134,0,0,1-.89*away,1-.24*away);
+  move(id+"Face",d.gaze*13*d.headRear+d.headProfile*79,0,0,1-.47*turn**2,1);
+  move(id+"Back",-d.headProfile*13,0,2*d.headProfile);
   for(const s of [-1,1])move(id+"Iris"+s,d.gaze*9-s*3,3+11*d.lookY);
   el(id+"SideEye").setAttribute("transform",el(id+"Eye1").getAttribute("transform"));
   el(id+"SideMouth").innerHTML=el(id+"Jaw").innerHTML;
@@ -289,9 +296,13 @@ function routineHead(rig,d){
   shirt.innerHTML=(d.rear<0?wardrobeBack:wardrobe)(member.design,member.color)+d.marks;
   move(id+"Shirt",0,0,d.cloth*.27,.72+.28*d.project,1);
   const far=el(id+"Arm"+side),near=el(id+"Arm"+(-side));
-  if(Math.abs(d.profile)>.22)shirt.before(far);else el(id+"Head").before(far);
-  el(id+"Torso").append(near);
-  el(id+"Leg"+(-side)).before(el(id+"Leg"+side));
+  if(d.freeTurn && d.rear<-.67)shirt.before(far,near);
+  else{
+    if(Math.abs(d.profile)>.22)shirt.before(far);else el(id+"Head").before(far);
+    if(d.freeTurn)el(id+"Head").before(near);else el(id+"Torso").append(near);
+  }
+  const leg=d.pose.pivot.profile<0?-1:1;
+  el(id+"Leg"+(-leg)).before(el(id+"Leg"+leg));
   move(id+"Shadow",d.pose[0],880-d.depth,0,d.k,d.k);
 }
 
@@ -369,7 +380,8 @@ function clearRoutine(){
   el("caption").style.removeProperty("top");
   if(data.square)el("world").ownerSVGElement.setAttribute("viewBox","0 0 1920 1080");
   for(const {id,member,node} of rigs.values()){
-    el(id+"Profile").removeAttribute("transform");
+    el(id+"SideHair").setAttribute("display","none");
+    for(const group of ["Profile","Cheek","Temple","Back"])el(id+group).removeAttribute("transform");
     el(id+"Behind").innerHTML=el(id+"Cargo").innerHTML="";
     node.dataset.view="";
     setView(rigs.get(member.id),"front");
@@ -394,8 +406,13 @@ function drawRoutine(shot){
       d.falling=true;d.profile=d.headProfile=0;d.rear=d.headRear=1;d.depth=0;
     }
     d.pose.digits=d.fingers;
-    d.pose.pivot={profile:d.profile,rear:d.rear,gaze:d.gaze};
-    for(const hand of d.fingers)hand.reverse=d.rear<0;
+    d.pose.pivot=d.freeTurn && !fall?
+      {profile:Math.sin(d.hipTurn),rear:Math.cos(d.hipTurn),gaze:d.gaze}:
+      {profile:d.profile,rear:d.rear,gaze:d.gaze};
+    for(const hand of d.fingers){
+      hand.reverse=d.rear<0;
+      hand.width=d.freeTurn?1-.46*d.profile**2:1;
+    }
   }
   const fx=routineEffects(plan,shot.emissions,clock.beat,sample,reduced,shot.carried);
   const reaction=plan.effects.reduce((last,e,i)=>e.at<=clock.beat && (last<0 || e.at>plan.effects[last].at)?i:last,-1);

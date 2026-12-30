@@ -160,7 +160,9 @@ function storyActor(f,s,actor){
     </g>`;
     const turn=Math.abs(d.profile);
     const arm=side=>storyFreeArm(f,p,side);
-    return (turn>.22?arm(far):"")+clothes+(turn>.22?"":arm(far))+face+arm(-far)+storyAccent(f);
+    if(d.freeTurn && d.rear<-.67)return arm(far)+arm(-far)+clothes+face+storyAccent(f);
+    const arms=(turn>.22?arm(far):"")+clothes+(turn>.22?"":arm(far));
+    return arms+(d.freeTurn?arm(-far)+face:face+arm(-far))+storyAccent(f);
   }
   if(!holding) {
     const arm=side=>presentArm(f,p,side,s.present);

@@ -23,7 +23,8 @@ Try moving the kitten’s close-up a beat earlier. Switch the same storyboard to
 
 In **Series → New episode → Compact storyboard JSON**, pick a **Dance & action**
 starter and open **Illustrated world · Direct a shot**. Choose a lead, partner
-and tempo. Drag **Routine beat** to inspect steps, holds and cuts, then select
+and tempo. Link moves to carry momentum through a turn or add a rest between steps.
+Drag **Routine beat** to inspect steps, holds and cuts, then select
 **Preview compilation** to check the timing.
 
 - [One More Turn](examples/series/storyboards/one-more-turn.json) follows two salsa dancers through a hand change, a copycat’s double take and a supported dip over 64 beats at 160 BPM (24 seconds).

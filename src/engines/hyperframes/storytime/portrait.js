@@ -136,13 +136,18 @@ function storyFeatures(frame,actor,sheet,palette){
     ${storyMouth(f,!f.sheet && line?.speaker===actor.id)}`;
   const d=frame.dance;
   if(!d)return features(frame);
-  const yaw=d.headProfile+.4*d.gaze*d.headRear**2;
+  // Let a spotting glance lead the nose as it crosses the silhouette.
+  const yaw=d.headProfile+.4*d.gaze*Math.max(0,d.headRear)**2*(1-d.speed);
   const extent=Math.abs(yaw),side=yaw<0?-1:1;
   // Switch cels at the silhouette change. The head pivot and gaze
   // keep moving between drawings without superimposing two sets of eyes.
   const view=extent<.22?"front":extent<.73?"three-quarter":"profile";
-  const shift=view==="front"?22*yaw:side*(extent-(view==="profile"?.9:.4))*30;
-  return `<g transform="translate(${shift} 0) scale(${view==="front"?1:side} 1)">
+  const away=smooth((.34-d.headRear)/.95);
+  // The visible cheek narrows around the far temple. Let the jaw
+  // recede too so it does not stick out below the back of the head.
+  const shift=view==="front"?47*yaw:side*(view==="profile"?3+164*away:(extent-.4)*83);
+  const width=view==="profile"?1-.89*away:1-.16*Math.max(0,extent-.4);
+  return `<g transform="translate(${shift} 0) scale(${view==="front"?1:side*width} ${1-.23*away})">
     ${features({...frame,key:{...frame.key,view}})}
   </g>`;
 }
@@ -165,7 +170,7 @@ function storyHead(f,actor,palette){
     ${sheet.hair==="braids"?[-1,1].map(side=>`<g transform="translate(${side*192} 44) rotate(${f.bounce+side*-8})">
       ${repeat(4,i=>`<ellipse cx="${i%2?8:-8}" cy="${i*46}" rx="${53-i*4}" ry="43" fill="${hair}"/>`)}
       <path d="M-36 155L39 160L32 184L-33 180Z" fill="${accent}"/></g>`).join(""):""}
-    ${f.dance?.headRear<-.24?`<g fill="none">
+    ${f.dance?.headRear<-.56?`<g fill="none" transform="translate(${-f.dance.headProfile*26} 0)">
       <path d="M-149 23Q-158 94-106 131M-82 59Q-73 115-29 145M73 144Q125 120 149 54" stroke="#ffded4" opacity=".18" stroke-width="15"/>
       <path d="M-73 177Q-40 204-20 212L-15 187L48 214L37 181" fill="${hair}" stroke-width="8"/>
     </g>`:storyFeatures(f,actor,sheet,palette)}
