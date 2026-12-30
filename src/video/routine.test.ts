@@ -94,6 +94,19 @@ describe("shared stage motion",()=>{
     expect(Math.abs(before[19]!-after[19]!)).toBeLessThan(.05);
     expect(pose(routinePlan(duo,[{...cast[0]!,x:300},{...cast[1]!,x:1590}]),2)[0]!.grip).toBe(0);
   });
+  it("braces a supported dip within one stage pixel on either side of the follower",()=>{
+    const r:Routine={...duo,moves:[{step:"dip",hold:"support"}]};
+    for(const side of [1,-1]){
+      const plan=routinePlan(r,cast.map((a,i)=>({...a,x:960+side*(i?155:-155)})));
+      const [a,b]=pose(plan,6);
+      const p=b!.pose,k=b!.k,angle=p[3]!*Math.PI/180;
+      const x=p[0]!+k*(59*Math.sin(angle)-side*56*Math.cos(angle));
+      const y=p[1]!-k*(59*Math.cos(angle)+side*56*Math.sin(angle));
+      const wrist=side>0?19:9;
+      expect(Math.hypot(a!.pose[wrist]!-x,a!.pose[wrist+1]!-y)).toBeLessThan(1);
+      expect(Math.sign(p[3]!)).toBe(side);
+    }
+  });
   it("retimes only visuals and rejoins at explicit contacts with a wide reduced fallback",()=>{
     for(const time of ["pause","slow","ramp"] as const){
       const plan=routinePlan({...duo,camera:[{at:1,shot:"push-in",beats:4,time}],

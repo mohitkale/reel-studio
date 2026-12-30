@@ -49,7 +49,7 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
     const rear=Math.cos(rot), profile=Math.sin(rot);
     const project=1-.64*profile**2;
     const dip=step==="dip"?(quiet?.55:smooth(p*1.6)*(1-smooth((p-.78)/.22))):0;
-    const supported=dip*(plan.paired && !follower?.36:1);
+    const supported=dip*(plan.paired && index===0?.47:1);
     const kneel=during("kneel");
     const lunge=during("slide");
     const recoil=during("impact")*(quiet?.4:1-smooth((p-.42)/.58));
@@ -95,7 +95,7 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
     // In a change of hands both dancers close the gap before the far arm reaches.
     const close=move.hold==="change" && index<2?accent*smooth((p-.22)/.22):0;
     const brace=move.hold==="support" && index<2?accent:0;
-    hipShift=hipShift*accent+face*(dodge*29-lunge*17-12*recoil+close*24+brace*26);
+    hipShift=hipShift*accent+face*(dodge*29-lunge*17-12*recoil+close*24+brace*(26+(index===0?14*dip:0)));
     lean=lean*accent+face*((follower?-1:1)*supported*51+close*9+gather*17-28*dodge+21*lunge+13*kneel-29*recoil+10*settle+12*plotLaugh());
     function plotLaugh(){return laughing*(.65+.35*pulse);}
     drop=drop*accent+95*kneel+61*dodge+54*lunge+33*gather+29*dip+22*recoil+11*plotLaugh();
@@ -158,7 +158,7 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
     }
     return {actor:role.actor,pose,k,face,hand,fingers,depth,active,move,step,age,index:m,
       rear,profile,project,weight,foot:swingFoot,cloth:quiet?0:accent*(7*sway+6*profile+9*lunge),
-      umbrella:during("umbrella"),spin:quiet?0:age*135,flourish,grip:0,contact:0};
+      dip,umbrella:during("umbrella"),spin:quiet?0:age*135,flourish,grip:0,contact:0};
   });
   // Give crossing performers a separate lane. Only move the upstage
   // silhouette and shadow, leaving the downstage pair's marks untouched.
@@ -214,11 +214,24 @@ function dancePose(plan,beat,quiet,chainJoint,reachHand,socket) {
       join(identity,other,1-change,level);
       if(change)join(-identity,other,change,level);
       if(hold==="closed" || hold==="support"){
-        // A free arm braces the near shoulder in the closed frame.
+        // Counterbalance with the outside arm. The lead's inside hand
+        // transfers from the joined wrist to the follower's back in a dip.
         const support=hold==="support";
         for(const [body,s] of [[a,-identity],[b,-other]]){
           const x=body.pose[0]+s*body.k*(support?137:76);
           reachHand(body.pose,s,body.k,1,x,body.pose[1]-(support?182:34)*body.k,s*53,reach);
+        }
+        if(support && b.dip && identity===side){
+          const angle=b.pose[3]*pi/180;
+          const x=b.pose[0]+b.k*(59*Math.sin(angle)-side*56*Math.cos(angle));
+          const y=b.pose[1]-b.k*(59*Math.cos(angle)+side*56*Math.sin(angle));
+          const [sx,sy]=socket(a.pose,identity,a.k,1);
+          const weight=reach*smooth(b.dip)*smooth((166*a.k-Math.hypot(x-sx,y-sy))/22);
+          reachHand(a.pose,identity,a.k,1,x,y,side*-64,weight);
+          const fingers=a.fingers[identity>0?1:0];
+          fingers.curl=fingers.curl.map(v=>lerp(v,.14,weight));
+          fingers.fan=lerp(fingers.fan,.65,weight);
+          fingers.hold=lerp(fingers.hold,.25,weight);
         }
       }
     }
