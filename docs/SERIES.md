@@ -2064,7 +2064,12 @@ to check the whole action and a targeted insert for a grip.
       "narration": "Meet in the park and trade places.",
       "staging": {
         "world": {
-          "routine": { "style": "salsa", "lead": "ana", "partner": "bo", "bpm": 160 }
+          "routine": {
+            "style": "salsa",
+            "lead": "ana",
+            "partner": "bo",
+            "bpm": 160
+          }
         }
       }
     }
@@ -2114,15 +2119,15 @@ conflicts that depend on other parts of the story.
 
 **Steps, contact and staging**
 
-| Preset | Movement |
-| --- | --- |
-| `salsa` | On-one basic with opposite forward and back steps for lead and follower. Steps on 1–2–3 and 5–6–7, settles on 4 and 8. Side steps, open break, cross-body lead, underarm and double turns, recovery, dip and finish. |
-| `bachata` | Side travel, fourth-count taps and hip accents with an asymmetric arm frame. |
-| `bollywood` | Alternating foot lifts, head and torso accents, one high and one low arm. |
-| `bhangra` | High knee lifts, bouncing shoulders and raised hands. |
-| `hip-hop` | Low stance, alternating lifts, bent arm hits, slide and block. |
-| `freestyle` | Offbeat leans, sweeping arms, spin and cheer. |
-| `action` | Anticipate, dodge, slide, spin, block, impact, recover and finish. Add `throw`, `umbrella`, `offer`, `kneel`, `laugh` or `fall` as needed. |
+| Preset      | Movement                                                                                                                                                                                                             |
+| ----------- | -------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| `salsa`     | On-one basic with opposite forward and back steps for lead and follower. Steps on 1–2–3 and 5–6–7, settles on 4 and 8. Side steps, open break, cross-body lead, underarm and double turns, recovery, dip and finish. |
+| `bachata`   | Side travel, fourth-count taps and hip accents with an asymmetric arm frame.                                                                                                                                         |
+| `bollywood` | Alternating foot lifts, head and torso accents, one high and one low arm.                                                                                                                                            |
+| `bhangra`   | High knee lifts, bouncing shoulders and raised hands.                                                                                                                                                                |
+| `hip-hop`   | Low stance, alternating lifts, bent arm hits, slide and block.                                                                                                                                                       |
+| `freestyle` | Offbeat leans, sweeping arms, spin and cheer.                                                                                                                                                                        |
+| `action`    | Anticipate, dodge, slide, spin, block, impact, recover and finish. Add `throw`, `umbrella`, `offer`, `kneel`, `laugh` or `fall` as needed.                                                                           |
 
 Selecting **Dance or action preset** replaces the move list. Existing cuts
 and contacts stay on their original beats. Remove or move any that now lie

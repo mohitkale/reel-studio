@@ -3324,13 +3324,16 @@
                               "hip-hop",
                               "freestyle",
                               "action"
-                            ]
+                            ],
+                            "description": "Movement style and default sequence when moves are omitted."
                           },
                           "lead": {
                             "type": "string",
-                            "pattern": "^[a-z][a-z0-9-]{0,23}$"
+                            "pattern": "^[a-z][a-z0-9-]{0,23}$",
+                            "description": "Cast member who leads the routine."
                           },
                           "partner": {
+                            "description": "A different cast member for partner moves and holds.",
                             "type": "string",
                             "pattern": "^[a-z][a-z0-9-]{0,23}$"
                           },
@@ -3362,7 +3365,8 @@
                                 "seconds": {
                                   "type": "number",
                                   "exclusiveMinimum": 0,
-                                  "maximum": 180
+                                  "maximum": 180,
+                                  "description": "Time of this beat in seconds from the start of the scene."
                                 }
                               },
                               "required": [
@@ -3391,6 +3395,7 @@
                             }
                           },
                           "moves": {
+                            "description": "Ordered phrases to perform in place of the style preset.",
                             "minItems": 1,
                             "maxItems": 64,
                             "type": "array",
@@ -3424,7 +3429,8 @@
                                     "laugh",
                                     "cheer",
                                     "fall"
-                                  ]
+                                  ],
+                                  "description": "Dance step or action for this part of the routine."
                                 },
                                 "beats": {
                                   "description": "Length including settles. Defaults to eight beats.",
@@ -3434,6 +3440,7 @@
                                   "multipleOf": 0.25
                                 },
                                 "hold": {
+                                  "description": "How the pair connects hands. Use free for solo motion.",
                                   "type": "string",
                                   "enum": [
                                     "free",
@@ -3452,9 +3459,11 @@
                                     "properties": {
                                       "actor": {
                                         "type": "string",
-                                        "pattern": "^[a-z][a-z0-9-]{0,23}$"
+                                        "pattern": "^[a-z][a-z0-9-]{0,23}$",
+                                        "description": "Cast member to direct for this move."
                                       },
                                       "step": {
+                                        "description": "Override the shared step for this performer.",
                                         "type": "string",
                                         "enum": [
                                           "approach",
@@ -3518,6 +3527,7 @@
                             "maximum": 16
                           },
                           "formation": {
+                            "description": "Arrangement of performers on stage. A pair requires a partner.",
                             "type": "string",
                             "enum": [
                               "solo",
@@ -3534,6 +3544,7 @@
                             "maximum": 8
                           },
                           "camera": {
+                            "description": "Camera cues in increasing beat order across all loops.",
                             "maxItems": 64,
                             "type": "array",
                             "items": {
@@ -3556,9 +3567,11 @@
                                     "reaction",
                                     "push-in",
                                     "whip"
-                                  ]
+                                  ],
+                                  "description": "Framing or camera move starting on this beat."
                                 },
                                 "actor": {
+                                  "description": "Cast member to follow or frame.",
                                   "type": "string",
                                   "pattern": "^[a-z][a-z0-9-]{0,23}$"
                                 },
@@ -3570,6 +3583,7 @@
                                   "multipleOf": 0.25
                                 },
                                 "shake": {
+                                  "description": "Camera shake strength from zero to one.",
                                   "type": "number",
                                   "minimum": 0,
                                   "maximum": 1
@@ -3592,6 +3606,7 @@
                             }
                           },
                           "effects": {
+                            "description": "Effects timed by contact beat across all loops.",
                             "maxItems": 96,
                             "type": "array",
                             "items": {
@@ -3611,17 +3626,21 @@
                                     "balloon",
                                     "splash",
                                     "trail"
-                                  ]
+                                  ],
+                                  "description": "Visual effect to emit from the performer."
                                 },
                                 "from": {
                                   "type": "string",
-                                  "pattern": "^[a-z][a-z0-9-]{0,23}$"
+                                  "pattern": "^[a-z][a-z0-9-]{0,23}$",
+                                  "description": "Cast member who launches the effect."
                                 },
                                 "target": {
+                                  "description": "Cast member the effect travels toward.",
                                   "type": "string",
                                   "pattern": "^[a-z][a-z0-9-]{0,23}$"
                                 },
                                 "hand": {
+                                  "description": "Launching performer's own hand.",
                                   "type": "string",
                                   "enum": [
                                     "left",
@@ -3629,6 +3648,7 @@
                                   ]
                                 },
                                 "hit": {
+                                  "description": "Contact point on the target or a deliberate miss.",
                                   "type": "string",
                                   "enum": [
                                     "shirt",
@@ -3644,10 +3664,12 @@
                                   "maximum": 8
                                 },
                                 "color": {
+                                  "description": "Effect colour in #RRGGBB format.",
                                   "type": "string",
                                   "pattern": "^#[0-9a-fA-F]{6}$"
                                 },
                                 "layer": {
+                                  "description": "Draw in front of or behind the cast.",
                                   "type": "string",
                                   "enum": [
                                     "front",
@@ -3655,6 +3677,7 @@
                                   ]
                                 },
                                 "stain": {
+                                  "description": "Leave a clothing mark after contact with a character.",
                                   "type": "boolean"
                                 }
                               },
@@ -3667,6 +3690,7 @@
                             }
                           },
                           "quality": {
+                            "description": "Level of visual detail for routine effects.",
                             "type": "string",
                             "enum": [
                               "off",
@@ -3679,6 +3703,7 @@
                             "type": "boolean"
                           },
                           "seed": {
+                            "description": "Seed for repeatable effect variations.",
                             "type": "integer",
                             "minimum": 0,
                             "maximum": 2147483647

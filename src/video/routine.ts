@@ -15,35 +15,36 @@ const actor = z.string().regex(/^[a-z][a-z0-9-]{0,23}$/);
 const beat = z.number().min(0).max(512).describe("Beat from the first downbeat, starting at zero.");
 const span = z.number().min(.25).max(64).multipleOf(.25);
 const direction = z.strictObject({
-  actor,
-  step: z.enum(steps).optional(),
+  actor: actor.describe("Cast member to direct for this move."),
+  step: z.enum(steps).optional().describe("Override the shared step for this performer."),
   to: z.number().min(120).max(1800).optional().describe("End mark on the 1920-unit stage."),
   hand: z.enum(["left", "right"]).optional().describe("Performer's own active hand."),
 });
 const phrase = z.strictObject({
-  step: z.enum(steps),
+  step: z.enum(steps).describe("Dance step or action for this part of the routine."),
   beats: span.optional().describe("Length including settles. Defaults to eight beats."),
-  hold: z.enum(holds).optional(),
+  hold: z.enum(holds).optional().describe("How the pair connects hands. Use free for solo motion."),
   parts: z.array(direction).max(6).optional().describe("Override individual steps, travel or hands, including spectators."),
 });
 const camera = z.strictObject({
   at: beat,
-  shot: z.enum(shots),
-  actor: actor.optional(),
+  shot: z.enum(shots).describe("Framing or camera move starting on this beat."),
+  actor: actor.optional().describe("Cast member to follow or frame."),
   beats: span.optional().describe("Travel or time effect length. Defaults to two beats."),
-  shake: z.number().min(0).max(1).optional(),
+  shake: z.number().min(0).max(1).optional().describe("Camera shake strength from zero to one."),
   time: z.enum(rates).optional().describe("Visual time only. Catch up by the end of this window."),
 });
 const effect = z.strictObject({
   at: beat.describe("Contact beat. The projectile leaves the hand before this beat."),
-  kind: z.enum(effects),
-  from: actor, target: actor.optional(),
-  hand: z.enum(["left", "right"]).optional(),
-  hit: z.enum(["shirt", "hand", "umbrella", "miss"]).optional(),
+  kind: z.enum(effects).describe("Visual effect to emit from the performer."),
+  from: actor.describe("Cast member who launches the effect."),
+  target: actor.optional().describe("Cast member the effect travels toward."),
+  hand: z.enum(["left", "right"]).optional().describe("Launching performer's own hand."),
+  hit: z.enum(["shirt", "hand", "umbrella", "miss"]).optional().describe("Contact point on the target or a deliberate miss."),
   flight: z.number().min(0).max(8).optional().describe("Travel in beats. Defaults to one beat or less."),
-  color: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional(),
-  layer: z.enum(["front", "back"]).optional(),
-  stain: z.boolean().optional(),
+  color: z.string().regex(/^#[0-9a-fA-F]{6}$/).optional().describe("Effect colour in #RRGGBB format."),
+  layer: z.enum(["front", "back"]).optional().describe("Draw in front of or behind the cast."),
+  stain: z.boolean().optional().describe("Leave a clothing mark after contact with a character."),
 });
 
 export type Phrase = z.infer<typeof phrase>;
@@ -63,22 +64,27 @@ export function preset(style: Style): Phrase[] {
 }
 
 const routineFields = z.strictObject({
-  style: z.enum(styles), lead: actor, partner: actor.optional(),
+  style: z.enum(styles).describe("Movement style and default sequence when moves are omitted."),
+  lead: actor.describe("Cast member who leads the routine."),
+  partner: actor.optional().describe("A different cast member for partner moves and holds."),
   bpm: z.number().min(60).max(180).optional().describe("Beats per minute. Defaults to 120."),
   offset: z.number().min(0).max(30).optional().describe("Scene seconds before beat zero."),
-  markers: z.array(z.strictObject({ at: beat, seconds: z.number().positive().max(180) })).max(128).optional()
+  markers: z.array(z.strictObject({
+    at: beat,
+    seconds: z.number().positive().max(180).describe("Time of this beat in seconds from the start of the scene."),
+  })).max(128).optional()
     .describe("Explicit timing anchors, interpolated between markers. Use offset for beat zero."),
   dialogueBeats: z.array(beat.nullable()).max(13).optional()
     .describe("Earliest start beat per spoken line, narration first. Use null for automatic timing. Earlier speech always finishes."),
-  moves: z.array(phrase).min(1).max(64).optional(),
+  moves: z.array(phrase).min(1).max(64).optional().describe("Ordered phrases to perform in place of the style preset."),
   loops: z.number().int().min(1).max(16).optional().describe("Repeat the move list. Cues stay on the continuous grid."),
-  formation: z.enum(formations).optional(),
+  formation: z.enum(formations).optional().describe("Arrangement of performers on stage. A pair requires a partner."),
   stagger: z.number().min(0).max(8).optional().describe("Entrance delay per group member in beats."),
-  camera: z.array(camera).max(64).optional(),
-  effects: z.array(effect).max(96).optional(),
-  quality: z.enum(["off", "light", "full"]).optional(),
+  camera: z.array(camera).max(64).optional().describe("Camera cues in increasing beat order across all loops."),
+  effects: z.array(effect).max(96).optional().describe("Effects timed by contact beat across all loops."),
+  quality: z.enum(["off", "light", "full"]).optional().describe("Level of visual detail for routine effects."),
   keepStains: z.boolean().optional().describe("Bring the most recent 12 clothing marks per actor from the previous routine scene. Omit to start clean."),
-  seed: z.number().int().min(0).max(2147483647).optional(),
+  seed: z.number().int().min(0).max(2147483647).optional().describe("Seed for repeatable effect variations."),
 });
 export type Routine = z.infer<typeof routineFields>;
 export const routine = routineFields.superRefine((r,ctx) => {

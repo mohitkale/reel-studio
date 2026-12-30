@@ -2,6 +2,7 @@ import { expect, it } from "vitest";
 import { z } from "zod";
 import { authoringOptions } from "../../mcp/src/authoring";
 import { compileSeries } from "@/series/compile";
+import { episodeSchema } from "@/series/schema";
 import { worldPlan } from "@/engines/hyperframes/world/performance";
 import { voiceEpisode, SERIES_VOICE_RATE } from "@/series/voice";
 import { draftTimeline } from "@/series/draft";
@@ -20,10 +21,11 @@ it.each([
   const report=await runSeriesCompile({storyboard,dryRun:true});
   expect(report).not.toHaveProperty("id");
   expect(report).toMatchObject({duration:seconds,routines:[{beats,seconds,start:0}]});
-  expect(report.episode.scenes[0]!.lines).toEqual([]);
+  const expanded=episodeSchema.parse(report.episode);
+  expect(expanded.scenes[0]!.lines).toEqual([]);
   const {episode}=compileSeries(board);
   const timeline=draftTimeline(episode);
-  expect(worldPlan(report.episode,timeline)).toEqual(worldPlan(episode,timeline));
+  expect(worldPlan(expanded,timeline)).toEqual(worldPlan(episode,timeline));
   expect(compileSeries(JSON.parse(JSON.stringify(episode))).episode).toEqual(episode);
 });
 
@@ -35,7 +37,7 @@ it.each([
   const {storyboard}=z.object({storyboard:z.record(z.string(),z.unknown())}).parse(options);
   const report=await runSeriesCompile({storyboard,dryRun:true});
   expect(report).toMatchObject({duration,routines:[{dialogue:expect.arrayContaining([{line,speaker,beat,seconds}])}]});
-  const {episode}=report;
+  const episode=episodeSchema.parse(report.episode);
   expect(episode.score.musicVolume).toBeGreaterThan(0);
   expect(episode.score.sfxVolume).toBeGreaterThan(0);
   // Use a single test voice to exercise separate cues for the same speaker.
