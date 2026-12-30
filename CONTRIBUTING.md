@@ -98,7 +98,7 @@ npm run test:unit -- src/video/motion-spec.test.ts
 npm run test:int -- --maxWorkers=2
 npm run test:int -- src/library/production-jobs.int.test.ts
 
-# Browser tests: three journeys and accessibility, against a throwaway install
+# Browser tests: all journeys and accessibility against a throwaway install
 # with a fake writer (no network). Real draft exports; needs FFmpeg and Chrome.
 npm run test:e2e
 
@@ -128,11 +128,25 @@ The full Linux and Windows checks run on `main`, nightly, for tags through
 Release and on PRs that touch risky paths (including browser tests) or carry
 `ci:full`. Other labels leave running checks alone.
 
-The Linux production build and browser journeys run together on
-a separate runner. Windows integration tests use their own runner and keep
-one worker for SQLite. Wait for all four matrix jobs and the process checks
-when the full gate applies. Next.js reuses its compiler cache across runs.
-Every build still compiles the app. Full video matrices are manual.
+Full verification includes native Linux and Windows builds, process cancellation
+checks on both platforms and a dedicated Windows integration runner with one
+SQLite worker. Next.js reuses its compiler cache. Every build compiles the app.
+Full video matrices are manual.
+
+CI splits the [browser files](scripts/e2e-groups.ts) by elapsed time.
+Each Linux job has its own checkout, build, migrated database, writer, voice
+fixture, ports and exports. Both use one Playwright worker and zero retries.
+The `creation` job starts empty for onboarding, then runs the keyboard and batch
+journeys. The `studio` job configures its writer and makes a real pasted export
+before accessibility and automation inspect that result. Local `npm run test:e2e`
+still runs the whole suite in one installation.
+
+Assign each new spec file to one group. The report job compares both results
+with an unfiltered Playwright inventory at the same commit. Missing, duplicate,
+unexecuted or unexpectedly skipped tests fail verification. Only the podcast
+journey can skip when the local voice model is absent. Inspect the merged
+`playwright-report` artifact, individual `e2e-results` and failing groups'
+`e2e-traces` for diagnosis.
 See [agent rules](AGENTS.md#local-work-and-github-ci).
 
 ## Architecture and extensions

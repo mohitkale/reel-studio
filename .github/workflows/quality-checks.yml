@@ -36,20 +36,14 @@ jobs:
       linux: ${{ steps.done.outputs.Linux_checks }}
       windows: ${{ steps.done.outputs.Windows_checks }}
       integration: ${{ steps.done.outputs.Windows_integration }}
-      browser: ${{ steps.done.outputs.Linux_browser }}
     name: ${{ matrix.lane }} (${{ matrix.os }})
     strategy:
       fail-fast: false
       matrix:
-        # Keep the two existing checks names. Isolate the two longest tasks
-        # without parallelizing journeys or Windows SQLite fixtures in place.
         include:
           - os: ubuntu-latest
             lane: checks
             integration: true
-          - os: ubuntu-latest
-            lane: browser
-            build: true
           - os: windows-latest
             lane: checks
             build: true
@@ -67,7 +61,8 @@ jobs:
       - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
         with:
           persist-credentials: false
-      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+      - id: node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
         with:
           node-version-file: .nvmrc
           cache: npm
@@ -135,36 +130,136 @@ jobs:
       - name: Restore Next.js compiler cache
         if: matrix.build
         uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
-        with:
+        with: &compiler-cache
           path: .next/cache
-          key: next-${{ runner.os }}-${{ hashFiles('.nvmrc', 'package-lock.json', 'next.config.ts', 'tsconfig.json') }}-${{ hashFiles('src/**', 'prisma/schema.prisma', 'public/**') }}
+          key: next-${{ runner.os }}-${{ runner.arch }}-${{ steps.node.outputs.node-version }}-${{ hashFiles('.nvmrc', 'package-lock.json', 'next.config.ts', 'tsconfig.json', 'postcss.config.*') }}-${{ hashFiles('src/**', 'prisma/schema.prisma', 'public/**') }}
           restore-keys: |
-            next-${{ runner.os }}-${{ hashFiles('.nvmrc', 'package-lock.json', 'next.config.ts', 'tsconfig.json') }}-
+            next-${{ runner.os }}-${{ runner.arch }}-${{ steps.node.outputs.node-version }}-${{ hashFiles('.nvmrc', 'package-lock.json', 'next.config.ts', 'tsconfig.json', 'postcss.config.*') }}-
       - run: npm run build
         if: matrix.build
         env:
           DATABASE_URL: file:./ci.db
-      - name: Browser tests (three journeys and accessibility, Linux)
-        if: matrix.lane == 'browser'
-        run: npm run test:e2e
-        env:
-          E2E_SERVER: start
-          E2E_REUSE_BUILD: "1"
-          CI: "true"
-      - name: Keep browser test traces
-        if: failure() && matrix.lane == 'browser'
-        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
-        with:
-          name: e2e-traces
-          path: |
-            test-results
-            playwright-report
       - id: done
         shell: bash
         run: echo "${RUNNER_OS}_${{ matrix.lane }}=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
 
+  browser:
+    name: browser (${{ matrix.group }}, ubuntu-latest)
+    outputs:
+      creation: ${{ steps.done.outputs.creation }}
+      studio: ${{ steps.done.outputs.studio }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - group: creation
+            port: 3187
+            writer: 3199
+          - group: studio
+            port: 3287
+            writer: 3299
+    runs-on: ubuntu-latest
+    timeout-minutes: 40
+    env:
+      ONNXRUNTIME_NODE_INSTALL_CUDA: skip
+      REEL_VERIFY_CHROME: /usr/bin/google-chrome
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - id: node
+        uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - name: Install Linux FFmpeg with mirror fallback
+        run: bash scripts/install-ci-ffmpeg.sh
+      - run: ffmpeg -version
+      - run: ffprobe -version
+      - run: npm ci --prefer-offline
+      # One Linux cache writer. Both jobs compile on their own runner.
+      - name: Restore and save Next.js compiler cache
+        if: matrix.group == 'creation'
+        uses: actions/cache@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with: *compiler-cache
+      - name: Restore Next.js compiler cache
+        if: matrix.group == 'studio'
+        uses: actions/cache/restore@caa296126883cff596d87d8935842f9db880ef25 # v5
+        with: *compiler-cache
+      - run: npm run build
+        env:
+          DATABASE_URL: file:./ci.db
+      - name: Run browser journeys
+        id: journeys
+        run: npm run test:e2e
+        env:
+          E2E_GROUP: ${{ matrix.group }}
+          E2E_PORT: ${{ matrix.port }}
+          E2E_WRITER_PORT: ${{ matrix.writer }}
+          E2E_SERVER: start
+          E2E_REUSE_BUILD: "1"
+          CI: "true"
+      - name: Keep browser reports even after a test failure
+        if: always() && steps.journeys.outcome != 'skipped'
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: e2e-results-${{ github.sha }}-${{ matrix.group }}
+          path: test-results/reports
+          if-no-files-found: error
+          overwrite: true
+      - name: Keep browser test traces
+        if: failure() || cancelled()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: e2e-traces-${{ matrix.group }}-${{ github.run_attempt }}
+          path: test-results/${{ matrix.group }}
+      - id: done
+        if: success() && steps.journeys.outcome == 'success'
+        run: echo "${{ matrix.group }}=$GITHUB_SHA" >> "$GITHUB_OUTPUT"
+
+  browser-report:
+    # Start as soon as both browser jobs finish, alongside slower platform checks.
+    needs: browser
+    if: always() && !cancelled()
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .nvmrc
+          cache: npm
+      - run: npm ci --prefer-offline --ignore-scripts
+      - name: Collect the full suite without filters or a server
+        run: npm run test:e2e -- --list --reporter=json
+        env:
+          PLAYWRIGHT_JSON_OUTPUT_FILE: test-results/inventory.json
+      - uses: actions/download-artifact@d3f86a106a0bac45b974a628896c90dbdf5c8093 # v4.3.0
+        with:
+          pattern: e2e-results-${{ github.sha }}-*
+          path: test-results/reports
+          merge-multiple: true
+      - name: Merge available browser reports
+        run: npx --no-install playwright merge-reports --reporter=html test-results/reports/blobs
+        env:
+          PLAYWRIGHT_HTML_OPEN: never
+      - name: Require both groups and every collected test exactly once
+        run: |
+          test -s test-results/reports/blobs/creation.zip
+          test -s test-results/reports/blobs/studio.zip
+          node --import tsx scripts/verify-e2e-coverage.ts
+      - name: Keep the merged browser report
+        if: always()
+        uses: actions/upload-artifact@ea165f8d65b6e75b540449e92b4886f43607fa02 # v4
+        with:
+          name: playwright-report-${{ github.run_attempt }}
+          path: playwright-report
+          if-no-files-found: error
+
   verified:
-    needs: [process-cancellation, checks]
+    needs: [process-cancellation, checks, browser, browser-report]
     if: always()
     runs-on: ubuntu-latest
     timeout-minutes: 2
@@ -180,5 +275,7 @@ jobs:
             $process.result == "success" and .checks.result == "success" and
             $process.outputs.linux == $sha and $process.outputs.windows == $sha and
             .checks.outputs.linux == $sha and .checks.outputs.windows == $sha and
-            .checks.outputs.integration == $sha and .checks.outputs.browser == $sha
+            .checks.outputs.integration == $sha and
+            .browser.result == "success" and .["browser-report"].result == "success" and
+            .browser.outputs.creation == $sha and .browser.outputs.studio == $sha
           ' <<< "$JOBS"

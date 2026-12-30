@@ -1,6 +1,7 @@
 import { spawnSync } from "node:child_process";
 import { gunzipSync } from "node:zlib";
 import { expect, test } from "@playwright/test";
+import { z } from "zod";
 
 // A podcast storyboard in, a mastered episode out. It needs the local voice
 // model, so it is skipped on a machine that does not have it.
@@ -8,10 +9,10 @@ test("a podcast storyboard becomes a mastered episode with a package", async ({
   request,
 }) => {
   test.setTimeout(10 * 60_000);
-  const model = (await (await request.get("/api/voice-model")).json()) as {
-    cached: boolean;
-  };
-  test.skip(!model.cached, "the local voice model is not installed");
+  const status = await request.get("/api/voice-model");
+  expect(status.ok()).toBe(true);
+  const model = z.object({ cached: z.boolean() }).parse(await status.json());
+  test.skip(model.cached === false, "the local voice model is not installed");
 
   const response = await request.post("/api/storyboards", {
     data: {
