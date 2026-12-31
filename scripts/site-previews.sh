@@ -10,10 +10,23 @@ if [[ "$source_dir" -ef "$target_dir" ]]; then
 fi
 shopt -s nullglob
 
-for source in "$source_dir"/{storytime-v3-2-*,worlds-v3-1-*,gallery-*,niche-*,hero}.mp4; do
+for source in "$source_dir"/{films-v1-*,storytime-v3-2-*,worlds-v3-1-*,gallery-*,niche-*,hero}.mp4; do
   [[ -f "$source" ]] || continue
   name=${source##*/}
   case "$name" in
+    films-v1-*)
+      # The release holds reviewed web cuts. Prepare them from local masters
+      # once, then only remux the already compact files on the Pages runner.
+      if (( $(wc -c < "$source") <= 3000000 )); then
+        codecs=(-c copy)
+      else
+        duration=$(ffprobe -v error -show_entries format=duration -of csv=p=0 "$source")
+        rate=$(awk -v t="$duration" 'BEGIN { r=int(21800/t)-96; print (r<1700 ? r : 1700) }')
+        codecs=(-vf 'scale=960:960:force_original_aspect_ratio=decrease:force_divisible_by=2:flags=lanczos'
+          -c:v libx264 -preset medium -threads 2 -pix_fmt yuv420p -crf 22
+          -maxrate "${rate}k" -bufsize "${rate}k" -g 60 -c:a aac -b:a 96k)
+      fi
+      ;;
     storytime-*|worlds-*)
       # Keep the full timeline for the caption tracks. Bound bitrate peaks and
       # seek distance, including during fast cuts and crowd scenes.

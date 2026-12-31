@@ -3,7 +3,7 @@
  *
  *   npm run site:build [-- --media-base <url> --site-url <url> --preview-dir <dir>]
  *
- * Pages: the landing page, the gallery (every golden storyboard with its video and its
+ * Pages: the landing page, showcase, explainer templates, the gallery (video and its
  * JSON), the MCP install page, and the guides in `docs/` rendered as HTML. Geo
  * posters, scene players and downloads ship with the site. No analytics.
  * Pages serves small previews alongside the HTML. Keep original downloads separate.
@@ -19,6 +19,9 @@ import {
 } from "node:fs";
 import path from "node:path";
 
+import { premiere, cartoons as shorts, routines, worlds as actionWorlds, cinematic, formats, films, type Film } from "../src/site/films";
+import lengths from "../src/site/preview-lengths.json";
+import { stickExamples } from "../src/series/stick-examples";
 import pkg from "../package.json";
 import { quickstart } from "../src/site/quickstart";
 import { linePreview } from "../src/site/line-preview";
@@ -147,6 +150,7 @@ function layout(args: {
 }): string {
   const depth = args.page.split("/").length - 1;
   const root = depth === 0 ? "" : "../".repeat(depth);
+  const social = ["showcase","gallery","mcp"].includes(args.nav ?? "") ? "-" + args.nav : "";
   const url = SITE_URL + args.page.replace(/index\.html$/, "");
   const link = (href: string, label: string, key: string) =>
     `<a href="${root}${href}"${args.nav === key ? ' aria-current="page"' : ""}>${label}</a>`;
@@ -165,10 +169,10 @@ function layout(args: {
 <meta property="og:title" content="${e(args.title)}">
 <meta property="og:description" content="${e(args.description)}">
 <meta property="og:url" content="${e(url)}">
-<meta property="og:image" content="${e(SITE_URL)}assets/og.png">
+<meta property="og:image" content="${e(SITE_URL)}assets/og${social}.png">
 <meta property="og:image:width" content="1200">
 <meta property="og:image:height" content="630">
-<meta property="og:image:alt" content="Reel Studio cartoons featuring a kitten in a cardboard box and a chick in a gift box.">
+<meta property="og:image:alt" content="${e(args.title)} with frames from Reel Studio films.">
 ${args.video ? `<meta property="og:video" content="${e(new URL(`${PREVIEWS}/storytime-v3-2-${featured.id}.mp4`, SITE_URL).href)}">\n<meta property="og:video:type" content="video/mp4">` : ""}
 <meta name="twitter:card" content="summary_large_image">
 <link rel="stylesheet" href="${root}style.css">
@@ -218,11 +222,11 @@ const worlds = [
   },
 ];
 
-function illustratedWorlds(defer = false): string {
+function illustratedWorlds(): string {
   const films = worlds.map(({id, title, prompt}) => `
     <article class="world-film">
       <video width="960" height="540" controls playsinline preload="none"
-        ${defer?"data-poster":"poster"}="assets/${id}.jpg" src="${PREVIEWS}/worlds-v3-1-${id}.mp4" aria-label="${title}"></video>
+        loading="lazy" poster="assets/${id}.jpg" src="${PREVIEWS}/worlds-v3-1-${id}.mp4" aria-label="${title}"><track kind="captions" src="assets/${id}.vtt" srclang="en" label="English"></video>
       <div>
         <h3>${title}</h3>
         <p>${prompt}</p>
@@ -264,7 +268,7 @@ function storytime(films = cartoons): string {
   <p>Play a short, then open its storyboard in <strong>Series → New episode</strong>. The cast, voices, camera cuts and physics are all in the file.</p>
   <div class="world-films">${films.map(({id,title,poster,hook,edit})=>`
     <article class="world-film cartoon" id="${id}">
-      <video controls playsinline preload="none" data-poster="assets/${poster}.webp" width="960" height="540" aria-label="${title}" src="${PREVIEWS}/storytime-v3-2-${id}.mp4">
+      <video controls playsinline preload="none" loading="lazy" poster="assets/${poster}.webp" width="960" height="540" aria-label="${title}" src="${PREVIEWS}/storytime-v3-2-${id}.mp4">
         <track kind="captions" src="assets/${id}.vtt" srclang="en" label="English">
       </video>
       <div><h3>${title}</h3><strong>${hook}</strong><p>${edit}</p>
@@ -275,11 +279,8 @@ function storytime(films = cartoons): string {
 }
 
 function landing(): string {
-  const tiles = GALLERY.filter(({ name }) => storyboard(name).json.format === "9:16")
-    .map(
-      ({ name }) =>
-        `<a class="tile" href="gallery.html#${name}"><img src="${poster(`gallery-${name}.jpg`, "")}" alt="" width="320" height="568" loading="lazy" decoding="async"><span>${e(storyboardTitle(name))}</span></a>`,
-    )
+  const tiles = films.filter(f => f.format === "9:16" && !f.watchOnly && f.id !== "they-need-the-box-portrait")
+    .map(({ id, poster, title }) => `<a class="tile" href="gallery.html#${id}"><img src="assets/${poster}" alt="" width="320" height="568" loading="lazy" decoding="async"><span>${e(title)}</span></a>`)
     .join("");
   return `
 <section class="hero">
@@ -316,14 +317,14 @@ ${tutorial()}
   <a class="button" href="https://mohitkale.github.io/voiceforge/">Hear VoiceForge samples ↗</a>
 </section>
 
-${illustratedWorlds(true)}
+${illustratedWorlds()}
 
 <section class="band examples">
   <p class="eyebrow">Made with Reel Studio</p>
   <h2>Pick a short to remix</h2>
   <p><a href="${PREVIEWS}/hero.mp4">Watch three formats side by side</a>, download a <a href="${REPO}/tree/main/examples/storyboards">storyboard</a> and swap in your words.</p>
   <div class="tiles">${tiles}</div>
-  <p><a href="gallery.html#geo-stories">Explore six Geo Stories</a> · <a href="gallery.html#video-examples">All twelve, with their storyboards</a> · <a href="showcase.html">Thirty more, across ten niches</a></p>
+  <p><a href="gallery.html#geo-stories">Explore six Geo Stories</a> · <a href="gallery.html#video-examples">All twelve, with their storyboards</a> · <a href="showcase.html">Watch the showcase</a> · <a href="explainers.html">30 explainer templates</a></p>
 </section>
 
 <section class="band process">
@@ -394,54 +395,143 @@ function storyboardTitle(name: string): string {
   return String(storyboard(name).json.title ?? name);
 }
 
+function lengthLabel(seconds: number) {
+  return `${Math.floor(seconds / 60)}:${String(seconds % 60).padStart(2,"0")}`;
+}
+
+function boardTools(file: string, title: string) {
+  return `<div class="board-tools"><a href="storyboards/${file}.json" download="${file}.json" aria-label="Download ${e(title)} storyboard">Download JSON ↓</a>
+    <button type="button" hidden data-board>Copy JSON</button></div>`;
+}
+
+function player(id: string, title: string, file: string, image: string, format: string, seconds: number, captions = false, featuredFilm = false) {
+  const [width, height] = format.split(":");
+  return `<div class="screen">
+    <video controls playsinline preload="none" aria-label="${e(title)}" style="aspect-ratio:${width}/${height}" poster="${image}" src="${PREVIEWS}/${file}">${captions ?
+      `<track kind="captions" src="assets/${id}.vtt" srclang="en" label="English">` : ""}</video>
+    <button type="button" hidden class="film-play" aria-label="Play ${e(title)}"><span>▶${featuredFilm ? ' Play<span> cartoon</span>' : ""}</span></button>
+    <span class="length">${lengthLabel(seconds)}</span>
+  </div>`;
+}
+
+function filmCard(f: Film, large = false) {
+  const {id, title, format, source, poster: image, duration, hook, captions, watchOnly, note} = f;
+  return `<article id="${id}" class="film${large ? " spotlight" : ""}">
+    ${player(id, title, source, "assets/"+image, format, duration, captions, large)}
+    ${large ? '<div aria-hidden="true" class="scene-track"><i></i><i></i><i></i><i></i></div>' : ""}
+    <div class="film-copy">
+      <div class="film-title"><h3>${e(title)}</h3><span>${format}</span></div>
+      <p>${e(hook)}</p>
+      <div class="options">
+        ${watchOnly ? '<strong>Watch only</strong>' : `<a class="remix" aria-label="Remix ${e(title)}" href="storyboards/${id}.json" download="${id}.json">⇄ Remix</a>`}
+        <details><summary>How it was made</summary>
+          ${note ? `<p>${e(note)}</p>` : ""}
+          ${watchOnly ? "" : `<p>Open the storyboard in <strong>Series → New episode</strong> to change the story, timing or camera.</p>
+           <button type="button" hidden data-board>Copy JSON</button>`}
+          <a href="${MEDIA}/${source}">Download MP4 ↓</a>
+          <button type="button" hidden data-share="${id}">Share ↗</button>
+        </details>
+      </div>
+    </div>
+  </article>`;
+}
+
+const grid = (items: Film[], variant = "") =>
+  `<div class="film-grid ${variant}">${items.map(f => filmCard(f)).join("")}</div>`;
+
+function cartoonShelf(includeFeature = false) {
+  return `<section class="shelf" id="storytime" data-kind="cartoons"><h2>Cartoons</h2>
+    ${grid(shorts.slice(0,3))}
+    ${grid(shorts.slice(3,6),"mixed")}
+    ${grid(includeFeature ? [premiere,...shorts.slice(6)] : shorts.slice(6), includeFeature ? "" : "duo")}
+    <a href="docs/SERIES.html#storytime-cartoons">Direct your first cartoon →</a>
+  </section>`;
+}
+function actionShelf() {
+  return `<section class="shelf" id="action" data-kind="action"><h2>Dance and action</h2>
+    <div class="action-row">${filmCard(routines[0]!)}${filmCard(routines[1]!)}</div>
+    <div id="illustrated-worlds">${grid(actionWorlds,"duo")}</div>
+    <a href="docs/SERIES.html#stage-a-handoff">Stage a handoff →</a> · <a href="docs/SERIES.html#illustrated-worlds">Start with JSON or MCP</a>
+  </section>`;
+}
+function portraitShelf(kind: string, title: string, items: Film[]) {
+  return `<section class="shelf" id="${kind}" data-kind="${kind}"><h2>${title}</h2>${grid(items,"portraits")}</section>`;
+}
+
+const cinemaShelf = () => portraitShelf("cinematic","Cinematic",cinematic);
+const formatShelf = () => portraitShelf("formats","Reels by format",formats);
+
+const nicheIndex = JSON.parse(readFileSync(path.resolve("examples/niches.json"), "utf8")) as {
+  niches: Record<string, string>;
+  entries: NicheEntry[];
+};
+const nicheId = (entry: NicheEntry) => entry.file.replace(/\.json$/, "");
+
+function showcasePage() {
+  const legacy = [...nicheIndex.entries.map(nicheId), ...Object.keys(nicheIndex.niches).map(id => "niche-" + id)];
+  const kinds = [["all","All films"],["cartoons","Cartoons"],["action","Dance and action"],["cinematic","Cinematic"],["formats","Reels by format"]];
+  return `${legacy.map(id => `<a class="old-film" id="${id}" href="explainers.html#${id}">View this explainer template →</a>`).join("")}
+  <section class="billboard">
+    <div>
+      <p class="eyebrow">Made with Reel Studio</p>
+      <h1>See what you<br>can <em>make.</em></h1>
+      <p class="lead">Make a complete video on your own computer, with animation, voice, music and captions.</p>
+      <div class="cta"><a class="button" href="gallery.html#try">Try a line, no install →</a><a class="button ghost" href="index.html#try-it">Get Reel Studio</a></div>
+    </div>
+    ${filmCard(premiere,true)}
+  </section>
+  <div class="browse"><div class="filters" role="group" aria-label="Filter films" hidden>
+    ${kinds.map(([kind,label])=>`<button type="button" aria-pressed="${kind==="all"}" data-filter="${kind}">${label}</button>`).join("")}
+  </div><a href="explainers.html">30 explainer templates ↗</a></div>
+  ${cartoonShelf()}${actionShelf()}${cinemaShelf()}${formatShelf()}
+  <section class="band ideas"><h2>What could you make?</h2>
+    ${[["five-stars","A shop promo"],["coffee-refill","A lesson"],["suitcase-holiday","A story"],["special-delivery","A joke"]].map(([id,label]) =>
+      `<a class="button ghost" href="#${id}">${label} ↗</a>`).join("")}
+  </section>`;
+}
+
 function gallery(): string {
   const cards = GALLERY.map(({ name, blurb }) => {
-    const { raw, json } = storyboard(name);
-    const isPodcast = json.kind === "podcast";
-    const scenes = Array.isArray(json.scenes)
-      ? json.scenes.length
-      : Array.isArray(json.turns)
-        ? json.turns.length
-        : 0;
-    const format = isPodcast ? "audio" : String(json.format ?? "9:16");
-    const portrait = format === "9:16";
-    const media = isPodcast
-      ? `<audio controls preload="none" src="${PREVIEWS}/gallery-podcast.mp3" aria-label="${e(storyboardTitle(name))}"></audio>`
-      : `<video controls preload="none" playsinline poster="${poster(`gallery-${name}.jpg`, "")}" src="${PREVIEWS}/gallery-${name}.mp4" class="${portrait ? "portrait" : format === "1:1" ? "square" : "wide"}" aria-label="${e(storyboardTitle(name))}"></video>`;
-    return `
-<article class="card" id="${name}">
-  <div class="card-media">${media}</div>
-  <div class="card-body">
-    <h2>${e(storyboardTitle(name))}</h2>
-    <p class="meta">${isPodcast ? "Podcast" : "Video"} · ${e(format)} · ${scenes} ${isPodcast ? "turns" : "scenes"}</p>
-    <p>${e(blurb)}</p>
-    <details open>
-      <summary>Its storyboard (JSON)</summary>
-      <div class="code"><button type="button" class="copy" data-copy>Copy</button><pre tabindex="0" aria-label="Storyboard JSON for ${e(storyboardTitle(name))}"><code>${e(raw.trim())}</code></pre></div>
-      <p><a href="${REPO}/blob/main/examples/storyboards/${name}.json">Raw file on GitHub</a></p>
-    </details>
-  </div>
-</article>`;
-  }).join("\n");
-  return `
-<section class="page-head">
-  <h1>Gallery</h1>
-  <p class="lead"><a href="#try">Try a line</a> · <a href="#storytime">Storytime cartoons</a> · <a href="#illustrated-worlds">Illustrated worlds</a> · <a href="#geo-stories">Six Geo Stories</a> · <a href="#video-examples">Twelve video and podcast examples</a></p>
-</section>
-${linePreview()}
-<section class="band">
-  <p class="eyebrow">Website to promo</p>
-  <h2>Turn your landing page into a product tour.</h2>
-  <p>Paste your page in Studio. Zoom in on a tool and show the result using an example from your page. Review the script and export narrated portrait and widescreen videos on your computer.</p>
-  <p><a href="docs/SERIES.html#website-to-promo">Try it with your website →</a></p>
-</section>
-${storytime()}
-${illustratedWorlds()}
-${geoGallery(OUT)}
-<h2 id="video-examples">Videos and podcasts</h2>
-<div class="cards">
-${cards}
-</div>`;
+    const { json } = storyboard(name);
+    const podcast = json.kind === "podcast";
+    const items = podcast ? json.turns : json.scenes;
+    const shape = podcast ? "Audio" : String(json.format ?? "9:16");
+    const title = storyboardTitle(name);
+    const file = "gallery-" + name;
+    return `<article class="template" id="${name}">
+      ${podcast ? `<audio controls preload="none" src="${PREVIEWS}/gallery-podcast.mp3" aria-label="${e(title)}"></audio>`
+        : player(name,title,file+".mp4",poster(file+".jpg",""),shape,templateLength(file))}
+      <div><h3>${e(title)}</h3><p>${e(blurb)}</p>
+        <details><summary>How it was made</summary>
+          <p>${e(shape)} · ${Array.isArray(items) ? items.length : 0} ${podcast ? "turns" : "scenes"}</p>
+          ${boardTools(name,title)}
+          <a href="${REPO}/blob/main/examples/storyboards/${name}.json">Read on GitHub</a>
+        </details>
+      </div>
+    </article>`;
+  }).join("");
+  return `<section class="page-head">
+    <p class="eyebrow">Remix a film</p>
+    <h1>Give it your <em>own spin.</em></h1>
+    <p class="lead">Pick a story. Choose <strong>Remix</strong> to download it, then open it in Series to change the cast, the voice or the ending.</p>
+    <nav aria-label="Gallery sections" class="jump"><a href="#storytime">Cartoons</a><a href="#action">Dance and action</a><a href="#try">Try a line</a><a href="#cinematic">Cinematic</a><a href="#geo-stories">Geo Stories</a><a href="#video-examples">More templates</a></nav>
+  </section>
+  ${cartoonShelf(true)}${actionShelf()}${linePreview()}${cinemaShelf()}${geoGallery(OUT)}${formatShelf()}
+  <section class="band"><p class="eyebrow">Website to promo</p>
+    <h2>Turn your landing page into a product tour.</h2>
+    <p>Paste your page in Studio. Zoom in on a tool and show the result. Review the script and export a portrait or widescreen video on your computer.</p>
+    <a href="docs/SERIES.html#website-to-promo">Try it with your website →</a>
+  </section>
+  <section id="video-examples" class="shelf"><h2>Video and podcast templates</h2>
+    <div class="templates">${cards}</div>
+    <a href="explainers.html">See all 30 explainer templates →</a>
+  </section>`;
+}
+
+function templateLength(key: string): number {
+  const seconds = (lengths as Record<string, number>)[key];
+  if (!seconds) throw new Error("Missing preview length for " + key);
+  return seconds;
 }
 
 const CLIENTS: Array<{
@@ -515,94 +605,65 @@ interface NicheEntry {
   brief: string;
 }
 
-/** The niche showcase wall (roadmap L8): thirty videos, each with its storyboard and how to make it again. */
-function showcasePage(): string {
-  const index = JSON.parse(
-    readFileSync(path.resolve("examples/niches.json"), "utf8"),
-  ) as {
-    niches: Record<string, string>;
-    entries: NicheEntry[];
-  };
+function watchFilms(root = "") {
+  return `<a class="eyebrow return" href="${root}showcase.html"><img width="84" height="47" src="${root}assets/special-delivery.webp" alt="">${root ? "Watch the films →" : "← Back to Showcase"}</a>`;
+}
+
+function explainerPage(): string {
   const card = (entry: NicheEntry) => {
-    const name = entry.file.replace(/\.json$/, "");
-    const raw = readFileSync(
-      path.resolve("examples/niches", entry.file),
-      "utf8",
-    );
-    const json = JSON.parse(raw) as {
+    const name = nicheId(entry);
+    const json = JSON.parse(readFileSync(path.resolve("examples/niches", entry.file), "utf8")) as {
       scenes: unknown[];
       sources?: Array<{ title: string; url: string }>;
     };
     const cli = `node bin/reel-studio.mjs render examples/niches/${entry.file} -o ${name}.mp4 --quality standard`;
     const mcp = `Call create_video with the storyboard in examples/niches/${entry.file}.`;
-    const shape =
-      entry.format === "9:16"
-        ? "portrait"
-        : entry.format === "1:1"
-          ? "square"
-          : "wide";
-    const sources = (json.sources ?? [])
-      .map((s) => `<li><a href="${e(s.url)}">${e(s.title)}</a></li>`)
-      .join("");
-    return `
-<article class="card" id="${name}">
-  <div class="card-media"><video controls preload="none" playsinline poster="${poster(`niche-${name}.jpg`, "")}" src="${PREVIEWS}/niche-${name}.mp4" class="${shape}" aria-label="${e(entry.title)}"></video></div>
-  <div class="card-body">
-    <h3>${e(entry.title)}</h3>
-    <p class="meta">${e(entry.format)} · ${json.scenes.length} scenes · ${e(entry.theme)} theme · voice ${e(entry.voice)}, ${e(entry.style)}${entry.presenter ? ` · presenter ${e(entry.presenter)}` : ""}</p>
-    <p>${e(entry.brief)}</p>
-    <details>
-      <summary>Make this video yourself</summary>
-      <p>The brief the storyboard was written from is the paragraph above. To render the storyboard as it is:</p>
-      ${codeBlock(cli)}
-      <p>Or with an agent that has the MCP server:</p>
-      ${codeBlock(mcp)}
-    </details>
-    <details>
-      <summary>Its storyboard (JSON)</summary>
-      <div class="code"><button type="button" class="copy" data-copy>Copy</button><pre tabindex="0" aria-label="Storyboard JSON for ${e(entry.title)}"><code>${e(raw.trim())}</code></pre></div>
-    </details>
-    ${sources ? `<details><summary>Sources</summary><ul>${sources}</ul></details>` : `<p class="meta">A sample with no factual claims, so no sources.</p>`}
-  </div>
-</article>`;
+    const sources = (json.sources ?? []).map(s => `<li><a href="${e(s.url)}">${e(s.title)}</a></li>`).join("");
+    const file = "niche-" + name;
+    return `<article class="template" id="${name}">
+      ${player(name,entry.title,file+".mp4",poster(file+".jpg",""),entry.format,templateLength(file))}
+      <div><h3>${e(entry.title)}</h3><p class="meta">${e(entry.format)} · ${json.scenes.length} scenes</p>
+        <details><summary>How it was made</summary>
+          ${boardTools(name,entry.title)}
+          <p>${e(entry.brief)}</p>
+          <p>Theme ${e(entry.theme)} · Voice ${e(entry.voice)}, ${e(entry.style)}${entry.presenter ? " · Presenter " + e(entry.presenter) : ""}</p>
+          <p>From a terminal</p>${codeBlock(cli)}
+          <p>With an agent</p>${codeBlock(mcp)}
+          ${sources ? `<h4>Sources</h4><ul>${sources}</ul>` : "<p>A fictional sample with no factual claims.</p>"}
+        </details>
+      </div></article>`;
   };
-  const sections = Object.entries(index.niches)
-    .map(
-      ([id, title]) => `
-<section class="band" id="niche-${id}">
-  <h2>${e(title)}</h2>
-  <div class="cards">${index.entries
-    .filter((x) => x.niche === id)
-    .map(card)
-    .join("\n")}</div>
-</section>`,
-    )
-    .join("\n");
-  return `
-<section class="page-head">
-  <h1>Showcase</h1>
-  <p class="lead">Thirty videos across ten kinds of channel, each with the storyboard that made it and the command to make it again. The storyboards were written by an AI model from a short brief; the voice, scenes, captions, music and video were made on a computer, the same way every time.</p>
-  <p>Factual videos cite their sources and were checked against them. Sample products are fictional and say so. Nothing here is financial or medical advice.</p>
-</section>
-${sections}`;
+  const groups = Object.entries(nicheIndex.niches);
+  return `<section class="page-head">
+    ${watchFilms()}
+    <h1>Explainer <em>templates.</em></h1>
+    <p class="lead">Start with one of 30 short videos. Open “How it was made” for the brief, storyboard and sources.</p>
+    <p>AI wrote the storyboards from short briefs. Reel Studio made the videos locally. Factual videos were checked against their sources. Sample products are fictional. Nothing here is financial or medical advice.</p>
+    <nav class="jump" aria-label="Explainer topics">${groups.map(([id,title]) => `<a href="#niche-${id}">${e(title)}</a>`).join("")}</nav>
+  </section>${groups.map(([id,title]) => `<section class="shelf" id="niche-${id}">
+    <h2>${e(title)}</h2><div class="templates">${nicheIndex.entries.filter(x => x.niche === id).map(card).join("")}</div>
+  </section>`).join("")}`;
 }
 
 function mcpPage(): string {
-  const blocks = CLIENTS.map(
-    (c) => `
-<section class="band">
-  <h2>${e(c.name)}</h2>
-  <p>${e(c.where)}</p>
-  ${codeBlock(c.snippet)}
-</section>`,
-  ).join("\n");
-  return `
-<section class="page-head">
-  <h1>Use Reel Studio from your agent</h1>
-  <p class="lead">Add the server, then ask your agent for a video. The first call finds a studio engine on your computer or starts one in the background. Nothing else to set up, no token, nothing leaves the machine unless you turn a cloud provider on.</p>
-  <p>Replace <code>/path/to/reel-studio</code> with where you cloned the repository. Reel Studio isn't published on npm. The <code>reel-studio</code> package there belongs to a different project.</p>
-</section>
-${blocks}
+  const blocks = CLIENTS.map(c =>
+    `<details class="client"><summary>${e(c.name)}</summary><p>${e(c.where)}</p>${codeBlock(c.snippet)}</details>`,
+  ).join("");
+  return `<section class="billboard agent">
+    <div>
+      <p class="eyebrow">Reel Studio for AI agents</p>
+      <h1>Start with a <em>sentence.</em></h1>
+      <blockquote>“Make a short cartoon about Kai ordering an alarm clock. A chick pops out of the gift box. End with ‘Quick! Hit the snooze button!’”</blockquote>
+      <p>Your agent writes the storyboard. Reel Studio draws the scenes, adds voices and exports the video on your computer.</p>
+      <a class="button" href="#setup">Connect your agent ↓</a>
+    </div>
+    ${filmCard(premiere,true)}
+  </section>
+  <section id="setup" class="shelf"><h2>Choose your app</h2>
+    <p>Add the MCP server. The first call finds Reel Studio on your computer or starts it in the background. No token is needed for this local setup. Cloud providers are optional.</p>
+    <p>Replace <code>/path/to/reel-studio</code> with the folder where you cloned the repository. Reel Studio isn't published on npm. The <code>reel-studio</code> package there belongs to a different project.</p>
+    ${blocks}
+  </section>
 <section class="band">
   <h2>What has been checked</h2>
   <p>The server itself was run with the MCP SDK's stdio client on macOS (17 Nov 2026). The configuration shapes above come from each client's own documentation, and <strong>none of them has been run against a real install of that client yet</strong>. If one does not work for you, <a href="${REPO}/issues">please open an issue</a> with what the client printed.</p>
@@ -654,19 +715,31 @@ function docPage(file: string, title: string): string {
     description,
     page: `docs/${file}.html`,
     nav: "docs",
-    body: `<div class="doc-layout">${docsSidebar(file)}<article class="doc">${renderMarkdown(md, { link: docLink(file) })}<p class="edit"><a href="${REPO}/edit/main/docs/${file}.md">Edit this page on GitHub</a></p></article></div>`,
+    body: `<div class="doc-layout">${docsSidebar(file)}<article class="doc">${watchFilms("../")}${renderMarkdown(md, { link: docLink(file) })}<p class="edit"><a href="${REPO}/edit/main/docs/${file}.md">Edit this page on GitHub</a></p></article></div>`,
   });
+}
+
+function docPaths() {
+  const paths = [
+    ["GETTING_STARTED.html","Make your first video","they-need-the-box.webp"],
+    ["SERIES.html#storytime-cartoons","Direct a cartoon","extra-foam-cast.webp"],
+    ["SERIES.html","Start a series","one-small-push.jpg"],
+    ["../mcp.html","Use an AI agent","special-delivery.webp"],
+  ];
+  return `<nav class="doc-paths" aria-label="Where to start">${paths.map(([href,title,image]) =>
+    `<a href="${href}"><img width="400" height="225" alt="" src="../assets/${image}"><span>${title} →</span></a>`).join("")}</nav>`;
 }
 
 function docsIndex(): string {
   const md = readFileSync(path.resolve("docs/README.md"), "utf8");
+  const content = renderMarkdown(md, { link: docLink("README") });
   return layout({
     title: "Documentation · Reel Studio",
     description:
       "Guides for making videos and podcasts, using Reel Studio from an agent, and building on it.",
     page: "docs/index.html",
     nav: "docs",
-    body: `<div class="doc-layout">${docsSidebar("")}<article class="doc">${renderMarkdown(md, { link: docLink("README") })}</article></div>`,
+    body: `<div class="doc-layout">${docsSidebar("")}<article class="doc">${content.replace("</h1>", "</h1>" + docPaths())}</article></div>`,
   });
 }
 
@@ -721,9 +794,37 @@ function main(): void {
   cpSync(path.resolve("site"), OUT, { recursive: true });
   if (PREVIEW_DIR)
     cpSync(path.resolve(PREVIEW_DIR), path.join(OUT, "previews"), { recursive: true });
-  for(const {id} of cartoons) {
-    cpSync(path.resolve(`examples/series/storyboards/${id}.json`),path.join(OUT,"storyboards",id+".json"));
+  for (const {id, watchOnly} of films) {
+    if (watchOnly) continue;
+    const target = path.join(OUT, "storyboards", id+".json");
+    const voiced = stickExamples.find(item => item.id === id+"-voiced");
+    const original = id === "they-need-the-box-portrait" ? "they-need-the-box" : id;
+    const file = path.resolve("examples/series/storyboards", original+".json");
+    if (voiced) write("storyboards/"+id+".json", JSON.stringify(voiced.board,null,2));
+    else if (id === "they-need-the-box-portrait" || id === "last-bean") {
+      const board = JSON.parse(readFileSync(file, "utf8"));
+      if (id === "last-bean") Object.assign(board,{music:"auto", captions:"off"});
+      else {
+        board.format = "9:16";
+        board.pack.world.portrait = "fill";
+      }
+      write("storyboards/"+id+".json", JSON.stringify(board,null,2));
+    } else cpSync(file, target);
   }
+  for (const {name} of GALLERY) {
+    write("storyboards/"+name+".json",storyboard(name).raw);
+  }
+  for (const {file} of nicheIndex.entries) {
+    cpSync(path.resolve("examples/niches",file),path.join(OUT,"storyboards",file));
+  }
+  // Only file:// reviews need a script. Browsers block fetch() of neighbouring local files.
+  const boards = path.join(OUT, "storyboards");
+  const copies = Object.fromEntries(readdirSync(boards).filter(name => name.endsWith(".json"))
+    .map(name => [name, readFileSync(path.join(boards, name), "utf8")]));
+  const assets = path.join(OUT, "assets");
+  const captions = Object.fromEntries(readdirSync(assets).filter(name => name.endsWith(".vtt"))
+    .map(name => [name, readFileSync(path.join(assets, name), "utf8")]));
+  write("assets/offline.js", `window.reelFiles = ${JSON.stringify({ boards: copies, captions })};\n`);
   cpSync(path.resolve("src/series/compose/physics.js"), path.join(OUT, "assets/physics.js"));
   cpSync(
     path.resolve("docs/assets/how-it-works.svg"),
@@ -752,7 +853,7 @@ function main(): void {
     layout({
       title: "Gallery · Reel Studio",
       description:
-        "Play six Geo Stories, download their storyboards and explore twelve more video and podcast examples.",
+        "Remix a cartoon, direct a dance, try a line or explore six Geo Stories and twelve video and podcast templates.",
       page: "gallery.html",
       body: gallery(),
       nav: "gallery",
@@ -763,12 +864,18 @@ function main(): void {
     layout({
       title: "Showcase · Reel Studio",
       description:
-        "Thirty videos across ten niches, each with its storyboard JSON and the command that makes it again.",
+        "Watch cartoons, dance, action and cinematic shorts with picture and sound. Try a line or remix a story.",
       page: "showcase.html",
       body: showcasePage(),
+      preload: "assets/special-delivery.webp",
       nav: "showcase",
     }),
   );
+  write("explainers.html", layout({
+    title: "Explainer templates · Reel Studio",
+    description: "Explore 30 short explainers with their storyboards, briefs and sources.",
+    page: "explainers.html", body: explainerPage(),
+  }));
   write(
     "mcp.html",
     layout({
@@ -786,6 +893,7 @@ function main(): void {
     "index.html",
     "gallery.html",
     "showcase.html",
+    "explainers.html",
     "mcp.html",
     "docs/index.html",
     ...DOCS.map((d) => `docs/${d.file}.html`),

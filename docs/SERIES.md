@@ -1989,6 +1989,8 @@ For MCP use `list_options({"workflow":"series","format":"stickman-skit","example
 
 ### Illustrated worlds
 
+For illustrated dialogue and café stories, `"music": "auto"` adds a quiet local backing track across camera cuts when no score or mood is set. A dance routine keeps its own beat. Choose `"music": "none"` for voices and effects alone.
+
 In **Series → New episode → Compact storyboard JSON**, choose an **Illustrated world**
 starter. In **Direct a shot**, select a scene and set the bystander's
 **On impact** menu to **Fall (ragdoll)**. The JSON below the controls

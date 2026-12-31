@@ -49,7 +49,7 @@ jobs:
           command -v ffmpeg || bash scripts/install-ci-ffmpeg.sh
           gh release download demo-assets --pattern "gallery-*.jpg" --pattern "hero-poster.jpg" --pattern "niche-*.jpg" --dir dist/posters
           gh release download demo-assets --dir dist/originals \
-            --pattern "storytime-v3-2-*.mp4" --pattern "worlds-v3-1-*.mp4" \
+            --pattern "films-v1-*.mp4" --pattern "storytime-v3-2-*.mp4" --pattern "worlds-v3-1-*.mp4" \
             --pattern "gallery-*.mp4" --pattern "niche-*.mp4" --pattern "hero.mp4" --pattern "gallery-podcast.mp3"
           bash scripts/site-previews.sh dist/originals dist/previews
       - name: Build the site

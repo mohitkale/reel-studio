@@ -18,6 +18,155 @@ document.querySelectorAll("[data-copy]").forEach((button) => {
   });
 });
 
+// Match only legacy fragments emitted by the builder, including topic links.
+function followFilmLink() {
+  let id;
+  try { id = decodeURIComponent(location.hash.slice(1)); } catch { return; }
+  const target = document.getElementById(id);
+  if (!target) return;
+  if (target.classList.contains("old-film")) {
+    location.replace(target.href);
+    return;
+  }
+  if (target.closest("[data-kind][hidden]")) {
+    filterFilms("all");
+    target.scrollIntoView();
+  }
+}
+const filters = document.querySelector(".filters");
+function filterFilms(kind) {
+  filters.querySelectorAll("button").forEach(button =>
+    button.setAttribute("aria-pressed", String(button.dataset.filter === kind)));
+  document.querySelectorAll("[data-kind]").forEach(section => {
+    section.hidden = kind !== "all" && section.dataset.kind !== kind;
+    if (section.hidden) section.querySelectorAll("video").forEach(player => player.pause());
+  });
+}
+if (filters) {
+  filters.hidden = false;
+  filters.addEventListener("click", event => {
+    const kind = event.target.closest("[data-filter]")?.dataset.filter;
+    if (kind) filterFilms(kind);
+  });
+  // A second click on the same fragment does not fire hashchange.
+  document.querySelectorAll('.ideas a[href^="#"]').forEach(link => {
+    link.addEventListener("click", () => {
+      if (link.hash === location.hash) followFilmLink();
+    });
+  });
+  window.addEventListener("hashchange", followFilmLink);
+  followFilmLink();
+}
+
+// Keep native playback without JS. A single button covers each native player
+// until the first play request. The same local poster is reused from cache.
+document.querySelectorAll(".film-play").forEach(button => {
+  const video = button.parentElement.querySelector("video");
+  button.style.backgroundImage = "url(" + JSON.stringify(video.poster) + ")";
+  button.hidden = false;
+  video.tabIndex = -1;
+  const reveal = () => {
+    button.hidden = true;
+    video.removeAttribute("tabindex");
+  };
+  video.addEventListener("play", reveal);
+  video.addEventListener("error", reveal);
+  button.addEventListener("click", () => {
+    reveal();
+    video.focus({preventScroll:true});
+    video.play().catch(() => { video.controls = true; });
+  });
+});
+
+// A short, silent gesture from the actual film. The MP4 stays unloaded.
+const glance = document.querySelector(".demo-reel .screen, .spotlight .film-play, #storytime #they-need-the-box .film-play, .doc-paths a, .return");
+if (glance && !matchMedia("(prefers-reduced-motion: reduce)").matches) {
+  const base = glance.closest(".doc") ? "../" : "";
+  const film = glance.closest(".spotlight, .return") ? "special-delivery" : "they-need-the-box";
+  const strip = new Image();
+  strip.alt = "";
+  strip.src = base + "assets/" + film + "-strip.webp";
+  const video = glance.querySelector("video");
+  strip.decode().then(() => {
+    if (glance.hidden || (video && !video.paused) || matchMedia("(prefers-reduced-motion: reduce)").matches) return;
+    const frame = document.createElement("span");
+    frame.className = "glance";
+    frame.setAttribute("aria-hidden","true");
+    frame.append(strip);
+    glance.append(frame);
+    video?.addEventListener('play', () => frame.remove(), { once: true });
+    const motion = strip.animate(Array.from({length:16}, (_,i) => ({
+      transform: "translate(" + (-25 * (i % 4)) + "%," + (-25 * Math.floor(i/4)) + "%)",
+      easing: "steps(1, end)",
+    })), {duration: 1900});
+    motion.onfinish = () => frame.remove();
+  }).catch(() => { /* Keep the still poster. */ });
+}
+
+// A file URL cannot fetch a sibling JSON file or reliably use download on it.
+// Load the generated copies only when the site is opened straight from disk.
+const localLinks = document.querySelectorAll('a[download][href^="storyboards/"]');
+const localFiles = location.protocol === "file:" && localLinks.length
+  ? new Promise(resolve => {
+      const script = document.createElement("script");
+      script.src = "assets/offline.js";
+      script.onload = () => resolve(window.reelFiles);
+      script.onerror = () => resolve({boards: {}, captions: {}});
+      document.head.append(script);
+    })
+  : null;
+if (localFiles) {
+  // Chrome also isolates neighbouring VTT files. Keep the real track URL
+  // until captions are requested, and retry from memory only on failure.
+  document.querySelectorAll("track[kind=captions]").forEach(track => {
+    const fallback = async () => {
+      const name = track.src.split("/").pop();
+      const text = (await localFiles).captions[name];
+      if (text) track.src = URL.createObjectURL(new Blob([text], {type: "text/vtt"}));
+    };
+    if (track.readyState === HTMLTrackElement.ERROR) fallback();
+    else track.addEventListener("error", fallback, { once: true });
+  });
+  localLinks.forEach(link => link.addEventListener("click", async event => {
+    if (event.metaKey || event.ctrlKey || event.shiftKey || event.altKey) return;
+    event.preventDefault();
+    const text = (await localFiles).boards[link.download];
+    if (!text) {
+      location.href = link.href;
+      return;
+    }
+    const save = document.createElement("a");
+    save.href = URL.createObjectURL(new Blob([text], {type: "application/json"}));
+    save.download = link.download;
+    save.click();
+    setTimeout(() => URL.revokeObjectURL(save.href), 1000);
+  }));
+}
+
+async function readBoard(link) {
+  if (localFiles) return (await localFiles).boards[link.download];
+  const response = await fetch(link.href);
+  if (!response.ok) throw new Error("Could not load the storyboard.");
+  return response.text();
+}
+
+document.querySelectorAll("[data-board]").forEach(button => {
+  const link = button.closest("article").querySelector("a[download]");
+  button.hidden = false;
+  button.addEventListener("click", async () => {
+    try {
+      const text = await readBoard(link);
+      JSON.parse(text);
+      await navigator.clipboard.writeText(text);
+      button.textContent = "Copied";
+    } catch {
+      button.textContent = "Use the download link";
+      link.focus();
+    }
+    setTimeout(() => { button.textContent = "Copy JSON"; }, 2500);
+  });
+});
+
 // Only a deliberate play request should fetch an episode or YouTube.
 const hero=document.querySelector(".hero-video");
 const playHero=document.querySelector(".premiere");
@@ -71,16 +220,6 @@ players.forEach((player) => {
   player.addEventListener("playing", clearStatus);
   player.addEventListener("pause", () => { if (!player.error) clearStatus(); });
   player.addEventListener("error", () => retry("Preview unavailable."));
-});
-const posters="IntersectionObserver" in window?new IntersectionObserver((entries,observer)=>{
-  for(const entry of entries)if(entry.isIntersecting){
-    entry.target.poster=entry.target.dataset.poster;
-    observer.unobserve(entry.target);
-  }
-},{rootMargin:"160px"}):null;
-document.querySelectorAll("[data-poster]").forEach(video=>{
-  if(posters) posters.observe(video);
-  else video.poster=video.dataset.poster;
 });
 document.querySelectorAll("button[data-share]").forEach(button=>{
   button.hidden=false;

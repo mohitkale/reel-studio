@@ -305,11 +305,35 @@ export async function scoreEpisode(
   const scene = (id: string) => timeline.scenes.find((s) => s.id === id)!;
   const end = (id: string) => scene(id).start + scene(id).dur;
 
-  const bed = !localMusic && !episode.score.soundtrack && episode.score.musicVolume > 0 &&
+  const automatic = !localMusic && !episode.score.soundtrack && episode.score.musicVolume > 0 &&
+    moments.every(m => m.type === "mute");
+  const bed = automatic &&
     !episode.scenes.some(s => s.mood || s.world || s.cafe || s.format !== "compose") &&
-    moments.every(m => m.type === "mute") && episode.scenes.some(s => s.director?.musicBed);
+    episode.scenes.some(s => s.director?.musicBed);
+  const cartoon = automatic && (episode.world || episode.cafe) &&
+    episode.scenes.every(s => !s.mood && !s.world?.routine && (s.world || s.cafe));
   A.music(() => {
     if (localMusic) return;
+    // Keep one pulse across reaction cuts. Leave the last line space to land.
+    if (cartoon) {
+      const playful = episode.scenes.some(s => s.world?.storytime);
+      const beat = 60 / bpm;
+      const end = Math.max(0, timeline.total - beat);
+      A.pads(bpm, 0, end, 0.24, A.PROG.warm);
+      for (let i = 0; i * beat < end; i++) {
+        const [bass, chord] = A.PROG.warm[Math.floor(i / 4) % A.PROG.warm.length]!;
+        const at = i * beat;
+        const note = chord[i % chord.length]!;
+        if (i % 2 === 0) A.pluck(at, bass + 12, 0.45, -0.1, beat);
+        if (i % 4 === 1 || i % 8 === 7) A.bell(at, note + 12, 0.28, 0.15, beat);
+        if (playful) {
+          if (i % 4 === 2) A.pluck(at + beat / 2, note, 0.26, 0.18, 0.21);
+        } else {
+          if (i % 2) A.tom(at, 0.12, 145);
+          A.hat(at + beat / 2, 0.13, false, 0.15);
+        }
+      }
+    }
     if (bed) {
       // Use the local warm preset. Carry the same bar clock through adjacent
       // shots, leaving gaps wherever a creator kept their original direction.
@@ -473,7 +497,7 @@ export async function scoreEpisode(
     // otherwise be promoted to the same peak as a full-scale authored hit.
     const accentsOnly = cues.length > 0 && episode.scenes.every(s => !s.sfx.length && s.format === "compose");
     A.finish(dir, timeline.total - 1.5, {
-      ...(bed ? { music: 0.49 } : {}),
+      ...(bed ? { music: 0.49 } : cartoon ? { music: 0.29 } : {}),
       ...(accentsOnly ? { sfx: 0.37 } : {}),
     });
   } finally {

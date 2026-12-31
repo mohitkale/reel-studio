@@ -1,0 +1,271 @@
+{
+  "version": 1,
+  "title": "Five Stars",
+  "format": "9:16",
+  "seed": "five-stars",
+  "voice": {
+    "enabled": true
+  },
+  "music": "auto",
+  "sfx": "auto",
+  "captions": "off",
+  "pack": {
+    "id": "stickman-skit",
+    "version": 1,
+    "stickLook": "cartoon",
+    "cast": [
+      {
+        "id": "kai",
+        "name": "Kai",
+        "voiceId": "am_michael",
+        "color": "#097d8c"
+      },
+      {
+        "id": "mae",
+        "name": "Mae",
+        "voiceId": "af_heart",
+        "color": "#ed5642"
+      }
+    ],
+    "world": {
+      "environment": "cafe",
+      "portrait": "fill",
+      "characters": [
+        {
+          "actor": "kai",
+          "design": "courier",
+          "skin": "copper",
+          "scale": 1.02,
+          "sheet": {
+            "hair": "coils",
+            "outfit": "varsity",
+            "accent": "#ffcc46",
+            "glasses": true,
+            "freckles": false
+          }
+        },
+        {
+          "actor": "mae",
+          "design": "curls",
+          "skin": "honey",
+          "scale": 1.04,
+          "sheet": {
+            "hair": "bun",
+            "outfit": "hoodie",
+            "accent": "#ffcc46",
+            "glasses": false,
+            "freckles": true
+          }
+        }
+      ]
+    }
+  },
+  "scenes": [
+    {
+      "type": "statement",
+      "headline": "Special order",
+      "narration": "One little mug.",
+      "durationHint": 3,
+      "staging": {
+        "speaker": "kai",
+        "world": {
+          "lead": 0.15,
+          "storytime": {
+            "set": "kitchen",
+            "framing": "medium",
+            "prop": "box",
+            "keys": [
+              {
+                "at": 0,
+                "pose": "show",
+                "face": "proud",
+                "look": "viewer"
+              },
+              {
+                "at": 0.75,
+                "pose": "listen",
+                "face": "curious",
+                "sound": "rustle",
+                "effect": "rattle"
+              },
+              {
+                "at": 1.53,
+                "pose": "listen",
+                "face": "shock",
+                "motion": "snap",
+                "reveal": "ears"
+              },
+              {
+                "at": 2.15,
+                "pose": "inspect",
+                "face": "squint",
+                "reveal": "peek"
+              }
+            ],
+            "animal": "puppy",
+            "boxStyle": "shipping"
+          }
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "The ears",
+      "narration": "Did that just squeak?",
+      "durationHint": 4,
+      "staging": {
+        "speaker": "kai",
+        "world": {
+          "lead": 0.3,
+          "storytime": {
+            "set": "kitchen",
+            "framing": "close",
+            "prop": "box",
+            "keys": [
+              {
+                "at": 0,
+                "pose": "inspect",
+                "face": "curious",
+                "reveal": "ears"
+              },
+              {
+                "at": 0.8,
+                "pose": "listen",
+                "face": "uneasy",
+                "reveal": "hidden",
+                "sound": "squeak"
+              },
+              {
+                "at": 1.91,
+                "pose": "flinch",
+                "face": "shock",
+                "reveal": "peek",
+                "motion": "snap",
+                "effect": "surprise",
+                "sound": "pop"
+              },
+              {
+                "at": 2.55,
+                "pose": "show",
+                "face": "joy",
+                "reveal": "up",
+                "motion": "spring"
+              },
+              {
+                "at": 3.6,
+                "pose": "hug",
+                "face": "tender",
+                "reveal": "up"
+              }
+            ],
+            "animal": "puppy",
+            "boxStyle": "shipping",
+            "guest": {
+              "keys": [
+                {
+                  "at": 2.4,
+                  "action": "look-left"
+                },
+                {
+                  "at": 3.2,
+                  "action": "blink"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "Verdict",
+      "narration": "Five stars.",
+      "durationHint": 4,
+      "staging": {
+        "speaker": "kai",
+        "world": {
+          "lead": 1.1,
+          "storytime": {
+            "set": "kitchen",
+            "framing": "medium",
+            "prop": "box",
+            "keys": [
+              {
+                "at": 0,
+                "pose": "hug",
+                "face": "tender",
+                "reveal": "up"
+              },
+              {
+                "at": 1,
+                "pose": "show",
+                "face": "joy",
+                "reveal": "up",
+                "look": "viewer",
+                "effect": "hearts"
+              },
+              {
+                "at": 2.8,
+                "pose": "inspect",
+                "face": "curious",
+                "reveal": "peek",
+                "sound": "clink"
+              }
+            ],
+            "animal": "puppy",
+            "boxStyle": "shipping",
+            "guest": {
+              "keys": [
+                {
+                  "at": 1.1,
+                  "action": "wave"
+                }
+              ]
+            }
+          }
+        }
+      }
+    },
+    {
+      "type": "statement",
+      "headline": "And the mug",
+      "narration": "The mug is fine too.",
+      "durationHint": 4,
+      "staging": {
+        "speaker": "kai",
+        "world": {
+          "lead": 0.6,
+          "storytime": {
+            "set": "kitchen",
+            "framing": "medium",
+            "prop": "mug",
+            "keys": [
+              {
+                "at": 0,
+                "pose": "inspect",
+                "face": "flat"
+              },
+              {
+                "at": 0.6,
+                "pose": "show",
+                "face": "flat",
+                "look": "viewer"
+              },
+              {
+                "at": 2.6,
+                "pose": "listen",
+                "face": "curious",
+                "sound": "squeak"
+              },
+              {
+                "at": 3.2,
+                "pose": "hug",
+                "face": "joy"
+              }
+            ]
+          }
+        }
+      }
+    }
+  ]
+}
