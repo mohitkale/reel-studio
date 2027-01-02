@@ -11,6 +11,12 @@ configure and use them.
 - An installed Chrome or Chromium browser, used for local exports.
 - Writable local SQLite and media directories.
 
+Speed depends mostly on CPU cores. Measured on a Linux machine with
+`comparison.json` (33 s of narrated video at Standard quality): 123 s with 4
+cores and 192 s with 2 cores, about six times the video's length on a 2-core
+laptop. Studio uses about 1.6 GB of memory while idle, so 8 GB of RAM is a
+comfortable minimum. Draft exports, which the first video uses, are faster.
+
 ## Install and run
 
 In a copy of the repository, double-click **Start Reel Studio.command** on
