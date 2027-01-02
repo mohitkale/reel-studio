@@ -235,12 +235,22 @@ export async function produceFromStoryboard(
       const { directReel } = await import("@/video/visual-director");
       const { estimateTimeline } = await import("@/lib/preview-timeline");
       const inputs = plan.scenePlan.scenes.map((s, index) => ({
-        id: String(index + 1), templateId: s.templateId, text: s.text, spokenText: s.spokenText,
-        role: plan.roles[index], items: s.items, chart: s.chart, direction: s.direction,
+        id: String(index + 1),
+        templateId: s.templateId,
+        text: s.text,
+        spokenText: s.spokenText,
+        role: plan.roles[index],
+        items: s.items,
+        chart: s.chart,
+        direction: s.direction,
       }));
-      const { timeline } = estimateTimeline(inputs.map(s => ({ id: s.id, text: s.spokenText || s.text })), 30);
+      const { timeline } = estimateTimeline(
+        inputs.map((s) => ({ id: s.id, text: s.spokenText || s.text })),
+        30,
+      );
       director = directReel(inputs, timeline, 30).map((shot, index) => ({
-        id: inputs[index]!.id, label: scenes[index]!.headline,
+        id: inputs[index]!.id,
+        label: scenes[index]!.headline,
         shot: plan.sfx === "off" ? { ...shot, sound: undefined } : shot,
       }));
     }
@@ -265,9 +275,13 @@ export async function produceFromStoryboard(
   const key = campaign
     ? `storyboard:${campaign.id}:${hash}`
     : `storyboard:${hash}`;
+  // A failed or canceled job is never handed back: running the same command
+  // again after fixing the cause (a missing Chrome, say) must try again.
+  let retry = false;
   if (!options.force && !options.createOnly) {
     const existing = await getProductionJobByIdempotencyKey(key);
-    if (existing?.productionRevision) {
+    retry = existing?.state === "failed" || existing?.state === "canceled";
+    if (existing?.productionRevision && !retry) {
       return {
         dryRun: false,
         jobId: existing.id,
@@ -492,7 +506,7 @@ export async function produceFromStoryboard(
       scriptId: created.scriptId,
       orientation: plan.orientation,
       quality,
-      idempotencyKey: options.force ? `${key}:${randomUUID()}` : key,
+      idempotencyKey: options.force || retry ? `${key}:${randomUUID()}` : key,
       runMode: options.review ? "approval" : "automatic",
       priority: 0,
       quickProduce: {

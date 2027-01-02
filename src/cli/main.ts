@@ -24,7 +24,8 @@ const root = path.resolve(import.meta.dirname, "..", "..");
 const HELP = `reel-studio: storyboard in, video out
 
   reel-studio render <file|-> [-o out.mp4] [--format 9:16|16:9|1:1] [--theme id]
-                     [--quality draft|standard|high] [--no-voice] [--json]
+                     [--quality draft|standard|high] [--no-voice] [--force] [--json]
+                   --force renders again instead of returning an earlier job
   reel-studio lint <file|->        check a storyboard (exit 2 when invalid)
   reel-studio schema               print the Storyboard v1 JSON Schema
   reel-studio examples             copy the example storyboards here
@@ -137,7 +138,10 @@ async function renderCommand(rest: string[]): Promise<number> {
 
   say({ event: "queued" }, "→ Sending the storyboard");
   const post = await fetch(
-    `${base()}/api/storyboards?${new URLSearchParams({ quality: args.quality })}`,
+    `${base()}/api/storyboards?${new URLSearchParams({
+      quality: args.quality,
+      ...(args.force ? { force: "1" } : {}),
+    })}`,
     { method: "POST", headers: headers(), body: JSON.stringify(storyboard) },
   );
   const queued = (await post.json().catch(() => ({}))) as {

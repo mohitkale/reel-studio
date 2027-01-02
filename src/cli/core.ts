@@ -25,6 +25,8 @@ export interface RenderArgs {
   quality: (typeof QUALITIES)[number];
   noVoice: boolean;
   json: boolean;
+  /** Render again even when the same storyboard and options already have a job. */
+  force?: boolean;
 }
 
 export class UsageError extends Error {}
@@ -61,6 +63,7 @@ export function parseRenderArgs(argv: string[]): RenderArgs {
       out.quality = value as RenderArgs["quality"];
     } else if (arg === "--no-voice") out.noVoice = true;
     else if (arg === "--json") out.json = true;
+    else if (arg === "--force") out.force = true;
     else if (arg === "-" || !arg.startsWith("-")) {
       if (out.file) throw new UsageError(`Unexpected argument "${arg}"`);
       out.file = arg;

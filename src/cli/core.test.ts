@@ -35,6 +35,13 @@ describe("parseRenderArgs", () => {
     });
   });
 
+  it("reads --force", () => {
+    expect(parseRenderArgs(["story.json", "--force"])).toMatchObject({
+      file: "story.json",
+      force: true,
+    });
+  });
+
   it("reads stdin with a dash and defaults to standard quality", () => {
     expect(parseRenderArgs(["-"])).toMatchObject({
       file: "-",

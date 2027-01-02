@@ -188,6 +188,22 @@ describe("produceFromStoryboard", () => {
     expect(mocks.createProjectFromPlan).not.toHaveBeenCalled();
   });
 
+  it.each(["failed", "canceled"])(
+    "produces again when the earlier job %s",
+    async (state) => {
+      mocks.getProductionJobByIdempotencyKey.mockResolvedValue({
+        id: "old",
+        state,
+        productionRevision: { projectId: "p0", scriptId: "s0" },
+      });
+      const result = await produceFromStoryboard(storyboard, base);
+      expect(result).toMatchObject({ reused: false, jobId: "job1" });
+      expect(
+        mocks.submitProduction.mock.calls.at(-1)![0].request.idempotencyKey,
+      ).toMatch(/^storyboard:[0-9a-f]{64}:/);
+    },
+  );
+
   it("force produces again with a fresh key", async () => {
     mocks.getProductionJobByIdempotencyKey.mockResolvedValue({
       id: "old",
