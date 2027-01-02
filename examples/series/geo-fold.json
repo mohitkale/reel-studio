@@ -90,7 +90,7 @@
                 178.44,
                 -18.13
               ],
-              "zoom": 39,
+              "zoom": 24,
               "regions": [
                 "FJI",
                 "ASM"
@@ -179,10 +179,10 @@
               "projection": "equirectangular",
               "fit": "manual",
               "center": [
-                180,
-                -17.58
+                -176.1,
+                -16.2
               ],
-              "zoom": 46,
+              "zoom": 40,
               "regions": [
                 "FJI",
                 "ASM"
