@@ -131,7 +131,13 @@ export async function verifyRenderLayout(dir, signal) {
     ...(process.env.REEL_VERIFY_CHROME
       ? { executablePath: process.env.REEL_VERIFY_CHROME }
       : {}),
-    args: ["--allow-file-access-from-files", "--disable-gpu"],
+    // Chrome refuses to start as root with its sandbox on (Docker, cloud
+    // machines). HyperFrames' own capture already passes --no-sandbox.
+    args: [
+      "--allow-file-access-from-files",
+      "--disable-gpu",
+      ...(process.getuid?.() === 0 ? ["--no-sandbox"] : []),
+    ],
   };
   let failures = [];
   if (

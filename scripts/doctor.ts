@@ -105,6 +105,10 @@ async function main() {
         ? `× Browser: ${found.broken} is there but does not start (often an interrupted download)\n  Run: npm run doctor -- --fix (reinstalls Chrome for Testing, about 150 MB)`
         : "× Browser: no Chrome for rendering was found\n  Run: npm run doctor -- --fix (downloads Chrome for Testing, about 150 MB)",
   );
+  if (process.getuid?.() === 0)
+    console.log(
+      "! Running as root: exports run Chrome without its sandbox, and Website to promo capture will not start.\n  Run Studio as a normal user where you can.",
+    );
   const voice = await getVoiceModelStatus();
   console.log(
     voice.cached
