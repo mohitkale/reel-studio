@@ -194,12 +194,12 @@ export function ProductionResult({
           </div>
           <div className="min-w-0 space-y-5">
             <ResultActions
-              key={jobId}
+              key={`actions-${jobId}`}
               jobId={jobId}
               scriptId={scriptId}
               quality={query.data.quality}
             />
-            <PublishingKit key={jobId} jobId={jobId} />
+            <PublishingKit key={`kit-${jobId}`} jobId={jobId} />
           </div>
         </div>
       ) : (
