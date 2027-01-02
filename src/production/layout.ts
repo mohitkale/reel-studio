@@ -45,7 +45,8 @@ const LAYOUT_PROPORTIONS = {
     regionBottom: 0.68,
     brandBottom: 0.033,
     progress: 0.0042,
-    typeScale: 1,
+    // Captions read on a phone held upright: larger than on a 1920-wide frame.
+    typeScale: 1.4,
   },
   landscape: {
     top: 0.075,
