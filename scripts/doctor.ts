@@ -5,7 +5,8 @@
  * (roadmap M8). System tools are used when present. Nothing downloads without
  * consent: --yes (or REEL_STUDIO_AUTO_INSTALL=1) answers the question for you.
  */
-import { existsSync } from "node:fs";
+import { existsSync, rmSync } from "node:fs";
+import path from "node:path";
 import { spawnSync } from "node:child_process";
 import { createInterface } from "node:readline/promises";
 
@@ -43,14 +44,46 @@ async function ask(question: string): Promise<boolean> {
   return /^y(es)?$/i.test(answer.trim());
 }
 
-async function browserPath(): Promise<string | null> {
+/** Whether a Chrome executable actually starts: a half-unpacked download exists but cannot run. */
+function browserStarts(executable: string): boolean {
+  // chrome.exe prints no version on Windows, and the missing execute bit this
+  // guards against is a macOS and Linux problem.
+  if (process.platform === "win32") return true;
+  const result = spawnSync(executable, ["--version"], {
+    encoding: "utf8",
+    timeout: 20_000,
+  });
+  return result.status === 0 && /\d+\.\d+/.test(result.stdout);
+}
+
+async function browserPath(): Promise<{
+  path: string | null;
+  broken: string | null;
+}> {
   const configured = process.env.REEL_VERIFY_CHROME;
-  if (configured && existsSync(configured)) return configured;
+  if (configured && existsSync(configured))
+    return browserStarts(configured)
+      ? { path: configured, broken: null }
+      : { path: null, broken: configured };
   try {
-    const path = await puppeteer.executablePath();
-    return existsSync(path) ? path : null;
+    const executable = await puppeteer.executablePath();
+    if (!existsSync(executable)) return { path: null, broken: null };
+    return browserStarts(executable)
+      ? { path: executable, broken: null }
+      : { path: null, broken: executable };
   } catch {
-    return null;
+    return { path: null, broken: null };
+  }
+}
+
+/** The Chrome for Testing build folder that holds a Puppeteer-managed executable. */
+function puppeteerBuildDir(executable: string): string | null {
+  // …/puppeteer/chrome/<platform>-<version>/chrome-<platform>/chrome (deeper on macOS)
+  for (let dir = path.dirname(executable); ; dir = path.dirname(dir)) {
+    const parent = path.dirname(dir);
+    if (parent === dir) return null;
+    if (path.basename(parent) === "chrome" && /-\d+\./.test(path.basename(dir)))
+      return dir;
   }
 }
 
@@ -63,11 +96,14 @@ async function main() {
     console.log(`${marker} ${check.label}: ${check.detail}`);
     if (check.fix) console.log(`  ${check.fix}`);
   }
-  const browser = await browserPath();
+  const found = await browserPath();
+  const browser = found.path;
   console.log(
     browser
       ? `✓ Browser: ${browser}`
-      : "× Browser: no Chrome for rendering was found\n  Run: npm run doctor -- --fix (downloads Chrome for Testing, about 150 MB)",
+      : found.broken
+        ? `× Browser: ${found.broken} is there but does not start (often an interrupted download)\n  Run: npm run doctor -- --fix (reinstalls Chrome for Testing, about 150 MB)`
+        : "× Browser: no Chrome for rendering was found\n  Run: npm run doctor -- --fix (downloads Chrome for Testing, about 150 MB)",
   );
   const voice = await getVoiceModelStatus();
   console.log(
@@ -124,12 +160,20 @@ async function main() {
         );
       }
     }
+    const brokenDir =
+      found.broken && !process.env.REEL_VERIFY_CHROME
+        ? puppeteerBuildDir(found.broken)
+        : null;
     if (
       !browser &&
       (await ask(
-        "Download Chrome for Testing (about 150 MB) with Puppeteer's installer?",
+        brokenDir
+          ? `Remove the Chrome that does not start (${brokenDir}) and download it again (about 150 MB)?`
+          : "Download Chrome for Testing (about 150 MB) with Puppeteer's installer?",
       ))
     ) {
+      // Puppeteer skips a version folder that already exists, even a broken one.
+      if (brokenDir) rmSync(brokenDir, { recursive: true, force: true });
       const result = spawnSync(
         "npx",
         ["puppeteer", "browsers", "install", "chrome"],
