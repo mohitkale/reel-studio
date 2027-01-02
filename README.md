@@ -107,6 +107,17 @@ You can also launch Studio from the cloned folder by double-clicking
 The launcher checks your setup, asks before installing dependencies and
 opens Studio in your browser. **Keep the terminal open** while you work.
 
+No git? Choose **Code → Download ZIP** on GitHub and unzip it. The launchers are
+not signed, so the first time your system asks:
+
+- **macOS:** if it says the file "cannot be opened", Control-click **Start Reel
+  Studio.command**, choose **Open**, then **Open** again.
+- **Windows:** if SmartScreen says "Windows protected your PC", choose **More
+  info**, then **Run anyway**.
+
+Install Node.js first with the LTS installer from
+[nodejs.org/en/download](https://nodejs.org/en/download) (version 24.15 or newer).
+
 ### Export your first video
 
 1. In **Your first video**, pick a **Local example** and change the **Opening line**.

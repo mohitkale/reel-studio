@@ -20,6 +20,11 @@ prerequisites, asks before installing dependencies (which may fetch Chrome)
 or preparing the database, and opens the local address when ready. New
 databases start without demos. Voice model download is a separate choice.
 
+Downloaded the ZIP instead of cloning? The launchers are not signed. On macOS,
+Control-click **Start Reel Studio.command** and choose **Open** the first time.
+On Windows, if SmartScreen appears, choose **More info** and **Run anyway**.
+Install Node.js 24 LTS first from [nodejs.org/en/download](https://nodejs.org/en/download).
+
 If port 3000 is busy, use the address printed in the window. Add
 `--no-open` to the Linux command to skip opening a browser on any system.
 Launching again reuses the running Studio. Type `q` and Enter or press Ctrl+C
