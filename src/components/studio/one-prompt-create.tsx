@@ -11,6 +11,7 @@ import { useSaveStoryboard } from "@/components/series/guided-start";
 import { MusicPicker } from "@/components/studio/music-picker";
 import { PasteStoryboard } from "@/components/studio/paste-storyboard";
 import { LocalWriterSetup } from "@/components/ai/local-writer-setup";
+import { CreatorDialog } from "@/components/series/creator-reels";
 import {
   cloudFallback,
   pickWriter,
@@ -33,6 +34,7 @@ import {
   type LengthSeconds,
 } from "@/lib/one-prompt";
 import { THEMES } from "@/video/themes";
+import { looksLikeDialogue } from "@/series/creator-reel";
 
 function Chip({
   active,
@@ -208,6 +210,15 @@ export function OnePromptCreate() {
           }
           className="bg-background focus-visible:outline-ring w-full resize-y rounded-lg border p-3 text-base focus-visible:outline-2"
         />
+        {ownWords && looksLikeDialogue(text) && (
+          <div className="bg-muted/50 flex flex-wrap items-center gap-3 rounded-lg border p-3 text-sm">
+            <p className="min-w-0 flex-1">
+              This reads like a conversation. A Stickman reel acts it out with a
+              cast and a voice for each speaker, instead of text slides.
+            </p>
+            <CreatorDialog format="stick" script={text} />
+          </div>
+        )}
         {ownWords ? (
           <p className="text-muted-foreground text-xs">
             Keep your wording. No AI writer, web research or paid service.

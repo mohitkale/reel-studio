@@ -195,7 +195,7 @@ function ReelEditor({ initial, saving, setSaving }: {
   );
 }
 
-export function CreatorDialog({ format, title, next, defaultOpen }: { format: CreatorFormat; title?: string; next?: ReelInput; defaultOpen?: boolean }) {
+export function CreatorDialog({ format, title, next, defaultOpen, script }: { format: CreatorFormat; title?: string; next?: ReelInput; defaultOpen?: boolean; script?: string }) {
   const [open, setOpen] = useState(!!defaultOpen);
   const [saving, setSaving] = useState(false);
   const example = reelExample(format);
@@ -203,7 +203,7 @@ export function CreatorDialog({ format, title, next, defaultOpen }: { format: Cr
   return (
     <Dialog open={open} onOpenChange={(next) => { if (!saving) setOpen(next); }}>
       <DialogTrigger asChild>
-        {next ? <Button variant="outline">Next episode</Button> : title ? <Button>Make a {label} reel</Button> :
+        {next ? <Button variant="outline">Next episode</Button> : script !== undefined ? <Button variant="outline">Make it a {label} reel</Button> : title ? <Button>Make a {label} reel</Button> :
           <button className="group bg-card hover:border-primary relative w-full overflow-hidden rounded-xl border text-left" aria-label={"Try " + label}>
             <span aria-hidden className="block h-36 w-full bg-cover bg-center transition-transform group-hover:scale-105 sm:h-48" style={{ backgroundImage: `url(/creator/${format}.jpg)` }} />
             <CirclePlay aria-hidden className="absolute top-2 left-2 size-6 rounded-full bg-black/60 text-white" />
@@ -215,7 +215,7 @@ export function CreatorDialog({ format, title, next, defaultOpen }: { format: Cr
           <DialogTitle>{label} reel</DialogTitle>
           <DialogDescription>Play the example or make your own cut. Every line is voiced locally.</DialogDescription>
         </div>
-        <ReelEditor initial={next ?? (title ? { ...example, title, script: "" } : example)} saving={saving} setSaving={setSaving} />
+        <ReelEditor initial={next ?? (script !== undefined ? { ...example, title: title ?? "", script } : title ? { ...example, title, script: "" } : example)} saving={saving} setSaving={setSaving} />
       </DialogContent>
     </Dialog>
   );
