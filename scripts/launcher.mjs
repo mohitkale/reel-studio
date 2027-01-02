@@ -282,9 +282,12 @@ async function launch() {
       );
     const port = await availablePort(preferred);
     process.env.PORT = String(port);
+    // Webpack, like npm run dev: Turbopack reloads the Series editor in a loop.
+    // REEL_LAUNCHER hides Next's developer badge from people making videos.
+    process.env.REEL_LAUNCHER = "1";
     runner = startStudio(
       "dev",
-      ["--hostname", host, "--port", String(port)],
+      ["--webpack", "--hostname", host, "--port", String(port)],
       () => abort.abort(),
     );
     runner.done.then(() => abort.abort());

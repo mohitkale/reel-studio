@@ -41,7 +41,8 @@ npm run doctor
 npm run dev
 ```
 
-`npm run dev` uses Webpack to avoid a Turbopack reload loop in the Series editor.
+`npm run dev` and the launcher use Webpack to avoid a Turbopack reload loop in the
+Series editor. The launcher also hides Next's developer badge.
 During a rebuild, Studio keeps the last complete route manifest available so
 video and image requests can continue while another page compiles.
 Open `http://localhost:3000`. Setup creates missing `.env.local` settings, safely

@@ -53,7 +53,10 @@ export default function config(phase: string): NextConfig {
   if (phase !== PHASE_DEVELOPMENT_SERVER) return nextConfig;
   return {
     ...nextConfig,
-    // The default launcher uses Turbopack, which already writes atomically.
+    // The double-click launcher is for people making videos, not developing:
+    // hide Next's route badge there. Compile and runtime errors still show.
+    ...(process.env.REEL_LAUNCHER === "1" ? { devIndicators: false } : {}),
+    // `next dev` without --webpack uses Turbopack, which already writes atomically.
     turbopack: {},
     webpack(config) {
       config.plugins.push(atomicDevManifests);
