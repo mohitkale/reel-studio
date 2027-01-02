@@ -388,7 +388,7 @@
       ink: "#ecfbff",
       water: "#102440",
       shore: "#6a95af",
-      land: ["#234869"],
+      land: ["#32648c"],
       focus: "#21bfaf",
       line: "#ffd376",
       pin: "#ee7740",
