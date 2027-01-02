@@ -7,7 +7,13 @@ const STOP = new Set(
     "about after again also because been before being between both could does doing down during each from have " +
     "here into just like make more most much must only other over really should some such than that their them then " +
     "there these they this those through very want were what when where which while will with would your yours " +
-    "you're it's don't can't"
+    "you're it's don't can't " +
+    // Common verbs and adjectives that say nothing about the topic as a tag
+    // ("Your morning coffee deserves better" gave #Deserves #Better).
+    "deserve deserves deserved better best good great need needs know knows every thing things " +
+    "time times today first last never ever still even well right little going getting gets makes " +
+    "made says said tell tells feel feels look looks keep keeps start starts stop stops try tries " +
+    "work works actually always maybe thing's ends ending"
   ).split(" "),
 );
 

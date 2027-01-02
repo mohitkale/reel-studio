@@ -30,6 +30,21 @@ describe("buildShareCaption", () => {
     expect(hashtags.length).toBeLessThanOrEqual(5);
   });
 
+  it("keeps filler verbs and adjectives out of the tags", () => {
+    const { hashtags } = buildShareCaption({
+      title: "Your morning coffee deserves better",
+      scenes: [
+        {
+          headline: "Stop burning your beans",
+          narration: "Water just off the boil keeps the coffee sweet.",
+        },
+      ],
+    });
+    expect(hashtags.slice(0, 2)).toEqual(["#Coffee", "#Morning"]);
+    expect(hashtags).not.toContain("#Deserves");
+    expect(hashtags).not.toContain("#Better");
+  });
+
   it("is the same every time", () => {
     expect(buildShareCaption(source)).toEqual(buildShareCaption(source));
   });
