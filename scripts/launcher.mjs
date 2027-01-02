@@ -6,6 +6,7 @@ import {
   mkdirSync,
   readFileSync,
   readdirSync,
+  rmSync,
   statSync,
   unlinkSync,
   writeFileSync,
@@ -268,10 +269,16 @@ async function launch() {
   };
   try {
     const stopped = await stopLeftoverStudio(home);
-    if (stopped)
+    if (stopped) {
       console.log(
         "Stopped a Studio that was left running after an unexpected exit.",
       );
+      // Its half-written dev build can make every page reload in a loop.
+      rmSync(path.join(process.env.REEL_NEXT_DIST_DIR || ".next", "dev"), {
+        recursive: true,
+        force: true,
+      });
+    }
     await installIfMissing(originalEnv);
     process.env.PATH = withInstalledTools(process.env.PATH, home);
     await prepare();
