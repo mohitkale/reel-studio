@@ -1,0 +1,89 @@
+name: Quick start
+# Follows the README Quick start on a clean Linux runner, with no extra
+# environment variables, and renders every bundled Series starter once a week.
+# The usual CI sets ONNXRUNTIME_NODE_INSTALL_CUDA=skip itself, so it cannot
+# see a launcher or install regression that only a new user meets.
+on:
+  pull_request:
+    paths:
+      - "scripts/launcher.mjs"
+      - "scripts/supervise.mjs"
+      - "scripts/setup.mjs"
+      - "scripts/doctor.ts"
+      - "package.json"
+      - "package-lock.json"
+      - ".github/workflows/quickstart.yml"
+  schedule:
+    - cron: "15 3 * * 1"
+  workflow_dispatch:
+permissions:
+  contents: read
+concurrency:
+  group: quickstart-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  readme:
+    if: github.event_name != 'schedule'
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .nvmrc
+      - name: Install FFmpeg
+        run: bash scripts/install-ci-ffmpeg.sh
+      - name: Launch Studio the way the README says, answering yes
+        shell: bash
+        run: |
+          # The launcher asks before installing, so give it a terminal and a yes.
+          (for i in $(seq 1 120); do echo y; sleep 5; done) |
+            script -qefc "node scripts/launcher.mjs --no-open" launcher.log > /dev/null &
+          for i in $(seq 1 180); do
+            grep -q "Reel Studio is ready at" launcher.log && break
+            grep -q "could not start" launcher.log && break
+            sleep 5
+          done
+          tail -n 40 launcher.log
+          grep -q "Reel Studio is ready at" launcher.log
+      - name: Export the README example
+        run: |
+          node bin/reel-studio.mjs render examples/storyboards/listicle.json \
+            -o quickstart.mp4 --quality draft --no-voice
+          ffprobe -v error -show_entries format=duration -of csv=p=0 quickstart.mp4
+
+  starters:
+    if: github.event_name != 'pull_request'
+    runs-on: ubuntu-latest
+    timeout-minutes: 90
+    env:
+      ONNXRUNTIME_NODE_INSTALL_CUDA: skip # CPU Kokoro does not use CUDA
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@49933ea5288caeca8642d1e84afbd3f7d6820020 # v4
+        with:
+          node-version-file: .nvmrc
+      - name: Install FFmpeg
+        run: bash scripts/install-ci-ffmpeg.sh
+      - run: npm ci
+      - run: npm run setup -- --no-demos --voice
+      - name: Render every Series starter at check quality
+        shell: bash
+        run: |
+          failed=()
+          for file in examples/series/storyboards/*.json; do
+            if ! node --import tsx scripts/series-render.ts "$file" \
+                -o "/tmp/$(basename "$file" .json).mp4" --quality check > render.log 2>&1; then
+              failed+=("$file")
+              echo "::error file=$file::$(grep -m1 -E 'HF_ERROR|Error' render.log)"
+            fi
+          done
+          if [ ${#failed[@]} -gt 0 ]; then
+            printf 'Starters that did not render:\n'; printf '  %s\n' "${failed[@]}"
+            exit 1
+          fi
