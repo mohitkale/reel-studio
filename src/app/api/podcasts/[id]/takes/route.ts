@@ -12,6 +12,7 @@ import {
   readRequestJson,
 } from "@/server/api-helpers";
 import { z } from "zod";
+import { EPISODE_LUFS } from "@/library/podcast-storyboard-production";
 
 export const runtime = "nodejs";
 export const dynamic = "force-dynamic";
@@ -55,6 +56,8 @@ export async function POST(
     const jobId = await submitEditorVoice({
       operation: "podcast",
       resourceId: id,
+      // Master editor-made episodes like one-step ones, to the usual -16 LUFS.
+      masterLufs: EPISODE_LUFS,
       ...body,
       podcastVoiceSignature: podcast
         ? podcastVoiceSignature(podcast)
