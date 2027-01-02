@@ -27,6 +27,7 @@ import {
   useRetryProductionJob,
   type ProductionJobView,
 } from "@/hooks/production-jobs";
+import { downloadName } from "@/lib/download-name";
 import { Badge } from "@/components/ui/badge";
 import { Button } from "@/components/ui/button";
 import { Card, CardContent } from "@/components/ui/card";
@@ -488,7 +489,10 @@ export function QuickProduceStatus({
           ) : null}
           {job.outputs.map((output) => (
             <Button key={output.id} size="sm" variant="outline" asChild>
-              <a href={output.downloadUrl} download>
+              <a
+                href={output.downloadUrl}
+                download={downloadName(job.queue?.title, output.format) ?? true}
+              >
                 <Download className="size-3.5" /> Download{" "}
                 {output.format.toUpperCase()}
               </a>
