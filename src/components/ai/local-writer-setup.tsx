@@ -1,5 +1,7 @@
 "use client";
 
+import * as React from "react";
+
 import { Download, ExternalLink, Loader2, Check } from "lucide-react";
 
 import { Button } from "@/components/ui/button";
@@ -19,8 +21,11 @@ import { writerChain } from "@/lib/writer-chain";
  */
 export function LocalWriterSetup({
   showChain = true,
+  headingLevel = 3,
 }: {
   showChain?: boolean;
+  /** Keep headings in order: 2 directly under a page title, 3 inside a section. */
+  headingLevel?: 2 | 3;
 }) {
   const writer = useLocalWriter();
   const action = useLocalWriterAction();
@@ -34,9 +39,11 @@ export function LocalWriterSetup({
       className="bg-card space-y-3 rounded-lg border p-4 text-sm"
     >
       <div>
-        <h3 id="local-writer-heading" className="font-medium">
-          Write on this computer
-        </h3>
+        {React.createElement(
+          headingLevel === 2 ? "h2" : "h3",
+          { id: "local-writer-heading", className: "font-medium" },
+          "Write on this computer",
+        )}
         <p className="text-muted-foreground">
           A free model writes the script here. Your topic never leaves this
           computer, and no account is needed.

@@ -379,6 +379,7 @@ export default function SeriesPage() {
                 <CardContent className="flex flex-1 flex-col gap-3 p-4">
                   <Link
                     href={`/series/${e.id}`}
+                    aria-label={`Open ${e.name}`}
                     className="from-primary/15 to-secondary text-primary flex aspect-video items-center justify-center overflow-hidden rounded-lg bg-gradient-to-br"
                   >
                     {image ? (

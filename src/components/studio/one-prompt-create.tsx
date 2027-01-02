@@ -445,7 +445,7 @@ export function OnePromptCreate() {
               >
                 Make a sample video
               </Button>
-              <LocalWriterSetup />
+              <LocalWriterSetup headingLevel={2} />
             </div>
           )}
           {error && (

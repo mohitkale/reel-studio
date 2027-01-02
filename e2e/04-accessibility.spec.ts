@@ -19,6 +19,15 @@ test.describe("accessibility", () => {
     ["Create", "/"],
     ["Library", "/library"],
     ["Settings", "/settings"],
+    ["Series", "/series"],
+    ["Podcasts", "/podcasts"],
+    ["Voices", "/voices"],
+    ["Templates", "/templates"],
+    ["Gallery", "/gallery"],
+    ["Batch", "/batch"],
+    ["Brand kits", "/brand-kits"],
+    ["Factory", "/factory"],
+    ["Editor", "/editor"],
   ] as const) {
     test(name, async ({ page }) => {
       await page.goto(path);
