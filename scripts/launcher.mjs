@@ -16,7 +16,11 @@ import { createInterface } from "node:readline/promises";
 import { setTimeout as sleep } from "node:timers/promises";
 import { fileURLToPath } from "node:url";
 import { databaseUrl, loadLocalEnvironment } from "./database-url.mjs";
-import { startStudio, withInstalledTools } from "./supervise.mjs";
+import {
+  startStudio,
+  stopLeftoverStudio,
+  withInstalledTools,
+} from "./supervise.mjs";
 
 const root = fileURLToPath(new URL("../", import.meta.url));
 const host = "127.0.0.1";
@@ -263,6 +267,11 @@ async function launch() {
     runner?.stop();
   };
   try {
+    const stopped = await stopLeftoverStudio(home);
+    if (stopped)
+      console.log(
+        "Stopped a Studio that was left running after an unexpected exit.",
+      );
     await installIfMissing(originalEnv);
     process.env.PATH = withInstalledTools(process.env.PATH, home);
     await prepare();

@@ -1,4 +1,4 @@
-import { spawn } from "node:child_process";
+import { execFileSync, spawn } from "node:child_process";
 import { createHash } from "node:crypto";
 import { watch as watchFiles } from "node:fs";
 import { stopProcessTree } from "./process-tree.mjs";
@@ -123,7 +123,9 @@ export function watchSource(paths, onChange) {
  * With `watch`, a change to the worker's source reloads it, but never while it
  * reports a job in progress (it sends `{ busy }` over IPC): the reload waits for
  * the job to finish, so a long render is never cut off by an edit.
- * @param {{ web: string[], worker: string[], env?: NodeJS.ProcessEnv, restartMs?: number, graceMs?: number, maxRestarts?: number, stableMs?: number, watch?: string[] }} options
+ * `onChildren` hears the current child process IDs whenever they change, so a
+ * later launch can stop them if this supervisor is killed without cleaning up.
+ * @param {{ web: string[], worker: string[], env?: NodeJS.ProcessEnv, restartMs?: number, graceMs?: number, maxRestarts?: number, stableMs?: number, watch?: string[], onChildren?: (pids: number[]) => void }} options
  */
 export function supervise({
   web,
@@ -134,8 +136,16 @@ export function supervise({
   maxRestarts = 5,
   stableMs = 60_000,
   watch = undefined,
+  onChildren = () => {},
 }) {
   const children = new Set();
+  const announce = () => {
+    try {
+      onChildren([...children].map((child) => child.pid).filter(Boolean));
+    } catch {
+      // Recording children is a convenience for crash recovery.
+    }
+  };
   let stopping = false;
   let workerChild;
   let workerBusy = false;
@@ -203,6 +213,7 @@ export function supervise({
       detached: process.platform !== "win32",
     });
     children.add(child);
+    announce();
     if (name === "worker") {
       workerChild = child;
       workerBusy = false;
@@ -218,6 +229,7 @@ export function supervise({
     );
     child.once("close", (code, signal) => {
       children.delete(child);
+      announce();
       if (child === workerChild) workerChild = undefined;
       console.log(`[supervisor] ${name} exited code=${code} signal=${signal}`);
       if (stopping) return finish();
@@ -243,6 +255,107 @@ export function supervise({
   return { stop, done };
 }
 
+function processAlive(pid) {
+  if (!Number.isSafeInteger(pid) || pid < 1) return false;
+  try {
+    process.kill(pid, 0);
+    return true;
+  } catch (error) {
+    return error.code === "EPERM";
+  }
+}
+
+/** Only a Studio web server or worker is stopped, never a reused process ID. */
+const STUDIO_CHILD =
+  /next[\\/]dist[\\/]bin[\\/]next|next-server|supervised-web\.mjs|production-worker\.ts/;
+
+/**
+ * Process IDs of a leftover child to stop. On macOS and Linux each child leads
+ * its own process group, and Next's server can outlive a killed leader, so the
+ * whole group is checked. Windows has no groups; the recorded process is used.
+ * @param {number} pid
+ * @returns {number[]}
+ */
+function leftoverMembers(pid) {
+  try {
+    if (process.platform === "win32") {
+      if (!processAlive(pid)) return [];
+      const command = execFileSync(
+        "powershell.exe",
+        [
+          "-NoProfile",
+          "-Command",
+          `(Get-CimInstance Win32_Process -Filter "ProcessId=${pid}").CommandLine`,
+        ],
+        { encoding: "utf8", timeout: 5000, windowsHide: true },
+      );
+      return STUDIO_CHILD.test(command) ? [pid] : [];
+    }
+    const members = execFileSync("ps", ["-axo", "pid=,pgid=,command="], {
+      encoding: "utf8",
+      timeout: 2000,
+      maxBuffer: 4 * 1024 * 1024,
+    })
+      .split("\n")
+      .map((row) => row.trim().match(/^(\d+)\s+(\d+)\s+(.*)$/))
+      .filter((m) => m && Number(m[2]) === pid);
+    return members.some((m) => STUDIO_CHILD.test(m[3]))
+      ? members.map((m) => Number(m[1]))
+      : [];
+  } catch {
+    return [];
+  }
+}
+
+/**
+ * When a previous supervisor was killed without cleaning up (a crash, kill -9,
+ * a force-quit terminal), its web server can keep running, hold the port and
+ * the .next folder, and make the next launch fail. Stop the recorded children
+ * if their supervisor is gone. Returns how many processes were stopped.
+ * @param {string} home
+ * @param {number} graceMs
+ */
+export async function stopLeftoverStudio(home, graceMs = 5000) {
+  const infoPath = path.join(home, "engine.json");
+  let info;
+  try {
+    info = JSON.parse(readFileSync(infoPath, "utf8"));
+  } catch {
+    return 0;
+  }
+  if (processAlive(info.pid) || !Array.isArray(info.children)) return 0;
+  const groups = info.children.filter((pid) => Number.isSafeInteger(pid));
+  const members = groups.flatMap(leftoverMembers);
+  if (process.platform === "win32")
+    for (const pid of members)
+      try {
+        execFileSync("taskkill", ["/PID", String(pid), "/T", "/F"], {
+          timeout: 10000,
+          windowsHide: true,
+        });
+      } catch {
+        // already gone
+      }
+  else {
+    const signal = (name) => {
+      for (const pid of groups)
+        if (leftoverMembers(pid).length)
+          try {
+            process.kill(-pid, name);
+          } catch {
+            // already gone
+          }
+    };
+    signal("SIGTERM");
+    const deadline = Date.now() + graceMs;
+    while (members.some(processAlive) && Date.now() < deadline)
+      await new Promise((resolve) => setTimeout(resolve, 100));
+    signal("SIGKILL");
+  }
+  rmSync(infoPath, { force: true });
+  return members.length;
+}
+
 /** Share the same web process, worker, discovery and teardown with the desktop launcher. */
 export function startStudio(mode, flags = [], onStop = () => {}) {
   if (!["dev", "start"].includes(mode))
@@ -261,21 +374,22 @@ export function startStudio(mode, flags = [], onStop = () => {}) {
     ? path.resolve(process.env.REEL_STUDIO_HOME)
     : path.join(process.cwd(), ".data");
   const infoPath = path.join(home, "engine.json");
-  try {
-    mkdirSync(home, { recursive: true });
-    writeFileSync(
-      infoPath,
-      `${JSON.stringify({
-        port: Number(port),
-        pid: process.pid,
-        startedBy:
-          process.env.REEL_ENGINE_STARTED_BY === "mcp" ? "mcp" : "user",
-        startedAt: new Date().toISOString(),
-      })}\n`,
-    );
-  } catch {
-    // Discovery is a convenience; the engine runs without it.
-  }
+  const info = {
+    port: Number(port),
+    pid: process.pid,
+    startedBy: process.env.REEL_ENGINE_STARTED_BY === "mcp" ? "mcp" : "user",
+    startedAt: new Date().toISOString(),
+    children: [],
+  };
+  const writeInfo = () => {
+    try {
+      mkdirSync(home, { recursive: true });
+      writeFileSync(infoPath, `${JSON.stringify(info)}\n`);
+    } catch {
+      // Discovery is a convenience; the engine runs without it.
+    }
+  };
+  writeInfo();
   const forgetInfo = () => {
     try {
       const recorded = JSON.parse(readFileSync(infoPath, "utf8"));
@@ -296,6 +410,10 @@ export function startStudio(mode, flags = [], onStop = () => {}) {
     ],
     worker: productionWorkerCommand(),
     watch: mode === "dev" ? DEV_WATCH_PATHS : undefined,
+    onChildren: (pids) => {
+      info.children = pids;
+      writeInfo();
+    },
     env: {
       ...process.env,
       PATH: withInstalledTools(process.env.PATH, home),

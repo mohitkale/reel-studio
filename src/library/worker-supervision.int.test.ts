@@ -304,3 +304,71 @@ it("reloads the dev worker only for a real change, and never mid-job", async () 
     await rm(dir, { recursive: true, force: true });
   }
 });
+
+describe("leftover Studio after an unclean exit", () => {
+  it.skipIf(process.platform === "win32")(
+    "stops recorded children whose supervisor is gone, and nothing else",
+    async () => {
+      const { spawn } = await import("node:child_process");
+      const { stopLeftoverStudio } =
+        await import("../../scripts/supervise.mjs");
+      const dir = await mkdtemp(path.join(tmpdir(), "reel-leftover-"));
+      const script = path.join(dir, "production-worker.ts");
+      const other = path.join(dir, "unrelated.mjs");
+      await writeFile(script, "setInterval(() => {}, 1000);\n");
+      await writeFile(other, "setInterval(() => {}, 1000);\n");
+      const leftover = spawn(process.execPath, [script], {
+        detached: true,
+        stdio: "ignore",
+      });
+      const bystander = spawn(process.execPath, [other], {
+        detached: true,
+        stdio: "ignore",
+      });
+      try {
+        const gone = spawn(process.execPath, ["-e", ""]);
+        await once(gone, "exit");
+        await writeFile(
+          path.join(dir, "engine.json"),
+          JSON.stringify({
+            port: 3000,
+            pid: gone.pid,
+            children: [leftover.pid, bystander.pid],
+          }),
+        );
+        expect(await stopLeftoverStudio(dir, 2000)).toBe(1);
+        await new Promise((resolve) => setTimeout(resolve, 200));
+        expect(() => process.kill(leftover.pid!, 0)).toThrow();
+        expect(() => process.kill(bystander.pid!, 0)).not.toThrow();
+        await expect(
+          readFile(path.join(dir, "engine.json"), "utf8"),
+        ).rejects.toThrow();
+      } finally {
+        for (const child of [leftover, bystander])
+          try {
+            process.kill(-child.pid!, "SIGKILL");
+          } catch {
+            // stopped
+          }
+        await rm(dir, { recursive: true, force: true });
+      }
+    },
+  );
+
+  it("leaves a running supervisor alone", async () => {
+    const { stopLeftoverStudio } = await import("../../scripts/supervise.mjs");
+    const dir = await mkdtemp(path.join(tmpdir(), "reel-leftover-"));
+    try {
+      await writeFile(
+        path.join(dir, "engine.json"),
+        JSON.stringify({ port: 3000, pid: process.pid, children: [] }),
+      );
+      expect(await stopLeftoverStudio(dir)).toBe(0);
+      expect(await readFile(path.join(dir, "engine.json"), "utf8")).toContain(
+        String(process.pid),
+      );
+    } finally {
+      await rm(dir, { recursive: true, force: true });
+    }
+  });
+});
