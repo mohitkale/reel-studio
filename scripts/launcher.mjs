@@ -54,7 +54,12 @@ async function installIfMissing(env) {
     ].every((file) => existsSync(path.join("node_modules", file)))
   )
     return;
-  const options = { env, shell: process.platform === "win32" };
+  // onnxruntime-node downloads a CUDA build on Linux x64 unless told not to; the
+  // local voice runs on the CPU, and that download fails without a GPU toolkit.
+  const options = {
+    env: { ONNXRUNTIME_NODE_INSTALL_CUDA: "skip", ...env },
+    shell: process.platform === "win32",
+  };
   if (spawnSync("npm", ["--version"], options).status !== 0) {
     throw new Error(
       "npm is missing. Install Node.js 24 LTS with npm, then reopen Studio.",

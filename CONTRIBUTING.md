@@ -18,6 +18,9 @@ npm run setup
 npm run dev
 ```
 
+On Linux x64, run `export ONNXRUNTIME_NODE_INSTALL_CUDA=skip` before `npm ci`, or the
+install tries to download a CUDA build of ONNX Runtime and fails without a GPU toolkit.
+
 Open `http://localhost:3000`. Setup preserves existing configuration and uses
 versioned database migrations. See [setup](docs/archive/guides/SETUP.md) for Docker, runtime
 checks, and troubleshooting. Never use `db:push` to upgrade an existing database.

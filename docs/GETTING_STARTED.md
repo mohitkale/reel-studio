@@ -29,7 +29,10 @@ follow the displayed recovery steps. After installing dependencies,
 
 ### Developer setup
 
-For a manual install with seeded examples, run the following commands.
+For a manual install with seeded examples, run the following commands. On Linux
+x64, run `export ONNXRUNTIME_NODE_INSTALL_CUDA=skip` first: without it `npm ci`
+tries to download a CUDA build of ONNX Runtime and fails on machines with no GPU
+toolkit. The launcher sets this for you.
 
 ```bash
 npm ci

@@ -8,6 +8,9 @@ worker state.
 ## Setup and environment
 
 - **Wrong Node version.** Use Node 24 LTS, minimum 24.15 (`nvm use`).
+- **`npm ci` fails in onnxruntime-node on Linux** (`dest.on is not a function` or
+  a download error). Run `export ONNXRUNTIME_NODE_INSTALL_CUDA=skip` and rerun
+  `npm ci`. The local voice runs on the CPU and needs no CUDA build.
 - **Export cannot find a browser.** Install Chrome or Chromium. Verification
   scripts accept `REEL_VERIFY_CHROME` to select an executable.
 - **FFmpeg missing.** Install FFmpeg and FFprobe on `PATH`, then rerun the doctor.
