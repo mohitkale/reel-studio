@@ -133,6 +133,13 @@ describe("pinned builds", () => {
     expect(ffmpegBuildFor("win32", "x64")?.sha256).toMatch(/^[a-f0-9]{64}$/);
     expect(ffmpegBuildFor("darwin", "arm64")).toBeNull();
     expect(ffmpegInstallHint("darwin")).toContain("brew install ffmpeg");
+    expect(ffmpegInstallHint("darwin", { homebrew: false })).toContain(
+      "https://brew.sh",
+    );
+    expect(ffmpegInstallHint("darwin", { homebrew: false })).toContain(
+      "evermeet.cx",
+    );
+    expect(ffmpegInstallHint("win32", { arch: "arm64" })).toContain("winarm64");
     expect(ffmpegInstallHint("linux")).toContain("apt");
   });
 });

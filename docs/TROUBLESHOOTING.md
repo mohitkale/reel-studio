@@ -13,7 +13,9 @@ worker state.
   `npm ci`. The local voice runs on the CPU and needs no CUDA build.
 - **Export cannot find a browser.** Install Chrome or Chromium. Verification
   scripts accept `REEL_VERIFY_CHROME` to select an executable.
-- **FFmpeg missing.** Install FFmpeg and FFprobe on `PATH`, then rerun the doctor.
+- **FFmpeg missing.** Run `npm run doctor -- --fix`. On Windows x64 it downloads a
+  pinned build; on a Mac with Homebrew it offers `brew install ffmpeg`; elsewhere it
+  prints the install steps for your system. Then rerun the doctor.
 - **Local AI server unreachable.** Use manual or deterministic planning while you
   fix its endpoint in Settings; Reel Studio starts without these servers.
 - **Heavy machines.** Run no more than two test workers, and avoid running video

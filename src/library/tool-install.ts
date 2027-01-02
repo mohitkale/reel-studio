@@ -52,11 +52,24 @@ export function ffmpegBuildFor(
   return FFMPEG_BUILDS[`${platform}-${arch}`] ?? null;
 }
 
+/** Whether Homebrew's `brew` command can run on this machine. */
+export function hasHomebrew(): boolean {
+  return spawnSync("brew", ["--version"], { encoding: "utf8" }).status === 0;
+}
+
 /** What to tell the user when there is no pinned build for their platform. */
-export function ffmpegInstallHint(platform: string): string {
-  if (platform === "darwin") return "Run: brew install ffmpeg";
+export function ffmpegInstallHint(
+  platform: string,
+  options: { arch?: string; homebrew?: boolean } = {},
+): string {
+  if (platform === "darwin")
+    return options.homebrew === false
+      ? "Install Homebrew from https://brew.sh, then run: brew install ffmpeg. Without Homebrew, download both ffmpeg and ffprobe from https://evermeet.cx/ffmpeg/ (linked from ffmpeg.org), unzip them and move them to /usr/local/bin."
+      : "Run: brew install ffmpeg";
   if (platform === "linux")
     return "Run: sudo apt install ffmpeg (or your distribution's package)";
+  if (platform === "win32" && options.arch === "arm64")
+    return "Download a Windows ARM64 build (winarm64) from https://github.com/BtbN/FFmpeg-Builds/releases (linked from ffmpeg.org), unzip it and add its bin folder to PATH.";
   return "Install FFmpeg from https://ffmpeg.org/download.html and make sure ffmpeg and ffprobe are on PATH";
 }
 

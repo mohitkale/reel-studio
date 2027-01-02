@@ -16,6 +16,7 @@ import { collectStudioDiagnostics } from "../src/library/studio-diagnostics";
 import {
   ffmpegBuildFor,
   ffmpegInstallHint,
+  hasHomebrew,
   installFfmpeg,
 } from "../src/library/tool-install";
 import {
@@ -88,9 +89,29 @@ async function main() {
     );
     if (needsFfmpeg) {
       const build = ffmpegBuildFor(process.platform, process.arch);
-      if (!build)
+      const homebrew = process.platform === "darwin" && hasHomebrew();
+      if (
+        !build &&
+        homebrew &&
+        (await ask("Install FFmpeg with Homebrew (brew install ffmpeg)?"))
+      ) {
+        const result = spawnSync("brew", ["install", "ffmpeg"], {
+          stdio: "inherit",
+        });
         console.log(
-          `  FFmpeg: no pinned download for this platform. ${ffmpegInstallHint(process.platform)}`,
+          result.status === 0
+            ? "  ✓ FFmpeg installed with Homebrew"
+            : "  × brew install ffmpeg failed; check the messages above",
+        );
+      } else if (!build)
+        console.log(
+          `  FFmpeg: no pinned download for this platform. ${ffmpegInstallHint(
+            process.platform,
+            {
+              arch: process.arch,
+              homebrew: process.platform === "darwin" ? homebrew : undefined,
+            },
+          )}`,
         );
       else if (
         await ask(
